@@ -201,11 +201,14 @@ namespace IUPoker.UI
             for(int s=1;s<6;s++)for(int c=0;c<2;c++)ShowCard(seatCards[s,c],players[s].Folded?"■":players[s].HoleCards[c].ToString());
             for(int i=0;i<table.CommunityCards.Count;i++)ShowCard(board[i],table.CommunityCards[i].ToString());
             var winners=players.Where(p=>!p.Folded).ToList();
-            if(winners.Count>0)
+            if(winners.Count==1)
+                statusText.text=(winners[0].Id=="human"?"VOCÊ VENCEU":"VENCEDOR: "+winners[0].DisplayName)+" • adversários desistiram";
+            else if(winners.Count>1 && table.CommunityCards.Count==5)
             {
-                var best=winners.Select(p=>new{Player=p,Value=PokerHandEvaluator.EvaluateBest(p.HoleCards.Concat(table.CommunityCards))}).OrderByDescending(x=>x.Value).First();
-                var tied=winners.Where(p=>PokerHandEvaluator.EvaluateBest(p.HoleCards.Concat(table.CommunityCards)).CompareTo(best.Value)==0).Select(p=>p.DisplayName).ToArray();
-                statusText.text=(tied.Contains("VOCÊ")?"VOCÊ VENCEU":"VENCEDOR: "+string.Join(" / ",tied))+" • "+best.Value.Category;
+                var ranked=winners.Select(p=>new{Player=p,Value=PokerHandEvaluator.EvaluateBest(p.HoleCards.Concat(table.CommunityCards))}).OrderByDescending(x=>x.Value).ToList();
+                var best=ranked[0].Value;
+                var tied=ranked.Where(x=>x.Value.CompareTo(best)==0).Select(x=>x.Player.DisplayName).ToArray();
+                statusText.text=(tied.Contains("VOCÊ")?"VOCÊ VENCEU":"VENCEDOR: "+string.Join(" / ",tied))+" • "+best.Category;
             }
             else statusText.text="Mão encerrada.";
             UpdateTableUI();nextButton.gameObject.SetActive(true);
