@@ -10,228 +10,240 @@ namespace IUPoker.UI
 {
     public sealed class PokerTableScene : MonoBehaviour
     {
-        private readonly Color felt = new Color(0.025f, 0.29f, 0.15f);
-        private readonly Color gold = new Color(0.78f, 0.60f, 0.28f);
-        private readonly Color dark = new Color(0.045f, 0.06f, 0.07f);
+        private readonly Color felt = new Color(.025f,.29f,.15f);
+        private readonly Color gold = new Color(.78f,.60f,.28f);
+        private readonly Color dark = new Color(.025f,.035f,.04f);
         private readonly List<Text> board = new List<Text>();
-        private readonly List<Text> hole = new List<Text>();
-        private readonly List<Text> opponentCards = new List<Text>();
-        private PokerDeck deck;
-        private readonly List<PokerCard> human = new List<PokerCard>();
-        private readonly List<PokerCard> botOne = new List<PokerCard>();
-        private readonly List<PokerCard> botTwo = new List<PokerCard>();
-        private readonly List<PokerCard> community = new List<PokerCard>();
-        private Text potText, statusText, chipsText, botOneText, botTwoText;
-        private Button foldButton, checkCallButton, raiseButton, nextButton;
-        private int pot, chips = 5000, streetBet, humanBet;
-        private bool handOver, humanActed;
-        private int street;
-        private int dealer = 0;
+        private readonly Text[] seatLabels = new Text[6];
+        private readonly Text[,] seatCards = new Text[6,2];
+        private readonly List<PokerPlayer> players = new List<PokerPlayer>();
+        private PokerTable table;
+        private Text potText,statusText,chipsText,betInfoText;
+        private Button foldButton,checkCallButton,raiseButton,nextButton;
+        private int dealerSeat=-1;
+        private bool busy;
+        private const int StartChips=5000;
 
-        private void Start() { Build(); StartHand(); }
+        private void Start(){Build();CreatePlayers();StartHand();}
 
         private void Build()
         {
-            var canvasObject = new GameObject("IU Poker Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(Image));
-            var canvas = canvasObject.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvasObject.GetComponent<Image>().color = dark;
-            var scaler = canvasObject.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1080, 1920);
-            if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            var canvasObject=new GameObject("IU Poker Canvas",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster),typeof(Image));
+            var canvas=canvasObject.GetComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+            canvasObject.GetComponent<Image>().color=dark;
+            var scaler=canvasObject.GetComponent<CanvasScaler>(); scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution=new Vector2(1080,1920);
+            if(EventSystem.current==null)new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
+            var root=canvasObject.GetComponent<RectTransform>();
+            MakeText(root,"IU POKER",new Vector2(.5f,.965f),new Vector2(700,65),42,gold,FontStyle.Bold);
+            MakeText(root,"TEXAS HOLD'EM  •  MESA LOCAL • 6 LUGARES",new Vector2(.5f,.925f),new Vector2(850,42),17,Color.white,FontStyle.Bold);
+            var tablePanel=MakePanel(root,"Mesa externa",new Vector2(.5f,.535f),new Vector2(1030,1120),new Color(.40f,.27f,.12f));
+            var feltPanel=MakePanel(tablePanel,"Feltro",new Vector2(.5f,.5f),new Vector2(990,1080),felt);
+            MakeText(feltPanel,"IU",new Vector2(.5f,.52f),new Vector2(180,100),65,new Color(1,1,1,.10f),FontStyle.Bold);
+            var positions=new[]{new Vector2(.18f,.17f),new Vector2(.12f,.78f),new Vector2(.5f,.88f),new Vector2(.88f,.78f),new Vector2(.82f,.17f),new Vector2(.5f,.10f)};
+            for(int i=0;i<6;i++)
+            {
+                seatLabels[i]=MakeText(feltPanel,"LUGAR "+(i+1),positions[i],new Vector2(270,58),15,i==0?gold:Color.white,FontStyle.Bold);
+                for(int c=0;c<2;c++)
+                    seatCards[i,c]=MakeCard(feltPanel,"■",positions[i]+new Vector2((c==0?-.045f:.045f),i==0?-.065f:.065f),new Vector2(72,100),false);
+            }
+            potText=MakeText(feltPanel,"POTE 0",new Vector2(.5f,.62f),new Vector2(450,55),25,Color.white,FontStyle.Bold);
+            for(int i=0;i<5;i++)board.Add(MakeCard(feltPanel,"?",new Vector2(.5f+(i-2)*.105f,.47f),new Vector2(88,128),false));
+            statusText=MakeText(feltPanel,"Preparando mesa…",new Vector2(.5f,.34f),new Vector2(720,60),18,Color.white,FontStyle.Bold);
 
-            var root = canvasObject.GetComponent<RectTransform>();
-            MakeText(root, "IU POKER", new Vector2(.5f,.95f), new Vector2(0,90), 38, Color.white, FontStyle.Bold);
-            MakeText(root, "TEXAS HOLD'EM  •  MESA DE 3 JOGADORES", new Vector2(.5f,.90f), new Vector2(0,55), 15, gold, FontStyle.Bold);
-
-            var table = MakePanel(root, "Mesa", new Vector2(.5f,.50f), new Vector2(900,1050), new Color(.43f,.30f,.13f));
-            var feltPanel = MakePanel(table, "Feltro", new Vector2(.5f,.5f), new Vector2(850,990), felt);
-            MakeText(feltPanel, "IU", new Vector2(.5f,.82f), new Vector2(0,50), 28, new Color(1,1,1,.18f), FontStyle.Bold);
-
-            botOneText = MakeText(feltPanel, "OPONENTE 1  •  5.000", new Vector2(.22f,.79f), new Vector2(0,70), 16, Color.white, FontStyle.Bold);
-            botTwoText = MakeText(feltPanel, "OPONENTE 2  •  5.000", new Vector2(.78f,.79f), new Vector2(0,70), 16, Color.white, FontStyle.Bold);
-            MakeText(feltPanel, "CARTAS DOS OPONENTES", new Vector2(.5f,.69f), new Vector2(0,40), 12, gold, FontStyle.Bold);
-            for (int i=0;i<4;i++) opponentCards.Add(MakeCard(feltPanel, "■", new Vector2(.5f+(i%2==0?-.07f:.07f),.62f), new Vector2(90,125), false));
-
-            potText = MakeText(feltPanel, "POTE  0", new Vector2(.5f,.51f), new Vector2(0,40), 23, Color.white, FontStyle.Bold);
-            for (int i=0;i<5;i++) board.Add(MakeCard(feltPanel, "?", new Vector2(.5f+(i-2)*.115f,.42f), new Vector2(92,132), false));
-            statusText = MakeText(feltPanel, "Distribuindo cartas…", new Vector2(.5f,.31f), new Vector2(0,55), 16, Color.white, FontStyle.Bold);
-
-            var bottom = MakePanel(root, "Painel do jogador", new Vector2(.5f,.12f), new Vector2(990,350), new Color(.08f,.10f,.11f));
-            chipsText = MakeText(bottom, "SUAS FICHAS  5.000", new Vector2(.5f,.88f), new Vector2(0,45), 17, gold, FontStyle.Bold);
-            MakeText(bottom, "SUAS CARTAS", new Vector2(.5f,.66f), new Vector2(0,35), 13, Color.white, FontStyle.Bold);
-            hole.Add(MakeCard(bottom, "?", new Vector2(.43f,.43f), new Vector2(100,145), false));
-            hole.Add(MakeCard(bottom, "?", new Vector2(.57f,.43f), new Vector2(100,145), false));
-            foldButton = MakeButton(bottom, "DESISTIR", new Vector2(.19f,.13f), new Color(.62f,.12f,.15f), OnFold);
-            checkCallButton = MakeButton(bottom, "PASSAR", new Vector2(.50f,.13f), new Color(.12f,.34f,.68f), OnCheckCall);
-            raiseButton = MakeButton(bottom, "AUMENTAR", new Vector2(.81f,.13f), new Color(.08f,.48f,.25f), OnRaise);
-            nextButton = MakeButton(root, "NOVA MÃO", new Vector2(.5f,.035f), gold, StartHand);
-            nextButton.gameObject.SetActive(false);
-            MakeText(root, "VERSÃO DE TESTE • FICHAS FICTÍCIAS • JOGO LOCAL", new Vector2(.5f,.005f), new Vector2(0,25), 10, new Color(.65f,.68f,.68f), FontStyle.Normal);
+            var controls=MakePanel(root,"Controles",new Vector2(.5f,.105f),new Vector2(1010,330),new Color(.07f,.085f,.09f));
+            chipsText=MakeText(controls,"SUAS FICHAS 5.000",new Vector2(.5f,.85f),new Vector2(500,45),20,gold,FontStyle.Bold);
+            betInfoText=MakeText(controls,"BLINDS 10 / 20",new Vector2(.5f,.68f),new Vector2(500,38),14,Color.white,FontStyle.Normal);
+            foldButton=MakeButton(controls,"DESISTIR",new Vector2(.17f,.25f),new Color(.62f,.12f,.15f),OnFold);
+            checkCallButton=MakeButton(controls,"PASSAR",new Vector2(.50f,.25f),new Color(.12f,.34f,.68f),OnCheckCall);
+            raiseButton=MakeButton(controls,"AUMENTAR",new Vector2(.83f,.25f),new Color(.08f,.48f,.25f),OnRaise);
+            nextButton=MakeButton(root,"NOVA MÃO",new Vector2(.5f,.025f),gold,StartHand);nextButton.gameObject.SetActive(false);
+            MakeText(root,"FICHAS FICTÍCIAS • PROTÓTIPO LOCAL",new Vector2(.5f,.002f),new Vector2(700,28),10,new Color(.65f,.68f,.68f),FontStyle.Normal);
         }
 
-        private RectTransform MakePanel(RectTransform parent, string name, Vector2 anchor, Vector2 size, Color color)
+        private void CreatePlayers()
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent,false);
-            var rt = go.GetComponent<RectTransform>(); rt.anchorMin=rt.anchorMax=anchor; rt.sizeDelta=size;
-            go.GetComponent<Image>().color=color; return rt;
+            players.Clear();
+            players.Add(new PokerPlayer("human","VOCÊ",StartChips));
+            for(int i=1;i<6;i++)players.Add(new PokerPlayer("bot"+i,"JOGADOR "+i,StartChips));
+            table=new PokerTable(players,10,20);
         }
 
-        private Text MakeText(RectTransform parent, string value, Vector2 anchor, Vector2 size, int fontSize, Color color, FontStyle style)
+        private RectTransform MakePanel(RectTransform parent,string name,Vector2 anchor,Vector2 size,Color color)
         {
-            var go = new GameObject("Text "+value, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent,false);
-            var rt=go.GetComponent<RectTransform>(); rt.anchorMin=rt.anchorMax=anchor; rt.sizeDelta=new Vector2(Mathf.Max(360,size.x),Mathf.Max(60,size.y));
-            var t=go.GetComponent<Text>(); t.font=Resources.GetBuiltinResource<Font>("Arial.ttf"); t.text=value; t.fontSize=fontSize; t.color=color; t.fontStyle=style; t.alignment=TextAnchor.MiddleCenter; t.horizontalOverflow=HorizontalWrapMode.Overflow; return t;
+            var go=new GameObject(name,typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
+            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=size;go.GetComponent<Image>().color=color;return rt;
         }
-
-        private Text MakeCard(RectTransform parent, string value, Vector2 anchor, Vector2 size, bool face)
+        private Text MakeText(RectTransform parent,string value,Vector2 anchor,Vector2 size,int fontSize,Color color,FontStyle style)
         {
-            var rt=MakePanel(parent,"Carta",anchor,size,face?Color.white:new Color(.07f,.12f,.20f));
-            var t=MakeText(rt,value, new Vector2(.5f,.5f), Vector2.zero, 30, face?CardColor(value):gold, FontStyle.Bold);
-            t.rectTransform.sizeDelta=size; return t;
+            var go=new GameObject("Text "+value,typeof(RectTransform),typeof(Text));go.transform.SetParent(parent,false);
+            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=size;
+            var t=go.GetComponent<Text>();t.font=Resources.GetBuiltinResource<Font>("Arial.ttf");t.text=value;t.fontSize=fontSize;t.color=color;t.fontStyle=style;t.alignment=TextAnchor.MiddleCenter;t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Overflow;return t;
         }
-
-        private Color CardColor(string value) => value.Contains("♥") || value.Contains("♦") ? new Color(.78f,.08f,.10f) : new Color(.08f,.08f,.09f);
-
+        private Text MakeCard(RectTransform parent,string value,Vector2 anchor,Vector2 size,bool face)
+        {
+            var panel=MakePanel(parent,"Carta",anchor,size,face?Color.white:new Color(.07f,.12f,.20f));
+            var t=MakeText(panel,value,new Vector2(.5f,.5f),size,27,face?CardColor(value):gold,FontStyle.Bold);return t;
+        }
+        private Color CardColor(string value)=>value.Contains("♥")||value.Contains("♦")?new Color(.78f,.08f,.10f):new Color(.08f,.08f,.09f);
         private Button MakeButton(RectTransform parent,string label,Vector2 anchor,Color color,UnityEngine.Events.UnityAction action)
         {
-            var go=new GameObject(label,typeof(RectTransform),typeof(Image),typeof(Button)); go.transform.SetParent(parent,false);
-            var rt=go.GetComponent<RectTransform>(); rt.anchorMin=rt.anchorMax=anchor; rt.sizeDelta=new Vector2(250,82);
-            go.GetComponent<Image>().color=color; var b=go.GetComponent<Button>(); b.onClick.AddListener(action);
-            var t=MakeText(rt,label,new Vector2(.5f,.5f),Vector2.zero,18,Color.white,FontStyle.Bold); t.rectTransform.sizeDelta=new Vector2(240,70); return b;
+            var go=new GameObject(label,typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(parent,false);
+            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=new Vector2(285,88);
+            go.GetComponent<Image>().color=color;var b=go.GetComponent<Button>();b.onClick.AddListener(action);
+            var t=MakeText(rt,label,new Vector2(.5f,.5f),new Vector2(270,76),18,Color.white,FontStyle.Bold);return b;
         }
 
         private void StartHand()
         {
-            StopAllCoroutines();
-            if (chips<=0) chips=5000;
-            deck=new PokerDeck(); human.Clear(); botOne.Clear(); botTwo.Clear(); community.Clear();
-            pot=0; streetBet=20; humanBet=10; street=0; humanActed=false; handOver=false;
-            chips-=10; pot+=10;
-            for(int i=0;i<2;i++){ human.Add(deck.Draw()); botOne.Add(deck.Draw()); botTwo.Add(deck.Draw()); }
-            chips-=10; pot+=10;
-            UpdateLabels();
-            StartCoroutine(DealOpening());
-        }
-
-        private IEnumerator DealOpening()
-        {
-            statusText.text="Distribuindo suas cartas…";
-            for(int i=0;i<2;i++)
+            StopAllCoroutines();busy=false;
+            if(players.Count(p=>p.Chips>0)<2)foreach(var p in players)if(p.Chips<=0)p.Chips=StartChips;
+            dealerSeat=(dealerSeat+1)%players.Count;
+            table.StartHand(dealerSeat);
+            for(int i=0;i<5;i++)ShowCard(board[i],"?");
+            for(int s=0;s<6;s++)
             {
-                yield return new WaitForSeconds(.28f);
-                ShowCard(hole[i],human[i].ToString());
+                seatLabels[s].text=players[s].DisplayName+"  •  "+players[s].Chips.ToString("N0")+(s==dealerSeat?"  (D)":"");
+                for(int c=0;c<2;c++)ShowCard(seatCards[s,c],s==0?"?":"■");
             }
-            foreach(var c in opponentCards) c.text="■";
-            statusText.text="Pré-flop • sua vez";
-            checkCallButton.GetComponentInChildren<Text>().text="PAGAR 10";
-            SetActions(true);
+            for(int c=0;c<2;c++)ShowCard(seatCards[0,c],players[0].HoleCards[c].ToString());
+            nextButton.gameObject.SetActive(false);SetActions(false);UpdateTableUI();
+            statusText.text="Cartas distribuídas • Pré-flop";
+            ContinueTurns();
         }
 
-        private void OnFold()
+        private void ContinueTurns()
         {
-            if(handOver) return;
-            handOver=true; pot+=0; statusText.text="Você desistiu. O pote fica com os adversários.";
-            SetActions(false); nextButton.gameObject.SetActive(true);
+            if(table.IsHandComplete){FinishHand();return;}
+            if(table.CurrentPlayerIndex==0){SetActions(true);UpdateActionLabels();statusText.text="Sua vez • "+StreetName();return;}
+            if(!busy)StartCoroutine(BotTurnLoop());
         }
 
+        private IEnumerator BotTurnLoop()
+        {
+            busy=true;SetActions(false);
+            while(!table.IsHandComplete && table.CurrentPlayerIndex!=0)
+            {
+                int index=table.CurrentPlayerIndex;PokerPlayer p=players[index];
+                statusText.text=p.DisplayName+" está pensando…";yield return new WaitForSeconds(Random.Range(.65f,1.25f));
+                PlayerActionType action;int raiseTo;
+                DecideBotAction(index,out action,out raiseTo);
+                try{table.ApplyAction(index,action,raiseTo);}
+                catch{table.ApplyAction(index,PlayerActionType.Check);}
+                UpdateTableUI();
+                yield return new WaitForSeconds(.35f);
+            }
+            busy=false;
+            if(table.IsHandComplete)FinishHand();
+            else if(table.CurrentPlayerIndex==0){SetActions(true);UpdateActionLabels();statusText.text="Sua vez • "+StreetName();}
+            else ContinueTurns();
+        }
+
+        private void DecideBotAction(int index,out PlayerActionType action,out int raiseTo)
+        {
+            PokerPlayer p=players[index];int call=table.GetCallAmount(index);raiseTo=0;
+            float strength=EstimateStrength(p);
+            if(call==0)
+            {
+                if(strength>.82f && table.CanRaise(index) && p.Chips>table.GetMinimumRaiseTo()-p.CurrentBet && Random.value<.28f)
+                {action=PlayerActionType.Raise;raiseTo=table.GetMinimumRaiseTo();}
+                else action=PlayerActionType.Check;
+                return;
+            }
+            float price=(float)call/Mathf.Max(1,p.Chips+call);
+            if(price>.42f && strength<.62f){action=PlayerActionType.Fold;return;}
+            if(p.Chips<=call){action=PlayerActionType.AllIn;return;}
+            if(strength>.88f && table.CanRaise(index) && p.Chips>table.GetMinimumRaiseTo()-p.CurrentBet && Random.value<.22f)
+            {action=PlayerActionType.Raise;raiseTo=table.GetMinimumRaiseTo();return;}
+            action=PlayerActionType.Call;
+        }
+
+        private float EstimateStrength(PokerPlayer p)
+        {
+            int a=(int)p.HoleCards[0].Rank,b=(int)p.HoleCards[1].Rank;
+            float value=(a+b)/28f;
+            if(a==b)value+=.32f;
+            if(p.HoleCards[0].Suit==p.HoleCards[1].Suit)value+=.08f;
+            if(Mathf.Abs(a-b)<=2)value+=.06f;
+            if(table.CommunityCards.Count>=3)
+            {
+                var all=p.HoleCards.Concat(table.CommunityCards).ToList();
+                try{value=Mathf.Max(value,(int)PokerHandEvaluator.EvaluateBest(all).Category/8f+.25f);}catch{}
+            }
+            return Mathf.Clamp01(value);
+        }
+
+        private void OnFold(){if(busy||table.IsHandComplete||table.CurrentPlayerIndex!=0)return;ApplyHumanAction(PlayerActionType.Fold);}
         private void OnCheckCall()
         {
-            if(handOver || humanActed) return;
-            int toCall=Mathf.Max(0,streetBet-humanBet);
-            int paid=Mathf.Min(chips,toCall); chips-=paid; humanBet+=paid; pot+=paid; humanActed=true;
-            UpdateLabels();
-            StartCoroutine(BotsAndAdvance());
+            if(busy||table.IsHandComplete||table.CurrentPlayerIndex!=0)return;
+            int call=table.GetCallAmount(0);ApplyHumanAction(call==0?PlayerActionType.Check:players[0].Chips<=call?PlayerActionType.AllIn:PlayerActionType.Call);
         }
-
         private void OnRaise()
         {
-            if(handOver || humanActed) return;
-            int amount=Mathf.Min(chips,streetBet+40-humanBet);
-            if(amount<=0){OnCheckCall();return;}
-            chips-=amount; humanBet+=amount; streetBet=humanBet; pot+=amount; humanActed=true;
-            UpdateLabels(); StartCoroutine(BotsAndAdvance());
+            if(busy||table.IsHandComplete||table.CurrentPlayerIndex!=0)return;
+            int to=table.GetMinimumRaiseTo();int needed=to-players[0].CurrentBet;
+            if(!table.CanRaise(0)||players[0].Chips<=table.GetCallAmount(0)){ApplyHumanAction(PlayerActionType.AllIn);return;}
+            if(needed>players[0].Chips)ApplyHumanAction(PlayerActionType.AllIn);
+            else ApplyHumanAction(PlayerActionType.Raise,to);
         }
-
-        private IEnumerator BotsAndAdvance()
+        private void ApplyHumanAction(PlayerActionType action,int raiseTo=0)
         {
             SetActions(false);
-            statusText.text="Adversários pensando…";
-            yield return new WaitForSeconds(.8f);
-            if(streetBet>humanBet+80 && Random.value<.25f){statusText.text="Um adversário desistiu.";yield return new WaitForSeconds(.4f);}
-            else yield return new WaitForSeconds(.35f);
-            if(street<3)
-            {
-                street++; humanBet=0; streetBet=0; humanActed=false;
-                int count=street==1?3:1;
-                statusText.text=street==1?"Flop":street==2?"Turn":"River";
-                for(int i=0;i<count;i++)
-                {
-                    yield return new WaitForSeconds(.45f);
-                    var card=deck.Draw(); community.Add(card);
-                    ShowCard(board[community.Count-1],card.ToString());
-                }
-                checkCallButton.GetComponentInChildren<Text>().text="PASSAR";
-                statusText.text=(street==1?"Flop":street==2?"Turn":"River")+" • sua vez";
-                SetActions(true);
-            }
-            else
-            {
-                for(int i=community.Count;i<5;i++){yield return new WaitForSeconds(.35f);var c=deck.Draw();community.Add(c);ShowCard(board[i],c.ToString());}
-                RevealOpponentCards();
-                FinishShowdown();
-            }
-            UpdateLabels();
+            try{table.ApplyAction(0,action,raiseTo);}
+            catch(System.Exception ex){statusText.text=ex.Message;SetActions(true);return;}
+            UpdateTableUI();
+            if(table.IsHandComplete)FinishHand();else ContinueTurns();
         }
 
-        private void FinishShowdown()
+        private void FinishHand()
         {
-            var all=human.Concat(community).ToList();
-            var one=botOne.Concat(community).ToList();
-            var two=botTwo.Concat(community).ToList();
-            var h=PokerHandEvaluator.EvaluateBest(all);
-            var a=PokerHandEvaluator.EvaluateBest(one);
-            var b=PokerHandEvaluator.EvaluateBest(two);
-            var best=new[]{h,a,b}.Max();
-            int winners=(h.CompareTo(best)==0?1:0)+(a.CompareTo(best)==0?1:0)+(b.CompareTo(best)==0?1:0);
-            if(h.CompareTo(best)==0){int won=pot/winners;chips+=won;statusText.text="VOCÊ VENCEU! "+h.Category+"  •  +"+won+" fichas";}
-            else statusText.text="VENCEDOR: "+(a.CompareTo(best)==0?"OPONENTE 1":"OPONENTE 2")+" • "+best.Category;
-            handOver=true; SetActions(false); nextButton.gameObject.SetActive(true); UpdateLabels();
+            busy=false;SetActions(false);
+            for(int s=1;s<6;s++)for(int c=0;c<2;c++)ShowCard(seatCards[s,c],players[s].Folded?"■":players[s].HoleCards[c].ToString());
+            for(int i=0;i<table.CommunityCards.Count;i++)ShowCard(board[i],table.CommunityCards[i].ToString());
+            var winners=players.Where(p=>!p.Folded).ToList();
+            if(winners.Count>0)
+            {
+                var best=winners.Select(p=>new{Player=p,Value=PokerHandEvaluator.EvaluateBest(p.HoleCards.Concat(table.CommunityCards))}).OrderByDescending(x=>x.Value).First();
+                var tied=winners.Where(p=>PokerHandEvaluator.EvaluateBest(p.HoleCards.Concat(table.CommunityCards)).CompareTo(best.Value)==0).Select(p=>p.DisplayName).ToArray();
+                statusText.text=(tied.Contains("VOCÊ")?"VOCÊ VENCEU":"VENCEDOR: "+string.Join(" / ",tied))+" • "+best.Value.Category;
+            }
+            else statusText.text="Mão encerrada.";
+            UpdateTableUI();nextButton.gameObject.SetActive(true);
         }
 
-        private void RevealOpponentCards()
+        private void UpdateActionLabels()
         {
-            for(int i=0;i<2;i++){ShowCard(opponentCards[i],botOne[i].ToString());ShowCard(opponentCards[i+2],botTwo[i].ToString());}
+            int call=table.GetCallAmount(0);
+            checkCallButton.GetComponentInChildren<Text>().text=call==0?"PASSAR":"PAGAR "+call.ToString("N0");
+            raiseButton.GetComponentInChildren<Text>().text=table.CanRaise(0)?"AUMENTAR "+table.GetMinimumRaiseTo().ToString("N0"):"ALL-IN";
         }
-
+        private void UpdateTableUI()
+        {
+            potText.text="POTE  "+table.Pot.ToString("N0");
+            chipsText.text="SUAS FICHAS  "+players[0].Chips.ToString("N0");
+            betInfoText.text="BLINDS 10 / 20   •   "+StreetName();
+            for(int s=0;s<6;s++)
+            {
+                var p=players[s];seatLabels[s].text=p.DisplayName+"  •  "+p.Chips.ToString("N0")+(s==dealerSeat?"  (D)":"")+(p.Folded?"  •  FOLD":p.AllIn?"  •  ALL-IN": "");
+                seatLabels[s].color=s==table.CurrentPlayerIndex?gold:Color.white;
+                if(s==0)for(int c=0;c<2;c++)ShowCard(seatCards[s,c],p.HoleCards[c].ToString());
+            }
+            for(int i=0;i<table.CommunityCards.Count;i++)ShowCard(board[i],table.CommunityCards[i].ToString());
+        }
+        private string StreetName()
+        {
+            switch(table.Street){case BettingStreet.PreFlop:return "PRÉ-FLOP";case BettingStreet.Flop:return "FLOP";case BettingStreet.Turn:return "TURN";case BettingStreet.River:return "RIVER";default:return "SHOWDOWN";}
+        }
+        private void SetActions(bool enabled){foldButton.interactable=enabled;checkCallButton.interactable=enabled;raiseButton.interactable=enabled;}
         private void ShowCard(Text target,string value)
         {
-            target.text=value; target.color=CardColor(value);
-            target.transform.localScale=Vector3.zero;
-            StartCoroutine(Flip(target));
+            target.text=value;target.color=value=="?"||value=="■"?gold:CardColor(value);
+            target.transform.localScale=Vector3.zero;StartCoroutine(Flip(target));
         }
-
         private IEnumerator Flip(Text target)
         {
-            float t=0;
-            while(t<.16f){t+=Time.deltaTime;target.transform.localScale=Vector3.Lerp(Vector3.zero,Vector3.one,Mathf.Clamp01(t/.16f));yield return null;}
+            float t=0;while(t<.14f){t+=Time.deltaTime;target.transform.localScale=Vector3.Lerp(Vector3.zero,Vector3.one,Mathf.Clamp01(t/.14f));yield return null;}
             target.transform.localScale=Vector3.one;
-        }
-
-        private void SetActions(bool enabled)
-        {
-            foldButton.interactable=enabled; checkCallButton.interactable=enabled; raiseButton.interactable=enabled;
-        }
-
-        private void UpdateLabels()
-        {
-            potText.text="POTE  "+pot.ToString("N0");
-            chipsText.text="SUAS FICHAS  "+chips.ToString("N0");
-            botOneText.text="OPONENTE 1  •  5.000";
-            botTwoText.text="OPONENTE 2  •  5.000";
         }
     }
 }
