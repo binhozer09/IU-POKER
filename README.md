@@ -10,6 +10,7 @@ Jogo de Texas Hold'em para Android, desenvolvido em Unity.
 - Interface Unity em runtime com mesa verde, acabamento dourado, cartas comunitárias e botões.
 - Modo local de demonstração com o jogador e dois bots simples.
 - Comando de editor para gerar a cena automaticamente.
+- Smoke test no editor para validar baralho, distribuição, etapas e conservação das fichas.
 
 ## Criar a cena no Unity
 
