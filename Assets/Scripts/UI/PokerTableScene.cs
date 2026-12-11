@@ -43,6 +43,7 @@ namespace IUPoker.UI
             table.GetComponent<Image>().color = gold;
             RectTransform inner = Panel(table, "Feltro", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 new Vector2(0.975f, 0.94f), new Vector2(0.975f, 0.94f), felt, 22);
+            inner.sizeDelta = new Vector2(800, 450);
             inner.GetComponent<Image>().color = felt;
 
             Label(inner, "POTE  " + virtualPot, new Vector2(0.5f, 0.64f), new Vector2(0.5f, 0.64f),
@@ -151,6 +152,7 @@ namespace IUPoker.UI
         private Text Card(RectTransform parent, string value, Vector2 anchor, Vector2 size)
         {
             RectTransform card = Panel(parent, "Carta " + value, anchor, anchor, size, size, Color.white, 5);
+            card.sizeDelta = new Vector2(size.x * 1000f, size.y * parent.rect.height);
             Text label = Label(card, value, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
                 Vector2.zero, Vector2.zero, 28, value.Contains("♥") || value.Contains("♦") ? Color.red : Color.black,
                 FontStyle.Bold, TextAnchor.MiddleCenter);
@@ -161,6 +163,7 @@ namespace IUPoker.UI
         {
             RectTransform seat = Panel(table, "Assento " + number, anchor, anchor,
                 new Vector2(0.18f, 0.12f), new Vector2(0.18f, 0.12f), panel, 8);
+            seat.sizeDelta = new Vector2(145, 62);
             Label(seat, "●", new Vector2(0.5f, 0.70f), new Vector2(0.5f, 0.70f),
                 Vector2.zero, Vector2.zero, 26, gold, FontStyle.Bold, TextAnchor.MiddleCenter);
             Label(seat, "JOGADOR " + number, new Vector2(0.5f, 0.30f), new Vector2(0.5f, 0.30f),
