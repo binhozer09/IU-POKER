@@ -1,36 +1,34 @@
 # IU POKER
 
-Projeto de jogo de Texas Hold'em para Android, desenvolvido em Unity.
+Jogo de Texas Hold'em para Android, desenvolvido em Unity.
 
-## Escopo inicial
+## O que já está no repositório
 
-- Visual original inspirado na referência aprovada: feltro verde, acabamento dourado e interface escura.
-- Mesas para **3 a 6 jogadores**.
-- Texas Hold'em: blinds, distribuição de duas cartas por jogador, flop, turn, river, ações e showdown.
-- Fichas exclusivamente virtuais nesta primeira fase.
-- Arquitetura preparada para multiplayer online futuro. Nesta etapa, o jogo é local/offline; ainda não há servidor nem partidas online.
-- Nenhum depósito, saque ou aposta com dinheiro real nesta versão.
+- Cartas, baralho embaralhado e avaliador de mãos de 5 a 7 cartas.
+- Mesa de 3 a 6 assentos, blinds, apostas, fold, check, call, raise e all-in.
+- Controle de encerramento das rodadas e distribuição de pote principal/potes paralelos.
+- Interface Unity em runtime com mesa verde, acabamento dourado, cartas comunitárias e botões.
+- Modo local de demonstração com o jogador e dois bots simples.
+- Comando de editor para gerar a cena automaticamente.
 
-## Tecnologia
+## Criar a cena no Unity
 
-- Unity (versão LTS recomendada; projeto Unity completo será configurado quando o editor/versão-alvo forem definidos).
-- C# para regras e lógica do jogo.
-- Backend multiplayer será escolhido e implementado em etapa separada, com validação autoritativa no servidor.
+1. Instale Unity Hub e uma versão Unity LTS com Android Build Support.
+2. Crie um projeto Unity 2D chamado `IUPoker`.
+3. Copie as pastas `Assets` e `Packages` deste repositório para o projeto.
+4. Abra o projeto no Unity e aguarde a importação dos scripts.
+5. No menu do editor, selecione **IU POKER > Build Table Scene**.
+6. Abra `Assets/Scenes/PokerTable.unity` e pressione Play.
 
-## Estrutura
+## Estado real do projeto
 
-- `Assets/Scripts/Core`: cartas, baralho, avaliação de mãos e estado da mesa.
-- `Assets/Scripts/UI`: camada de interface Unity (a implementar).
-- `Assets/Scenes`: cenas do jogo (a criar no editor Unity).
+O código está em desenvolvimento. O modo local e a interface foram conectados no código, mas **ainda não foram compilados nem executados no Unity nesta sessão**. Portanto, não há APK pronto nem validação visual/funcional confirmada.
 
-## Como começar no Unity
+## Ainda pendente
 
-1. Instale Unity Hub e uma versão LTS do Unity com suporte Android Build Support.
-2. Crie um projeto **2D (URP não é necessário nesta primeira etapa)** chamado `IUPoker`.
-3. Copie a pasta `Assets` deste repositório para a raiz do projeto.
-4. Abra o projeto no Unity e aguarde a compilação dos scripts.
-5. A cena e os componentes visuais serão montados na próxima etapa.
-
-## Estado atual
-
-Base inicial de regras em C# sendo preparada. Ainda não é um APK e ainda não foi compilada ou testada dentro do Unity Editor.
+- Testes automatizados das regras, especialmente all-ins, potes paralelos, empates e blinds.
+- Ajustes de layout em diferentes resoluções e proporções de tela.
+- Arte final, animações, sons e fluxo completo de menus.
+- Multiplayer online com servidor autoritativo, reconexão e proteção contra trapaças.
+- Android build, assinatura e testes em aparelho.
+- Dinheiro real não faz parte desta versão; qualquer implementação futura depende de análise jurídica, licenças e controles de segurança.
