@@ -14,6 +14,7 @@ namespace IUPoker.Core
         public string DisplayName { get; }
         public int Chips { get; internal set; }
         public int CurrentBet { get; internal set; }
+        public int TotalContribution { get; internal set; }
         public bool Folded { get; internal set; }
         public bool AllIn { get; internal set; }
         public List<PokerCard> HoleCards { get; } = new List<PokerCard>(2);
@@ -31,9 +32,12 @@ namespace IUPoker.Core
     public sealed class PokerTable
     {
         private readonly List<PokerPlayer> players;
+        private readonly bool[] actedThisStreet;
         private readonly List<PokerCard> communityCards = new List<PokerCard>(5);
         private PokerDeck deck;
         private int currentBet;
+        private int lastFullRaise;
+        private int dealerIndex;
 
         public IReadOnlyList<PokerPlayer> Players => players;
         public IReadOnlyList<PokerCard> CommunityCards => communityCards;
@@ -42,33 +46,42 @@ namespace IUPoker.Core
         public int SmallBlind { get; }
         public int BigBlind { get; }
         public int CurrentPlayerIndex { get; private set; }
+        public bool IsHandComplete => Street == BettingStreet.Complete;
 
         public PokerTable(IEnumerable<PokerPlayer> seatedPlayers, int smallBlind, int bigBlind)
         {
             players = seatedPlayers?.ToList() ?? throw new ArgumentNullException(nameof(seatedPlayers));
             if (players.Count < 3 || players.Count > 6)
                 throw new ArgumentException("A mesa aceita de 3 a 6 jogadores.");
+            if (players.Select(p => p.Id).Distinct().Count() != players.Count)
+                throw new ArgumentException("IDs de jogadores devem ser únicos.");
             if (smallBlind <= 0 || bigBlind < smallBlind)
                 throw new ArgumentException("Blinds inválidos.");
 
             SmallBlind = smallBlind;
             BigBlind = bigBlind;
+            actedThisStreet = new bool[players.Count];
         }
 
-        public void StartHand(int dealerIndex)
+        public void StartHand(int dealerSeat)
         {
+            if (dealerSeat < 0 || dealerSeat >= players.Count) throw new ArgumentOutOfRangeException(nameof(dealerSeat));
             if (players.Count(p => p.Chips > 0) < 2)
                 throw new InvalidOperationException("Não há jogadores suficientes com fichas.");
 
+            dealerIndex = dealerSeat;
             deck = new PokerDeck();
             communityCards.Clear();
             Pot = 0;
             currentBet = 0;
+            lastFullRaise = BigBlind;
+            Array.Clear(actedThisStreet, 0, actedThisStreet.Length);
 
             foreach (PokerPlayer player in players)
             {
                 player.HoleCards.Clear();
                 player.CurrentBet = 0;
+                player.TotalContribution = 0;
                 player.Folded = player.Chips == 0;
                 player.AllIn = false;
             }
@@ -79,11 +92,12 @@ namespace IUPoker.Core
 
             int smallIndex = NextEligible(dealerIndex);
             int bigIndex = NextEligible(smallIndex);
-            PostBlind(players[smallIndex], SmallBlind);
-            PostBlind(players[bigIndex], BigBlind);
+            PostBlind(smallIndex, SmallBlind);
+            PostBlind(bigIndex, BigBlind);
             currentBet = players.Max(p => p.CurrentBet);
-            CurrentPlayerIndex = NextActionable(bigIndex);
             Street = BettingStreet.PreFlop;
+            CurrentPlayerIndex = NextActionable(bigIndex);
+            if (ActionableCount() == 0) RunOutAndShowdown();
         }
 
         public void ApplyAction(int playerIndex, PlayerActionType action, int raiseToTotal = 0)
@@ -95,8 +109,9 @@ namespace IUPoker.Core
 
             PokerPlayer player = players[playerIndex];
             if (player.Folded || player.AllIn) throw new InvalidOperationException("Jogador não pode agir.");
-
             int toCall = Math.Max(0, currentBet - player.CurrentBet);
+            int previousBet = currentBet;
+
             switch (action)
             {
                 case PlayerActionType.Fold:
@@ -113,21 +128,49 @@ namespace IUPoker.Core
                 case PlayerActionType.Raise:
                     if (raiseToTotal <= currentBet || raiseToTotal <= player.CurrentBet)
                         throw new InvalidOperationException("O valor deve superar a aposta atual.");
+                    if (raiseToTotal - currentBet < lastFullRaise)
+                        throw new InvalidOperationException("Aumento mínimo não atingido.");
                     Commit(player, raiseToTotal - player.CurrentBet);
                     currentBet = player.CurrentBet;
+                    lastFullRaise = currentBet - previousBet;
+                    Array.Clear(actedThisStreet, 0, actedThisStreet.Length);
                     break;
                 case PlayerActionType.AllIn:
                     if (player.Chips <= 0) throw new InvalidOperationException("Sem fichas.");
                     Commit(player, player.Chips);
-                    if (player.CurrentBet > currentBet) currentBet = player.CurrentBet;
+                    if (player.CurrentBet > currentBet)
+                    {
+                        int raiseSize = player.CurrentBet - currentBet;
+                        currentBet = player.CurrentBet;
+                        if (raiseSize >= lastFullRaise)
+                        {
+                            lastFullRaise = raiseSize;
+                            Array.Clear(actedThisStreet, 0, actedThisStreet.Length);
+                        }
+                    }
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(action));
             }
 
-            if (players.Count(p => !p.Folded) <= 1)
+            actedThisStreet[playerIndex] = true;
+
+            if (players.Count(p => !p.Folded) == 1)
             {
-                Street = BettingStreet.Showdown;
+                AwardPot();
+                return;
+            }
+
+            if (IsBettingRoundComplete())
+            {
+                if (Street == BettingStreet.River)
+                {
+                    Street = BettingStreet.Showdown;
+                    AwardPot();
+                    return;
+                }
+                AdvanceStreet();
+                if (ActionableCount() == 0) RunOutAndShowdown();
                 return;
             }
 
@@ -137,7 +180,7 @@ namespace IUPoker.Core
         public void DealFlop()
         {
             RequireStreet(BettingStreet.PreFlop);
-            deck.Draw(); // burn
+            deck.Draw();
             communityCards.Add(deck.Draw());
             communityCards.Add(deck.Draw());
             communityCards.Add(deck.Draw());
@@ -164,7 +207,6 @@ namespace IUPoker.Core
         {
             PokerPlayer[] contenders = players.Where(p => !p.Folded).ToArray();
             if (contenders.Length == 1) return contenders;
-
             if (communityCards.Count != 5)
                 throw new InvalidOperationException("O showdown exige cinco cartas comunitárias.");
 
@@ -180,13 +222,106 @@ namespace IUPoker.Core
             return winners;
         }
 
-        private void PostBlind(PokerPlayer player, int amount) => Commit(player, Math.Min(amount, player.Chips));
+        // Distributes main and side pots, including ties and folded contributions.
+        public IReadOnlyDictionary<string, int> AwardPot()
+        {
+            var payouts = players.ToDictionary(p => p.Id, p => 0);
+            PokerPlayer[] contenders = players.Where(p => !p.Folded).ToArray();
+            if (contenders.Length == 0) throw new InvalidOperationException("Não há jogador elegível para receber o pote.");
+
+            if (contenders.Length == 1)
+            {
+                contenders[0].Chips += Pot;
+                payouts[contenders[0].Id] = Pot;
+                Pot = 0;
+                Street = BettingStreet.Complete;
+                return payouts;
+            }
+
+            if (communityCards.Count != 5)
+                throw new InvalidOperationException("Não é possível distribuir o pote antes do river.");
+
+            int previousLevel = 0;
+            int[] levels = players.Select(p => p.TotalContribution).Where(v => v > 0).Distinct().OrderBy(v => v).ToArray();
+            foreach (int level in levels)
+            {
+                int contributors = players.Count(p => p.TotalContribution >= level);
+                int layer = (level - previousLevel) * contributors;
+                PokerPlayer[] eligible = players.Where(p => !p.Folded && p.TotalContribution >= level).ToArray();
+                previousLevel = level;
+                if (layer <= 0 || eligible.Length == 0) continue;
+
+                HandValue best = null;
+                var winners = new List<PokerPlayer>();
+                foreach (PokerPlayer player in eligible)
+                {
+                    HandValue value = PokerHandEvaluator.EvaluateBest(player.HoleCards.Concat(communityCards));
+                    int comparison = best == null ? 1 : value.CompareTo(best);
+                    if (comparison > 0) { best = value; winners.Clear(); winners.Add(player); }
+                    else if (comparison == 0) winners.Add(player);
+                }
+
+                int share = layer / winners.Count;
+                int remainder = layer % winners.Count;
+                foreach (PokerPlayer winner in winners)
+                {
+                    int amount = share + (remainder > 0 ? 1 : 0);
+                    winner.Chips += amount;
+                    payouts[winner.Id] += amount;
+                    if (remainder > 0) remainder--;
+                }
+            }
+
+            Pot = 0;
+            Street = BettingStreet.Complete;
+            return payouts;
+        }
+
+        private bool IsBettingRoundComplete()
+        {
+            for (int i = 0; i < players.Count; i++)
+            {
+                PokerPlayer p = players[i];
+                if (p.Folded || p.AllIn) continue;
+                if (!actedThisStreet[i] || p.CurrentBet != currentBet) return false;
+            }
+            return true;
+        }
+
+        private void AdvanceStreet()
+        {
+            if (Street == BettingStreet.PreFlop) DealFlop();
+            else if (Street == BettingStreet.Flop) DealTurn();
+            else if (Street == BettingStreet.Turn) DealRiver();
+        }
+
+        private void RunOutAndShowdown()
+        {
+            while (communityCards.Count < 5)
+            {
+                deck.Draw();
+                if (communityCards.Count == 0)
+                {
+                    communityCards.Add(deck.Draw());
+                    communityCards.Add(deck.Draw());
+                    communityCards.Add(deck.Draw());
+                }
+                else communityCards.Add(deck.Draw());
+            }
+            Street = BettingStreet.Showdown;
+            AwardPot();
+        }
+
+        private int ActionableCount() => players.Count(p => !p.Folded && !p.AllIn);
+
+        private void PostBlind(int seat, int amount) => Commit(players[seat], amount);
 
         private void Commit(PokerPlayer player, int amount)
         {
             int paid = Math.Min(amount, player.Chips);
             player.Chips -= paid;
             player.CurrentBet += paid;
+            player.TotalContribution += paid;
             Pot += paid;
             if (player.Chips == 0) player.AllIn = true;
         }
@@ -195,8 +330,10 @@ namespace IUPoker.Core
         {
             foreach (PokerPlayer player in players) player.CurrentBet = 0;
             currentBet = 0;
+            lastFullRaise = BigBlind;
+            Array.Clear(actedThisStreet, 0, actedThisStreet.Length);
             Street = nextStreet;
-            CurrentPlayerIndex = NextActionable(CurrentPlayerIndex);
+            CurrentPlayerIndex = NextActionable(dealerIndex);
         }
 
         private void RequireStreet(BettingStreet expected)
@@ -225,7 +362,9 @@ namespace IUPoker.Core
             for (int offset = 1; offset <= players.Count; offset++)
             {
                 int index = (from + offset) % players.Count;
-                if (!players[index].Folded && !players[index].AllIn) return index;
+                PokerPlayer p = players[index];
+                if (!p.Folded && !p.AllIn && (!actedThisStreet[index] || p.CurrentBet < currentBet))
+                    return index;
             }
             return from;
         }
