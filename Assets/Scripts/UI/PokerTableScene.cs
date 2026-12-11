@@ -69,7 +69,7 @@ namespace IUPoker.UI
             };
 
             for (int i = 0; i < seats.Length; i++)
-                Seat(inner, seats[i], i + 1);
+                Seat(inner, seats[i], i + 1, i < 3);
 
             RectTransform bottom = Panel(root, "Painel do jogador", new Vector2(0.5f, 0.105f),
                 new Vector2(0.5f, 0.105f), new Vector2(0.92f, 0.16f), new Vector2(0.92f, 0.16f), panel, 12);
@@ -159,16 +159,18 @@ namespace IUPoker.UI
             return label;
         }
 
-        private void Seat(RectTransform table, Vector2 anchor, int number)
+        private void Seat(RectTransform table, Vector2 anchor, int number, bool occupied)
         {
             RectTransform seat = Panel(table, "Assento " + number, anchor, anchor,
                 new Vector2(0.18f, 0.12f), new Vector2(0.18f, 0.12f), panel, 8);
             seat.sizeDelta = new Vector2(145, 62);
-            Label(seat, "●", new Vector2(0.5f, 0.70f), new Vector2(0.5f, 0.70f),
+            Label(seat, occupied ? "●" : "＋", new Vector2(0.5f, 0.70f), new Vector2(0.5f, 0.70f),
                 Vector2.zero, Vector2.zero, 26, gold, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label(seat, "JOGADOR " + number, new Vector2(0.5f, 0.30f), new Vector2(0.5f, 0.30f),
+            Label(seat, occupied ? "JOGADOR " + number : "LUGAR LIVRE",
+                new Vector2(0.5f, 0.30f), new Vector2(0.5f, 0.30f),
                 Vector2.zero, Vector2.zero, 11, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-            Label(seat, "5.000 fichas", new Vector2(0.5f, 0.02f), new Vector2(0.5f, 0.02f),
+            Label(seat, occupied ? "5.000 fichas" : "—",
+                new Vector2(0.5f, 0.02f), new Vector2(0.5f, 0.02f),
                 Vector2.zero, Vector2.zero, 10, new Color(0.95f, 0.81f, 0.40f), FontStyle.Normal, TextAnchor.MiddleCenter);
         }
 
