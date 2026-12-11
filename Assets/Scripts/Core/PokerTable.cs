@@ -45,7 +45,11 @@ namespace IUPoker.Core
         public int Pot { get; private set; }
         public int SmallBlind { get; }
         public int BigBlind { get; }
+        public int CurrentBet => currentBet;
         public int CurrentPlayerIndex { get; private set; }
+        public int GetCallAmount(int playerIndex) => Math.Max(0, currentBet - players[playerIndex].CurrentBet);
+        public int GetMinimumRaiseTo() => currentBet + lastFullRaise;
+        public bool CanRaise(int playerIndex) => !players[playerIndex].Folded && !players[playerIndex].AllIn && players[playerIndex].Chips > GetCallAmount(playerIndex) && players[playerIndex].CurrentBet + players[playerIndex].Chips > currentBet;
         public bool IsHandComplete => Street == BettingStreet.Complete;
 
         public PokerTable(IEnumerable<PokerPlayer> seatedPlayers, int smallBlind, int bigBlind)
@@ -263,6 +267,8 @@ namespace IUPoker.Core
                     else if (comparison == 0) winners.Add(player);
                 }
 
+                // Odd chips go to tied winners in clockwise order, starting left of the dealer.
+                winners = winners.OrderBy(w => (players.IndexOf(w) - dealerIndex - 1 + players.Count) % players.Count).ToList();
                 int share = layer / winners.Count;
                 int remainder = layer % winners.Count;
                 foreach (PokerPlayer winner in winners)
