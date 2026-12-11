@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace IUPoker.UI
 {
@@ -96,6 +97,12 @@ namespace IUPoker.UI
         private Canvas CreateCanvas()
         {
             GameObject go = new GameObject("IU Poker Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            if (EventSystem.current == null)
+            {
+                GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                DontDestroyOnLoad(eventSystem);
+            }
+
             Canvas canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             CanvasScaler scaler = go.GetComponent<CanvasScaler>();
