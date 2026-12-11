@@ -130,6 +130,8 @@ namespace IUPoker.Core
                         throw new InvalidOperationException("O valor deve superar a aposta atual.");
                     if (raiseToTotal - currentBet < lastFullRaise)
                         throw new InvalidOperationException("Aumento mínimo não atingido.");
+                    if (raiseToTotal - player.CurrentBet > player.Chips)
+                        throw new InvalidOperationException("Aposta maior que suas fichas. Use all-in.");
                     Commit(player, raiseToTotal - player.CurrentBet);
                     currentBet = player.CurrentBet;
                     lastFullRaise = currentBet - previousBet;
