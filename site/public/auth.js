@@ -82,8 +82,17 @@
       else window.location.href = data.paymentUrl;
       message('Página segura de pagamento do Asaas aberta. O saldo será liberado após a confirmação.');
     } catch (e) {
-      if (paymentTab && !paymentTab.closed) paymentTab.close();
-      message(e.message || 'Falha ao preparar o pagamento.', true);
+      const errorText = e.message || 'Falha ao preparar o pagamento.';
+      // Mantém a guia aberta e mostra o erro em vez de fechá-la.
+      if (paymentTab && !paymentTab.closed) {
+        try {
+          paymentTab.document.open();
+          paymentTab.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IU POKER - Pagamento</title><body style="margin:0;background:#071b17;color:#fff;font:16px Arial,sans-serif;display:grid;min-height:100vh;place-items:center"><main style="max-width:420px;padding:28px"><h2>Não foi possível abrir o pagamento</h2><p id="payment-error" style="color:#ffc1c1;line-height:1.5"></p><p>Volte ao IU POKER, confira os dados e tente novamente.</p></main></body></html>');
+          paymentTab.document.close();
+          paymentTab.document.getElementById('payment-error').textContent = errorText;
+        } catch (_) {}
+      }
+      message(errorText, true);
     } finally {
       setBusy(false);
     }
