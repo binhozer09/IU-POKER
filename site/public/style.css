@@ -101,3 +101,34 @@ html.fullscreen-mode .game-status{font-size:9px}
 html.fullscreen-mode .action-button{min-height:32px;padding:7px}
 }
 @media(max-width:650px){.fullscreen-toggle{padding:7px 8px;font-size:8px;margin-left:auto}.game-toolbar{gap:6px;padding:0 10px;font-size:8px}}
+
+
+/* Tela cheia horizontal: preservar a proporção oval da mesa */
+@media (orientation:landscape) and (max-height:600px){
+ html.fullscreen-mode .game-shell{overflow:hidden}
+ html.fullscreen-mode .native-game{overflow:hidden;min-height:0}
+ html.fullscreen-mode .poker-felt{
+  width:min(94vw, calc((100dvh - 205px) * 2.15));
+  height:auto;
+  aspect-ratio:2.15 / 1;
+  min-height:0;
+  flex:0 1 auto;
+  margin:4px auto;
+  border-radius:50% / 43%;
+  padding:9px;
+ }
+ html.fullscreen-mode .poker-felt:before{inset:8px;border-radius:50% / 43%}
+ html.fullscreen-mode .poker-felt:after{inset:16px;border-radius:50% / 43%}
+ html.fullscreen-mode .p-seat{width:104px;min-height:64px;padding:5px 7px}
+ html.fullscreen-mode .p-seat:nth-child(2),html.fullscreen-mode .p-seat:nth-child(3){right:2%}
+ html.fullscreen-mode .p-seat:nth-child(5),html.fullscreen-mode .p-seat:nth-child(6){left:2%}
+ html.fullscreen-mode .p-seat.me{bottom:-10px!important}
+ html.fullscreen-mode .p-seat:nth-child(4){top:-10px!important}
+ html.fullscreen-mode .player-panel{padding:5px 10px}
+ html.fullscreen-mode .player-summary{padding:6px 10px}
+ html.fullscreen-mode .my-hole{margin-top:2px}
+ html.fullscreen-mode .my-hole .p-card{width:25px;height:34px}
+ html.fullscreen-mode .game-status{margin:4px 0;padding:5px 8px}
+ html.fullscreen-mode .action-panel{gap:5px}
+ html.fullscreen-mode .action-button{min-height:29px;padding:5px 7px}
+}
