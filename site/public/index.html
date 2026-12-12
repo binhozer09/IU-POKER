@@ -749,6 +749,9 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .av.avatar-gg .avatar-portrait{display:block !important;width:100% !important;height:100% !important;border-radius:50% !important}
 #gameOld .av.avatar-gg .lv{z-index:3 !important}
 
+
+#gameOld .av{overflow:hidden !important;padding:0 !important}
+#gameOld .av svg{width:100% !important;height:100% !important;display:block !important}
 </style>
 </head>
 <body>
@@ -782,20 +785,16 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 <script>
 const $=id=>document.getElementById(id),old$=id=>document.querySelector('#gameOld #'+id);
 const SU=['♠','♥','♦','♣'],RN={11:'J',12:'Q',13:'K',14:'A'},rn=r=>RN[r]||r,NM=['','MarcosRJ','CarolPoker','RafaelBR','ThiagoTop','Juliana88'],AV=['😎','🐯','🐵','🦉','🦊','🐻'];
-function avatarSVG(i){
- const skins=['#d9a078','#b97850','#e0b18b','#c98b68','#e7bd98','#a96f4f'];
- const hairs=['#24212a','#35251d','#171717','#57402f','#3b2520','#191919'];
- const shirts=['#263b56','#6b2932','#285447','#49345f','#80502b','#24465b'];
- const skin=skins[i%6],hair=hairs[i%6],shirt=shirts[i%6];
- const styles=[
-  '<path d="M17 31 Q14 5 32 5 Q51 5 47 32 L43 22 Q31 15 21 24Z" fill="'+hair+'"/>',
-  '<path d="M16 29 Q11 8 31 5 Q52 6 48 29 L44 19 Q31 12 20 21Z" fill="'+hair+'"/>',
-  '<path d="M15 27 Q14 6 32 5 Q50 6 49 27 L44 19 Q32 14 20 21Z" fill="'+hair+'"/>',
-  '<path d="M16 26 Q16 7 32 6 Q49 7 48 27 L44 18 Q31 12 20 20Z" fill="'+hair+'"/>',
-  '<path d="M15 30 Q12 8 31 5 Q52 5 49 30 L44 20 Q31 13 20 22Z" fill="'+hair+'"/>',
-  '<path d="M16 28 Q14 7 32 5 Q50 7 48 28 L44 19 Q31 13 20 21Z" fill="'+hair+'"/>'
- ];
- return '<svg class="avatar-portrait" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><defs><clipPath id="avclip'+i+'"><circle cx="32" cy="32" r="31"/></clipPath><linearGradient id="avbg'+i+'" x2="0" y2="1"><stop stop-color="#667788"/><stop offset="1" stop-color="#202936"/></linearGradient></defs><g clip-path="url(#avclip'+i+')"><rect width="64" height="64" fill="url(#avbg'+i+')"/><path d="M7 67 Q9 43 32 42 Q55 43 57 67" fill="'+shirt+'"/><path d="M24 39 L24 48 Q32 56 40 48 L40 39" fill="'+skin+'"/><ellipse cx="32" cy="29" rx="17" ry="20" fill="'+skin+'"/>'+styles[i%6]+'<path d="M23 29h4m10 0h4" stroke="#30221e" stroke-width="2.2" stroke-linecap="round"/><path d="M28 38 Q32 41 36 38" fill="none" stroke="#713e36" stroke-width="1.8" stroke-linecap="round"/><path d="M16 26 Q13 34 17 40 M48 26 Q51 34 47 40" fill="none" stroke="'+hair+'" stroke-width="4" stroke-linecap="round"/></g></svg>';
+const AVATARES_SVG = [
+`<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="g0" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#65a30d"/><stop offset="100%" stop-color="#1a2e05"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g0)"/><path d="M22 95 C22 70, 78 70, 78 95 Z" fill="#854d0e"/><path d="M25 45 Q50 15 75 45 L82 82 L18 82 Z" fill="#fef08a"/><circle cx="50" cy="50" r="21" fill="#fed7aa"/><path d="M29 45 Q50 28 71 45 Q65 32 50 32 Q35 32 29 45 Z" fill="#eab308"/><circle cx="43" cy="49" r="2.5" fill="#1e293b"/><circle cx="57" cy="49" r="2.5" fill="#1e293b"/><path d="M45 59 Q50 63 55 59" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+`<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="g1" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g1)"/><path d="M20 96 C20 72, 80 72, 80 96 Z" fill="#1e293b"/><circle cx="50" cy="52" r="22" fill="#fdba74"/><path d="M28 54 Q50 82 72 54 L66 74 Q50 84 34 74 Z" fill="#27272a"/><path d="M27 40 Q50 20 73 40 L76 46 L24 46 Z" fill="#dc2626"/><line x1="30" y1="44" x2="70" y2="54" stroke="#09090b" stroke-width="3"/><circle cx="58" cy="50" r="6" fill="#09090b"/><circle cx="42" cy="49" r="2.5" fill="#09090b"/></svg>`,
+`<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="g2" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g2)"/><path d="M18 96 C18 70, 82 70, 82 96 Z" fill="#1d4ed8"/><polygon points="44,74 56,74 50,88" fill="#facc15"/><circle cx="50" cy="48" r="22" fill="#fed7aa"/><path d="M28 48 C28 24, 72 24, 72 48 L66 52 L34 52 Z" fill="#b91c1c"/><polygon points="34,44 46,47 36,50" fill="#ffffff"/><polygon points="66,44 54,47 64,50" fill="#ffffff"/><path d="M44 60 Q50 63 56 60" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+`<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="g3" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#3b0764"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g3)"/><path d="M20 96 C20 72, 80 72, 80 96 Z" fill="#15803d"/><circle cx="28" cy="42" r="12" fill="#16a34a"/><circle cx="72" cy="42" r="12" fill="#16a34a"/><circle cx="50" cy="50" r="21" fill="#f8fafc"/><circle cx="50" cy="52" r="4.5" fill="#dc2626"/><circle cx="42" cy="45" r="2.5" fill="#0f172a"/><circle cx="58" cy="45" r="2.5" fill="#0f172a"/><path d="M38 58 Q50 70 62 58" stroke="#dc2626" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+`<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="g4" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#451a03"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g4)"/><path d="M20 96 C20 72, 80 72, 80 96 Z" fill="#78350f"/><circle cx="50" cy="54" r="20" fill="#fed7aa"/><ellipse cx="50" cy="36" rx="36" ry="9" fill="#92400e"/><path d="M33 36 L37 18 Q50 23 63 18 L67 36 Z" fill="#78350f"/><rect x="35" y="32" width="30" height="4" fill="#facc15"/><circle cx="43" cy="52" r="2.5" fill="#1c1917"/><circle cx="57" cy="52" r="2.5" fill="#1c1917"/><path d="M42 62 Q50 58 58 62" stroke="#451a03" stroke-width="3" fill="none"/></svg>`,
+`<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="g5" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#0f172a"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g5)"/><path d="M20 96 C20 72, 80 72, 80 96 Z" fill="#09090b"/><circle cx="50" cy="50" r="22" fill="#18181b"/><rect x="32" y="42" width="36" height="11" rx="5" fill="#fed7aa"/><rect x="28" y="35" width="44" height="5" fill="#dc2626"/><polygon points="36,46 46,48 37,50" fill="#09090b"/><polygon points="64,46 54,48 63,50" fill="#09090b"/></svg>`
+];
+function getAvatarSVG(index) {
+ return AVATARES_SVG[((index % AVATARES_SVG.length) + AVATARES_SVG.length) % AVATARES_SVG.length];
 }
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400],[300,600],[500,1000]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
@@ -1077,7 +1076,7 @@ function renderOld(){
  old$(' seats '.trim()).innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out;
   const cards=out||fd?'':(i==0||S.show?S.h[i].map(c=>desenharCartaIgualVideo(c,false,true)).join(''):desenharCartaIgualVideo(null,false,true)+desenharCartaIgualVideo(null,false,true));
-  return `<div class="seat ${i?'':'me'} ${p[1]<=30?'seat-top':p[1]>=75?'seat-bottom':'seat-side'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${avatarSVG(i)}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
+  return `<div class="seat ${i?'':'me'} ${p[1]<=30?'seat-top':p[1]>=75?'seat-bottom':'seat-side'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${getAvatarSVG(i)}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
  old$(' bets '.trim()).innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
  const bf=old$(' bf '.trim()),bc=old$(' bc '.trim());
  bf.textContent=call>0?t.fold:t.cf;bc.textContent=call>0?t.call+' '+Math.min(call,S.st[0]):t.chk;
