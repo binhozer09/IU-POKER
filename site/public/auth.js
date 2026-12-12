@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const SUPABASE_URL = 'https://mgpiqfdqnwbyhtrifuqz.supabase.co';
+  const SUPABASE_URL = 'https://qbwsaahlkovrejwliefv.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_kIKgnU2sbrowHop7LTGQeQ_OXQ5y55Q';
   const SESSION_KEY = 'iuPokerAuthSession';
   const $ = (id) => document.getElementById(id);
@@ -59,7 +59,7 @@
       const amount = Number($('iu-deposit-amount')?.value);
       const cpfCnpj = $('iu-deposit-cpf')?.value || '';
       if (!Number.isFinite(amount) || amount < 5 || amount > 5000) return message('O depósito deve ser entre R$ 5,00 e R$ 5.000,00.', true);
-      if (cpfCnpj.replace(/\\D/g, '').length !== 11) return message('Informe o CPF do titular com 11 números.', true);
+      if (cpfCnpj.replace(/\D/g, '').length !== 11) return message('Informe o CPF do titular com 11 números.', true);
       setBusy(true);
       message('Conectando ao Asaas e gerando seu Pix...');
       const response = await fetch(SUPABASE_URL + '/functions/v1/asaas-create-pix', {
@@ -97,6 +97,17 @@
     if (panel) panel.hidden = false;
     $('iu-deposit-amount')?.focus();
   }
+  async function refreshWallet(user) {
+    try {
+      const rows = await api('/rest/v1/iu_wallet_accounts?select=balance&user_id=eq.' + encodeURIComponent(user.id), { method: 'GET' }, session?.access_token);
+      const balance = Array.isArray(rows) && rows.length ? Number(rows[0].balance || 0) : 0;
+      const wallet = document.querySelector('.profile-wallet');
+      if (wallet) wallet.textContent = 'Saldo: ' + balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    } catch (_) {
+      const wallet = document.querySelector('.profile-wallet');
+      if (wallet) wallet.textContent = 'Carteira: conectada';
+    }
+  }
   function showSignedOut() {
     const signed = $('iu-auth-signed');
     const form = $('iu-auth-form');
@@ -118,7 +129,8 @@
     const id = $('profile-user-id');
     if (id) id.textContent = user.id;
     const wallet = document.querySelector('.profile-wallet');
-    if (wallet) wallet.textContent = 'Carteira: conta autenticada';
+    if (wallet) wallet.textContent = 'Carteira: carregando...';
+    refreshWallet(user);
   }
   async function refreshUI() {
     try {
