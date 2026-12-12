@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const rank=r=>r==='A'?14:r==='K'?13:r==='Q'?12:r==='J'?11:r==='10'?10:Number(r);
 const labels=['Carta alta','Um par','Dois pares','Trinca','Sequência','Flush','Full house','Quadra','Straight flush'];
-let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null;
+let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null,actionTimer=null,actionDeadline=0;\nconst ACTION_SECONDS=15;\nfunction stopActionTimer(){if(actionTimer)clearInterval(actionTimer);actionTimer=null;actionDeadline=0}\nfunction startActionTimer(i){stopActionTimer();if(done||i<0||!players[i]||!able(players[i]))return;actionDeadline=Date.now()+ACTION_SECONDS*1000;const tick=()=>{if(done||current!==i){stopActionTimer();return}const left=Math.max(0,(actionDeadline-Date.now())/1000),node=document.querySelector('.p-seat.active .turn-timer');if(node){node.textContent=Math.ceil(left);node.style.setProperty('--timer-progress',left/ACTION_SECONDS)}if(left<=0){stopActionTimer();if(current===i&&!done){const p=players[i],action=p.bet<currentBet?'fold':'check';status(i===0?'Tempo esgotado. Ação automática.':players[i].name+' demorou.');perform(i,action)}}};tick();actionTimer=setInterval(tick,100)}
 const fmt=n=>Math.floor(n).toLocaleString('pt-BR');
 const alive=()=>players.filter(p=>!p.fold);
 const able=p=>p&&!p.fold&&!p.all&&p.chips>0;
@@ -41,7 +41,7 @@ function renderChipStack(amount,kind='pot'){
 function render(){
  $('#pot-value').textContent=fmt(pot);$('#pot-chips').innerHTML=renderChipStack(pot,'pot');$('#street-label').textContent=street.toUpperCase();$('#hand-count').textContent='MÃO '+handNo;
  $('#community-cards').innerHTML=Array.from({length:5},(_,i)=>renderCard(board[i],!board[i])).join('');
- $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+'"><div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small>'+renderChipStack(p.bet,'seat-chips')+'</div>').join('');
+ $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+'">'+(i===current&&!done?'<span class="turn-timer" aria-label="Tempo para agir">15</span>':'')+'<div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small>'+renderChipStack(p.bet,'seat-chips')+'</div>').join('');
  $('#my-stack').textContent=fmt(players[0].chips);$('#blind-text').textContent='BLINDS '+fmt(small)+' / '+fmt(big);
  $('#my-hole').innerHTML=players[0].cards.map(c=>renderCard(c)).join('');
  $('#raise-number').textContent=fmt(Number($('#raise-slider').value));
@@ -145,7 +145,7 @@ function showdown(){
  }
  pot=0;done=true;render();controls(false);const hero=players[0];let message=results.join(' | ')+' · Sua mão: '+handLabel(hero);status(message);log('Showdown · '+message);queueNextHand();
 }
-function newGame(){if(nextHandTimer)clearTimeout(nextHandTimer);$('#game-over-overlay').hidden=true;$('#game-stage').classList.remove('game-locked');initPlayers();dealer=5;handNo=0;small=10;big=20;history=[];$('#next-hand').hidden=true;startHand()}
+function newGame(){stopActionTimer();if(nextHandTimer)clearTimeout(nextHandTimer);$('#game-over-overlay').hidden=true;$('#game-stage').classList.remove('game-locked');initPlayers();dealer=5;handNo=0;small=10;big=20;history=[];$('#next-hand').hidden=true;startHand()}
 $('#fold').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'fold')});
 $('#check-call').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,currentBet>players[0].bet?'call':'check')});
 $('#raise-button').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'raise')});
