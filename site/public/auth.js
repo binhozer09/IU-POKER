@@ -131,6 +131,8 @@
     }
   }
   function showSignedOut() {
+    const modal = $('profile-modal');
+    if (modal) { modal.classList.add('auth-gate'); modal.classList.add('active'); }
     const signed = $('iu-auth-signed');
     const form = $('iu-auth-form');
     if (signed) { signed.hidden = true; signed.style.display = 'none'; }
@@ -143,6 +145,8 @@
     if ($('iu-deposit-panel')) $('iu-deposit-panel').hidden = true;
   }
   function showSignedIn(user) {
+    const modal = $('profile-modal');
+    if (modal) { modal.classList.remove('auth-gate'); modal.classList.remove('active'); }
     const signed = $('iu-auth-signed');
     const form = $('iu-auth-form');
     if (form) { form.hidden = true; form.style.display = 'none'; }
