@@ -2131,7 +2131,7 @@ function updateAccountHeader(){
  const walletReady=!!window.iuPokerAuthUserId&&window.iuPokerWalletUserId===window.iuPokerAuthUserId&&Number.isFinite(Number(window.iuPokerWalletBalance));
  const walletFailed=/^Saldo indisponível:/i.test(walletText);
  if(balance)balance.textContent=walletReady?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):(walletFailed?'ERRO':'...');
- if(action)action.textContent=accountMode==='real'?'FAZER DEPÓSITO':'JOGAR GRÁTIS';
+ if(action)action.textContent=accountMode==='real'?'JOGAR':'JOGAR GRÁTIS';
  if(learn){learn.setAttribute('aria-pressed',accountMode==='demo'?'true':'false');learn.style.opacity=accountMode==='demo'?'1':'.88'}
 }
 function openDemoMode(){
