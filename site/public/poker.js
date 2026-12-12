@@ -140,10 +140,16 @@ function showGameOver(){
 }
 function queueNextHand(){
  controls(false);$('#next-hand').hidden=true;
+ if(nextHandTimer)clearTimeout(nextHandTimer);
  if(players[0].chips<=0){showGameOver();return}
  if(players.filter(p=>p.chips>0).length<2){status('Você venceu a mesa! Todos os adversários ficaram sem fichas.');return}
- status('Mão encerrada. Quando estiver pronto, abra as cartas da próxima mão.');
- $('#next-hand').textContent='PRÓXIMA MÃO';$('#next-hand').hidden=false;
+ status('Mão encerrada. Preparando a próxima mão…');
+ nextHandTimer=setTimeout(()=>{
+  if(!done||players[0].chips<=0)return;
+  dealer=next(dealer,p=>p.chips>0);
+  startHand();
+  animateDeal();
+ },2500);
 }
 function awardUncontested(){const w=alive()[0],won=pot;w.chips+=pot;pot=0;done=true;players.forEach(p=>p.show=false);render();controls(false);status(w.name+' ganhou '+fmt(won)+' fichas: os demais desistiram.');log(w.name+' levou o pote');queueNextHand()}
 function showdown(){
