@@ -174,3 +174,54 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
   transform:translateX(-50%)!important
  }
 }
+
+
+/* Ajuste fino para celulares como Redmi 12 em paisagem:
+   reservar espaço real para as duas cartas do jogador e os controles. */
+@media (orientation:landscape) and (max-height:500px){
+ html.fullscreen-mode body,
+ html.fullscreen-mode .game-only-main,
+ html.fullscreen-mode .game-shell{height:100dvh!important;min-height:0!important}
+ html.fullscreen-mode .game-shell{overflow:hidden!important}
+ html.fullscreen-mode .game-toolbar{height:30px!important;min-height:30px!important;flex-basis:30px!important;padding:3px 9px!important;font-size:8px!important}
+ html.fullscreen-mode .native-game{height:calc(100dvh - 30px)!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+ html.fullscreen-mode .native-top{min-height:34px!important;padding:3px 10px!important;flex:0 0 34px!important}
+ html.fullscreen-mode .native-top h3{font-size:12px!important;margin:1px 0!important}
+ html.fullscreen-mode .table-kicker{font-size:7px!important}
+ html.fullscreen-mode .table-info{gap:7px!important;font-size:7px!important}
+ html.fullscreen-mode .poker-felt{
+  width:min(90vw,calc((100dvh - 220px)*3.35))!important;
+  height:auto!important;aspect-ratio:3.35 / 1!important;
+  min-height:0!important;flex:0 0 auto!important;margin:2px auto 4px!important;
+  padding:6px!important;border-radius:50% / 43%!important
+ }
+ html.fullscreen-mode .poker-felt:before{inset:5px!important}
+ html.fullscreen-mode .poker-felt:after{inset:11px!important}
+ html.fullscreen-mode .poker-center{transform:translate(-50%,-50%) scale(.82)!important}
+ html.fullscreen-mode .community-cards{min-height:38px!important;margin-top:4px!important;gap:3px!important}
+ html.fullscreen-mode .community-cards .p-card{width:25px!important;height:35px!important;font-size:10px!important;padding:3px!important}
+ html.fullscreen-mode .community-cards .p-card i{font-size:12px!important}
+ html.fullscreen-mode .p-seat{width:clamp(75px,10vw,94px)!important;min-height:47px!important;padding:3px 5px!important}
+ html.fullscreen-mode .p-avatar{width:20px!important;height:20px!important;font-size:8px!important}
+ html.fullscreen-mode .p-seat-top b{font-size:8px!important}
+ html.fullscreen-mode .p-seat>strong{font-size:9px!important}
+ html.fullscreen-mode .p-hole .p-card{width:19px!important;height:27px!important;font-size:8px!important}
+ html.fullscreen-mode .player-panel{
+  flex:0 0 auto!important;min-height:0!important;padding:4px 9px 6px!important;
+  display:flex!important;flex-direction:column!important;gap:3px!important
+ }
+ html.fullscreen-mode .player-summary{min-height:54px!important;padding:4px 8px!important;display:flex!important;align-items:center!important}
+ html.fullscreen-mode .player-summary small{font-size:7px!important}
+ html.fullscreen-mode .my-hole{display:flex!important;gap:5px!important;margin-top:2px!important;min-height:36px!important}
+ html.fullscreen-mode .my-hole .p-card{width:27px!important;height:38px!important;font-size:12px!important;padding:3px!important;flex:0 0 auto!important}
+ html.fullscreen-mode .my-hole .p-card i{font-size:15px!important}
+ html.fullscreen-mode .stack-info strong{font-size:13px!important}
+ html.fullscreen-mode .game-status{margin:2px 0!important;padding:3px 7px!important;min-height:20px!important;font-size:8px!important}
+ html.fullscreen-mode .action-panel{display:flex!important;gap:4px!important;align-items:center!important}
+ html.fullscreen-mode .action-button{min-height:27px!important;padding:4px 6px!important;font-size:8px!important}
+ html.fullscreen-mode .raise-control{gap:2px!important}
+ html.fullscreen-mode .raise-control label{font-size:7px!important}
+ html.fullscreen-mode .raise-control input{height:12px!important}
+ html.fullscreen-mode .game-bottom{margin:2px 0 0!important}
+ html.fullscreen-mode .game-bottom button{font-size:7px!important;padding:3px 6px!important}
+}
