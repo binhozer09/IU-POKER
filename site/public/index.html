@@ -716,6 +716,24 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     inset 0 0 2px rgba(0, 0, 0, 0.7) !important;
 }
 
+
+/* AJUSTES VISUAIS: feltro, pote, assentos e controle flutuante */
+#gameOld .oval{
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.14'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 42%,#477a3a 0%,#315927 55%,#1e3b17 100%) !important;
+ border:12px solid #242629 !important;
+ box-shadow:0 0 0 2px #3a3d42,inset 0 0 0 2px #141517,inset 0 12px 28px rgba(0,0,0,.75) !important;
+}
+#gameOld .mid{top:22% !important;z-index:4 !important}
+#gameOld .mid .potp{position:relative !important;top:14px !important;display:inline-block !important;background:rgba(0,0,0,.62) !important;padding:3px 12px !important;border-radius:10px !important;z-index:8 !important}
+#gameOld .seat{display:flex !important;flex-direction:column !important;align-items:center !important;gap:0 !important}
+#gameOld .seat-top{flex-direction:column !important}
+#gameOld .seat .cards{order:0 !important}
+#gameOld .seat .av{order:1 !important;position:relative !important;left:auto !important;top:auto !important;width:58px !important;height:58px !important;flex:0 0 58px !important;margin:0 !important}
+#gameOld .seat .sp{order:2 !important;position:relative !important;margin-top:-16px !important;width:84px !important;min-height:0 !important;max-width:84px !important;box-sizing:border-box !important;background:linear-gradient(180deg,#27272a 0%,#121214 100%) !important;border:1px solid #52525b !important;border-radius:4px !important;padding:3px 4px 10px !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;gap:2px !important;line-height:1.15 !important;z-index:6 !important}
+#gameOld .seat .sp .bx{max-width:76px !important}
+#gameOld .seat .tb{left:8px !important;right:8px !important;bottom:3px !important}
+#gameOld .rot-btn,#gameOld [onclick*="rotate"],#gameOld [onclick*="orient"],#gameOld .rotate-control,#gameOld .orientation-control{display:none !important}
+
 </style>
 </head>
 <body>
