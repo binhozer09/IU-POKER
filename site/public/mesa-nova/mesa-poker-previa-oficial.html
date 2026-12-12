@@ -951,11 +951,12 @@ async function dealHole(){
 async function dealBoard(count){
  for(let i=0;i<count;i++){const c=deck.pop();community.push(c);$('board').insertAdjacentHTML('beforeend',cardHTML(c));await sleep(180);}
 }
-function enableHero(canCheck,toCall){
+function enableHero(toCall){
  $('btnFold').disabled=false;$('btnCall').disabled=false;$('btnRaise').disabled=false;$('btnAllIn').disabled=players[0].stack<=0;$('allInSub').textContent=fmt(players[0].stack);
  $('sizing-row').classList.add('enabled');
- $('callLabel').textContent=canCheck?'APOSTAR':'Pagar';
- $('callSub').textContent=canCheck?'10':fmt(Math.min(toCall,players[0].stack));
+ const openingBet=toCall===0&&currentBet===0;
+ $('callLabel').textContent=toCall>0?'Pagar':(openingBet?'APOSTAR':'Passar');
+ $('callSub').textContent=toCall>0?fmt(Math.min(toCall,players[0].stack)):(openingBet?'10':'');
  $('raiseSub').textContent='50';
 }
 function disableHero(){
@@ -1088,7 +1089,7 @@ async function bettingRound(startIdx){
   if(p.folded||p.stack===0)continue;
   const toCall=Math.max(0,currentBet-p.bet);
   if(p.hero){
-   status('SUA VEZ');startTimer(0,25000);enableHero(currentBet===0,toCall);
+   status('SUA VEZ');startTimer(0,25000);enableHero(toCall);
    const dec=await new Promise(resolve=>{heroResolve=resolve;});
    if(dec.type==='fold'){p.folded=true;setAction(0,'Desistir','folded');}
    else if(dec.type==='call'){
