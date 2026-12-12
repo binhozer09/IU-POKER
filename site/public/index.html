@@ -81,6 +81,16 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .ib{padding:4px 14px;cursor:default}
 .pot2{position:absolute;left:500px;top:168px;width:280px;height:52px;border-radius:26px;background:#0b1a0f;border:1px solid #1d3b25;color:#fff;font:700 30px/50px system-ui;text-align:center;box-shadow:0 3px 8px #000a}.pot2 b{color:#ffd24a}
 #board{position:absolute;left:0;width:1280px;top:250px;display:flex;justify-content:center;gap:14px}
+/* Baralho de quatro cores e animações de distribuição */
+.cf.s0{color:#1e293b}.cf.s1{color:#e11d48}.cf.s2{color:#2563eb}.cf.s3{color:#16a34a}
+@keyframes flyCard{0%{opacity:0;transform:translateY(95px) scale(.28) rotate(18deg)}65%{opacity:1;transform:translateY(-5px) scale(1.06) rotate(-3deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes flyBack{0%{opacity:0;transform:translateY(75px) scale(.25) rotate(18deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+.cs .cf.deal-in{animation:flyCard .48s cubic-bezier(.22,1,.36,1) both}
+.cs .cf.deal-in:nth-child(2){animation-delay:.13s}
+.cs .cb.deal-in{animation:flyBack .46s cubic-bezier(.22,1,.36,1) both}
+.cs .cb.deal-in:nth-child(2){animation-delay:.13s}
+.board .cf.new{animation:flyCard .42s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){.cf.deal-in,.cb.deal-in,.board .cf.new{animation:none!important}}
 .cf{width:92px;height:116px;border-radius:8px;background:#fff;color:#111;position:relative;box-shadow:0 4px 8px #0009;flex:none}.cf.r{color:#d11}.cf .rk{position:absolute;left:8px;top:2px;font:800 34px/1.1 system-ui}.cf .sm{position:absolute;left:9px;top:38px;font-size:24px}.cf .bg{position:absolute;right:8px;bottom:4px;font-size:52px}.cf.new{animation:pop .35s ease-out}
 .cs{position:absolute;display:flex}.cs.me .cf{width:96px;height:120px}.cs.me .cf+.cf{margin-left:-28px;transform:rotate(7deg)}
 .cb{width:54px;height:76px;border-radius:6px;background:radial-gradient(circle,#5a82e6 0 8px,#2b4694 9px);border:3px solid #dfe6ff;box-shadow:0 3px 6px #0009;box-sizing:border-box}.cb+.cb{margin-left:-14px;transform:rotate(8deg)}
@@ -228,7 +238,7 @@ function newHand(){
  if(al.length==1)return finish(true);
  $('chest').className='chest';G.hands++;const[sb,bb]=LV[Math.min((G.hands-1)/5|0,LV.length-1)],d=mkDeck();
  G.btn=nxt(G.btn,j=>G.st[j]>0);
- S={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map(s=>s<=0),acted:Array(N).fill(false),h:G.st.map(s=>s>0?[d.pop(),d.pop()]:[]),board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1};
+ S={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map(s=>s<=0),acted:Array(N).fill(false),h:G.st.map(s=>s>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1};
  const s=al.length==2?G.btn:nxt(G.btn,j=>G.st[j]>0),b=nxt(s,j=>G.st[j]>0);
  post(s,sb);post(b,bb);S.cur=Math.max(S.bet[s],S.bet[b]);
  S.turn=nxt(b,canAct);render();next();
@@ -306,7 +316,7 @@ const cardH=c=>`<div class="c ${c.s==1||c.s==2?'r':''}"><b>${rn(c.r)}</b><i>${SU
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
 const SP6=[[505,505,'r',655,478],[83,322,'r',138,402],[222,138,'r',276,188],[540,65,'r',612,124],[988,138,'r',1040,188],[1199,325,'l',1150,402]],SP3=[SP6[0],[222,150,'r',276,200],[988,150,'r',1040,200]];
 const fmtc=n=>n.toLocaleString('de-DE');
-const fc=(c,n)=>`<div class='cf ${c.s==1||c.s==2?'r':''} ${n?'new':''}'><div class='rk'>${rn(c.r)}</div><div class='sm'>${SU[c.s]}</div><div class='bg'>${SU[c.s]}</div></div>`;
+const fc=(c,n)=>`<div class='cf s${c.s} ${n?'new':''}'><div class='rk'>${rn(c.r)}</div><div class='sm'>${SU[c.s]}</div><div class='bg'>${SU[c.s]}</div></div>`;
 function fit(){const w=innerWidth,h=innerHeight,p=h>w,s=Math.min((p?h:w)/1280,(p?w:h)/720),st=$('stage');st.style.transform=p?`translate(${(w+720*s)/2}px,${(h-1280*s)/2}px) rotate(90deg) scale(${s})`:`translate(${(w-1280*s)/2}px,${(h-720*s)/2}px) scale(${s})`}
 addEventListener('resize',()=>{if(cur=='game')fit()});
 function goF(){if(S.turn!=0||S.over)return;act(0,'f')}
@@ -328,9 +338,11 @@ function render(){
  $('chips').innerHTML=pot>0?[['#c62828',596],['#1f5bd6',640],['#222',684]].map(([c,x],k)=>{const h=Math.min(60,10+pot/14|0)-k*4;return `<div class='stk' style='left:${x-22}px;top:${420-h}px;height:${h}px;background:repeating-linear-gradient(${c} 0 5px,#fff 5px 7px)'></div>`}).join(''):'';
  $('seats').innerHTML=P.map((p,i)=>{
   const[ax,ay,sd,cx,cy]=p,out=!S.h[i].length,fd=S.fold[i]&&!out,me=i==0,px=sd=='r'?ax+38:ax-228,py=me?ay+8:ay-18;
-  const cd=out||fd?'':(me||S.show?S.h[i].map(c=>fc(c)).join(''):'<div class="cb"></div><div class="cb"></div>');
+  const animate=!S.dealt&&!out&&!fd;
+  const cd=out||fd?'':(me||S.show?S.h[i].map(c=>fc(c)).join('').replace(/class='cf /g,animate?"class='cf deal-in ":"class='cf '):'<div class="cb '+(animate?'deal-in':'')+'"></div><div class="cb '+(animate?'deal-in':'')+'"></div>');
   const tags=(!out&&!fd&&S.eq&&S.eq[i]?`<span class='eq'>${S.eq[i]}%</span>`:'')+(!out&&!fd&&S.st[i]==0&&!S.over?'<span class="ai">All-In</span>':'')+(S.over&&S.ws&&S.ws.includes(i)?'<span class="win">WIN</span>':'');
   return `<div class='pl ${out||fd?'dm':''}'><div class='cs ${me?'me':''}' style='left:${cx-(me?75:40)}px;top:${cy-(me?60:38)}px'>${cd}</div><div class='ava ${S.turn==i?'act':''}' style='left:${ax-55}px;top:${ay-55}px'>${AV2[i]}</div><div class='plate' style='left:${px}px;top:${py}px;padding:6px ${sd=='r'?'12px 0 30px':'30px 0 12px'}'><b>${me?t.you:NM[i]}</b><span><i class='chp'></i>${fmtc(S.st[i])}</span><div class='tb ${S.turn==i&&!S.over?'active':''}' id='tb-${i}'><div class='tb-fill' id='tb-fill-${i}'></div></div></div>${G.btn==i&&!out?`<div class='dl' style='left:${ax+(sd=='r'?40:-70)}px;top:${ay+42}px'>D</div>`:''}<div class='tg' style='left:${px}px;top:${py+88}px'>${tags}</div></div>`}).join('');
+ S.dealt=true;
  $('bets').innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class='bt' style='left:${i?p[0]+(640-p[0])*.45:470}px;top:${i?p[1]+(330-p[1])*.45:425}px'><i></i>${S.bet[i]}</div>`:'').join('');
  const rt=Math.max(b.minTo,Math.min(S.rt==null?b.minTo:S.rt,b.maxTo)),all=rt>=b.maxTo;
  $('bf').textContent=t.fold.toUpperCase();$('bf').className='ab rd'+(my?' on':'');
