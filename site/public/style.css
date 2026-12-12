@@ -493,3 +493,15 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
 @media (prefers-reduced-motion:reduce){
   .p-seat.dealing .p-hole{animation-duration:.01ms}
 }
+
+/* Distribuição animada das cartas, uma a uma, em sentido horário */
+.p-seat .p-hole .p-card{transition:transform .18s ease,opacity .18s ease}
+.p-seat.deal-active .p-hole .p-card{animation:iu-card-deal .34s cubic-bezier(.2,.75,.25,1) both}
+.p-seat.deal-active .p-hole .p-card:nth-child(2){animation-delay:.06s}
+@keyframes iu-card-deal{
+  0%{opacity:0;transform:translate(0,0) scale(.45) rotate(-18deg)}
+  65%{opacity:1;transform:translate(-5px,-8px) scale(1.08) rotate(5deg)}
+  100%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}
+}
+#next-hand{min-width:142px}
+@media(prefers-reduced-motion:reduce){.p-seat.deal-active .p-hole .p-card{animation-duration:.01ms}}
