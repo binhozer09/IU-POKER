@@ -860,7 +860,8 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div class="iu-auth-title">Depositar com Pix</div>
     <div class="iu-auth-fields">
      <input id="iu-deposit-amount" type="number" inputmode="decimal" min="5" max="5000" step="0.01" placeholder="Valor em reais (R$ 5 a R$ 5.000)">
-     <input id="iu-deposit-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="CPF do titular">
+     <label for="iu-deposit-cpf" class="iu-document-label">CPF ou CNPJ do titular</label>
+      <input id="iu-deposit-cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="Digite seu CPF ou CNPJ (somente números)" aria-label="CPF ou CNPJ do titular">
     </div>
     <button type="button" id="iu-create-pix" class="iu-deposit-submit" data-iu-auth-submit>Gerar Pix</button>
     <div id="iu-pix-result" hidden>
