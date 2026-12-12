@@ -2049,7 +2049,7 @@ function renderOld(){
  updBal();
  old$('boardCards').innerHTML=S.board.map(card).join('');
  const pos=N==3?[[3,0],[5,1],[4,2]]:[[3,0],[5,1],[4,2],[0,3],[1,4],[2,5]];
- const seatPos=['seat-3','seat-5','seat-4','seat-0','seat-1','seat-2'];
+ const seatPos=N==3?['seat-0','seat-5','seat-1']:['seat-0','seat-5','seat-4','seat-3','seat-2','seat-1'];
  old$('seatsContainer').innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!(S.over&&S.ws&&S.ws.includes(i));
   const cards=out?'':(i===0||S.show?S.h[i].map(card).join(''):'<div class="mini-back"></div><div class="mini-back"></div>');
@@ -2063,7 +2063,7 @@ function renderOld(){
    '<div class="player-plate"><div class="plate-top"><span class="vpip-badge '+vpipClass+'">'+vpip+'</span><span class="player-name">'+(out?'Sit Out':(i===0?t.you:NM[i]))+'</span><span class="flag-icon">🇧🇷</span><div class="action-overlay '+(S.turn===i&&!S.over?'check':'')+'" style="display:'+(S.turn===i&&!S.over?'flex':'none')+'">'+(S.turn===i&&!S.over?'SUA VEZ':'')+'</div></div><div class="plate-bottom">'+fmt(S.st[i])+'</div><div class="timer-bar-track"><div class="timer-bar-fill" id="timer-'+i+'"></div></div></div>'+
    '<div class="seat-bet" style="display:'+(S.bet[i]>0?'flex':'none')+'"><span class="chip-dot purple"></span><span>'+fmt(S.bet[i])+'</span></div></div>';
  }).join('');
- const dealerPos=seatPos[(G.btn+3)%6]||'seat-3';
+ const dealerPos=seatPos[G.btn]||'seat-0';
  const dealer=old$('dealerBtn');
  const coords={ 'seat-0':['14%','58%'],'seat-1':['32%','76%'],'seat-2':['64%','76%'],'seat-3':['78%','34%'],'seat-4':['64%','20%'],'seat-5':['32%','20%']};
  const dc=coords[dealerPos]||coords['seat-3'];dealer.style.top=dc[0];dealer.style.left=dc[1];dealer.style.right='auto';
