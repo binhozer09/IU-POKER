@@ -184,6 +184,7 @@
     const password = $('iu-auth-password')?.value || '';
     if (!email || !password) return message('Informe e-mail e senha.', true);
     setBusy(true);
+    message('Conectando à sua conta...');
     try {
       const result = await api('/auth/v1/token?grant_type=password', {
         method: 'POST', body: JSON.stringify({ email, password })
@@ -205,16 +206,6 @@
     setBusy(false);
   }
   function initializeAuth() {
-    const login = $('iu-auth-login');
-    const signup = $('iu-auth-signup');
-    if (login && !login.dataset.iuBound) {
-      login.dataset.iuBound = '1';
-      login.addEventListener('click', signIn);
-    }
-    if (signup && !signup.dataset.iuBound) {
-      signup.dataset.iuBound = '1';
-      signup.addEventListener('click', signUp);
-    }
     $('iu-auth-logout')?.addEventListener('click', signOut);
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
     $('iu-copy-pix')?.addEventListener('click', async () => {
@@ -240,4 +231,12 @@
     signup: signUp,
     refresh: refreshUI
   };
+  document.addEventListener('click', (event) => {
+    const button = event.target && event.target.closest ? event.target.closest('#iu-auth-login, #iu-auth-signup') : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (button.id === 'iu-auth-login') signIn();
+    else signUp();
+  }, true);
 })();
