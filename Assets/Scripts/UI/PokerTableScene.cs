@@ -19,8 +19,11 @@ namespace IUPoker.UI
         private readonly List<PokerPlayer> players = new List<PokerPlayer>();
         private PokerTable table;
         private Text potText,statusText,chipsText,betInfoText;
-        private Button foldButton,checkCallButton,raiseButton,nextButton;
+        private Button foldButton,checkCallButton,raiseButton,allInButton,nextButton;
         private int dealerSeat=-1;
+        private int handNumber;
+        private int smallBlind=10,bigBlind=20;
+        private bool tournamentOver;
         private bool busy;
         private const int StartChips=5000;
 
@@ -53,9 +56,10 @@ namespace IUPoker.UI
             var controls=MakePanel(root,"Controles",new Vector2(.5f,.105f),new Vector2(1010,330),new Color(.07f,.085f,.09f));
             chipsText=MakeText(controls,"SUAS FICHAS 5.000",new Vector2(.5f,.85f),new Vector2(500,45),20,gold,FontStyle.Bold);
             betInfoText=MakeText(controls,"BLINDS 10 / 20",new Vector2(.5f,.68f),new Vector2(500,38),14,Color.white,FontStyle.Normal);
-            foldButton=MakeButton(controls,"DESISTIR",new Vector2(.17f,.25f),new Color(.62f,.12f,.15f),OnFold);
-            checkCallButton=MakeButton(controls,"PASSAR",new Vector2(.50f,.25f),new Color(.12f,.34f,.68f),OnCheckCall);
-            raiseButton=MakeButton(controls,"AUMENTAR",new Vector2(.83f,.25f),new Color(.08f,.48f,.25f),OnRaise);
+            foldButton=MakeButton(controls,"DESISTIR",new Vector2(.12f,.25f),new Color(.62f,.12f,.15f),OnFold);
+            checkCallButton=MakeButton(controls,"PASSAR",new Vector2(.37f,.25f),new Color(.12f,.34f,.68f),OnCheckCall);
+            raiseButton=MakeButton(controls,"AUMENTAR",new Vector2(.62f,.25f),new Color(.08f,.48f,.25f),OnRaise);
+            allInButton=MakeButton(controls,"ALL-IN",new Vector2(.87f,.25f),new Color(.48f,.25f,.08f),OnAllIn);
             nextButton=MakeButton(root,"NOVA MÃO",new Vector2(.5f,.025f),gold,StartHand);nextButton.gameObject.SetActive(false);
             MakeText(root,"FICHAS FICTÍCIAS • PROTÓTIPO LOCAL",new Vector2(.5f,.002f),new Vector2(700,28),10,new Color(.65f,.68f,.68f),FontStyle.Normal);
         }
@@ -88,16 +92,32 @@ namespace IUPoker.UI
         private Button MakeButton(RectTransform parent,string label,Vector2 anchor,Color color,UnityEngine.Events.UnityAction action)
         {
             var go=new GameObject(label,typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(parent,false);
-            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=new Vector2(285,88);
+            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=new Vector2(220,88);
             go.GetComponent<Image>().color=color;var b=go.GetComponent<Button>();b.onClick.AddListener(action);
-            var t=MakeText(rt,label,new Vector2(.5f,.5f),new Vector2(270,76),18,Color.white,FontStyle.Bold);return b;
+            var t=MakeText(rt,label,new Vector2(.5f,.5f),new Vector2(210,76),15,Color.white,FontStyle.Bold);return b;
         }
 
         private void StartHand()
         {
             StopAllCoroutines();busy=false;
-            if(players.Count(p=>p.Chips>0)<2)foreach(var p in players)if(p.Chips<=0)p.Chips=StartChips;
-            dealerSeat=(dealerSeat+1)%players.Count;
+            if(tournamentOver)
+            {
+                foreach(var player in players)player.Chips=StartChips;
+                handNumber=0;smallBlind=10;bigBlind=20;dealerSeat=-1;tournamentOver=false;
+            }
+            if(players.Count(p=>p.Chips>0)<2 || players[0].Chips<=0)
+            {
+                tournamentOver=true;
+                statusText.text=players[0].Chips<=0?"FIM DE JOGO • VOCÊ FICOU SEM FICHAS":"TORNEIO ENCERRADO";
+                nextButton.GetComponentInChildren<Text>().text="NOVA PARTIDA";
+                nextButton.gameObject.SetActive(true);
+                SetActions(false);
+                return;
+            }
+            if(handNumber>0 && handNumber%5==0){smallBlind*=2;bigBlind*=2;}
+            handNumber++;
+            dealerSeat=NextLiveSeat(dealerSeat);
+            table=new PokerTable(players,smallBlind,bigBlind);
             table.StartHand(dealerSeat);
             for(int i=0;i<5;i++)ShowCard(board[i],"?");
             for(int s=0;s<6;s++)
@@ -109,6 +129,16 @@ namespace IUPoker.UI
             nextButton.gameObject.SetActive(false);SetActions(false);UpdateTableUI();
             statusText.text="Cartas distribuídas • Pré-flop";
             ContinueTurns();
+        }
+
+        private int NextLiveSeat(int from)
+        {
+            for(int offset=1;offset<=players.Count;offset++)
+            {
+                int seat=(from+offset)%players.Count;
+                if(players[seat].Chips>0)return seat;
+            }
+            return 0;
         }
 
         private void ContinueTurns()
@@ -128,7 +158,12 @@ namespace IUPoker.UI
                 PlayerActionType action;int raiseTo;
                 DecideBotAction(index,out action,out raiseTo);
                 try{table.ApplyAction(index,action,raiseTo);}
-                catch{table.ApplyAction(index,PlayerActionType.Check);}
+                catch(System.Exception)
+                {
+                    int call=table.GetCallAmount(index);
+                    PlayerActionType safeAction=call==0?PlayerActionType.Check:(p.Chips<=call?PlayerActionType.AllIn:PlayerActionType.Call);
+                    table.ApplyAction(index,safeAction);
+                }
                 UpdateTableUI();
                 yield return new WaitForSeconds(.35f);
             }
@@ -178,6 +213,7 @@ namespace IUPoker.UI
             if(busy||table.IsHandComplete||table.CurrentPlayerIndex!=0)return;
             int call=table.GetCallAmount(0);ApplyHumanAction(call==0?PlayerActionType.Check:players[0].Chips<=call?PlayerActionType.AllIn:PlayerActionType.Call);
         }
+        private void OnAllIn(){if(busy||table.IsHandComplete||table.CurrentPlayerIndex!=0||players[0].Chips<=0)return;ApplyHumanAction(PlayerActionType.AllIn);}
         private void OnRaise()
         {
             if(busy||table.IsHandComplete||table.CurrentPlayerIndex!=0)return;
@@ -218,13 +254,14 @@ namespace IUPoker.UI
         {
             int call=table.GetCallAmount(0);
             checkCallButton.GetComponentInChildren<Text>().text=call==0?"PASSAR":"PAGAR "+call.ToString("N0");
-            raiseButton.GetComponentInChildren<Text>().text=table.CanRaise(0)?"AUMENTAR "+table.GetMinimumRaiseTo().ToString("N0"):"ALL-IN";
+            raiseButton.GetComponentInChildren<Text>().text=table.CanRaise(0)?"AUMENTAR "+table.GetMinimumRaiseTo().ToString("N0"):"AUMENTAR";
+            allInButton.GetComponentInChildren<Text>().text="ALL-IN "+players[0].Chips.ToString("N0");
         }
         private void UpdateTableUI()
         {
             potText.text="POTE  "+table.Pot.ToString("N0");
             chipsText.text="SUAS FICHAS  "+players[0].Chips.ToString("N0");
-            betInfoText.text="BLINDS 10 / 20   •   "+StreetName();
+            betInfoText.text="BLINDS "+smallBlind.ToString("N0")+" / "+bigBlind.ToString("N0")+"   •   MÃO "+handNumber+" • "+StreetName();
             for(int s=0;s<6;s++)
             {
                 var p=players[s];seatLabels[s].text=p.DisplayName+"  •  "+p.Chips.ToString("N0")+(s==dealerSeat?"  (D)":"")+(p.Folded?"  •  FOLD":p.AllIn?"  •  ALL-IN": "");
@@ -237,7 +274,7 @@ namespace IUPoker.UI
         {
             switch(table.Street){case BettingStreet.PreFlop:return "PRÉ-FLOP";case BettingStreet.Flop:return "FLOP";case BettingStreet.Turn:return "TURN";case BettingStreet.River:return "RIVER";default:return "SHOWDOWN";}
         }
-        private void SetActions(bool enabled){foldButton.interactable=enabled;checkCallButton.interactable=enabled;raiseButton.interactable=enabled;}
+        private void SetActions(bool enabled){foldButton.interactable=enabled;checkCallButton.interactable=enabled;raiseButton.interactable=enabled;allInButton.interactable=enabled&&players[0].Chips>0;}
         private void ShowCard(Text target,string value)
         {
             target.text=value;target.color=value=="?"||value=="■"?gold:CardColor(value);
