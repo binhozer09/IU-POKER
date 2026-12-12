@@ -97,8 +97,8 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .ib{padding:4px 14px;cursor:default}
 .pot2{position:absolute;left:500px;top:168px;width:280px;height:52px;border-radius:26px;background:#0b1a0f;border:1px solid #1d3b25;color:#fff;font:700 30px/50px system-ui;text-align:center;box-shadow:0 3px 8px #000a}.pot2 b{color:#ffd24a}
 #board{position:absolute;left:0;width:1280px;top:250px;display:flex;justify-content:center;gap:14px}
-/* Baralho de quatro cores e animações de distribuição */
-.cf.s0,.cf.s3{color:#1e293b}.cf.s1,.cf.s2{color:#e11d48}
+/* Baralho clássico: naipes vermelhos e pretos */
+.cf.s0,.cf.s3{color:#111}.cf.s1,.cf.s2{color:#d11}
 @keyframes flyCard{0%{opacity:0;transform:translateY(95px) scale(.28) rotate(18deg)}65%{opacity:1;transform:translateY(-5px) scale(1.06) rotate(-3deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
 @keyframes flyBack{0%{opacity:0;transform:translateY(75px) scale(.25) rotate(18deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
 .cs .cf.deal-in{animation:flyCard .48s cubic-bezier(.22,1,.36,1) both}
@@ -162,7 +162,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  </div>
 </div>
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),old$=id=>document.querySelector('#gameOld #'+id);
 const SU=['♠','♥','♦','♣'],RN={11:'J',12:'Q',13:'K',14:'A'},rn=r=>RN[r]||r,NM=['','MarcosRJ','CarolPoker','RafaelBR','ThiagoTop','Juliana88'],AV=['😎','🐯','🐵','🦉','🦊','🐻'];
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400],[300,600],[500,1000]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
@@ -180,7 +180,7 @@ function syncTimebank(){
  if(seat===tbSeat)return;
  if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=seat;
  if(seat<0)return;
- const fill=$('tb-fill-'+seat);if(!fill)return;
+ const fill=document.querySelector('#gameOld #tb-fill-'+seat);if(!fill)return;
  tbStart=performance.now();
  const tick=now=>{
   if(!S||S.over||S.turn!==seat){tbFrame=0;return}
@@ -206,8 +206,8 @@ if(!T[L])L='pt';
 const fmt$=n=>'$'+n.toLocaleString('en-US'),JM=()=>mode==3?10000:20000;
 function updBal(){document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(bal))}
 function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('lang',L)}catch(e){}applyLang()}
-function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)render()}
-function show(id){cur=id;if(id=='game')setTimeout(fit,0);['lobby','wheel','game'].forEach(x=>$(x).style.display=x==id?'flex':'none')}
+function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)renderOld()}
+function show(id){cur=id;if(id=='game'){};['lobby','wheel','game','gameOld'].forEach(x=>$(x).style.display=(x===(id=='game'?'gameOld':id))?'flex':'none')}
 /* ---------- LOBBY + WHEEL ---------- */
 let selectedBuy=1,selectedMode=3;
 function lobby(){
@@ -355,7 +355,8 @@ function pre(i){if(S.turn!=0||S.over)return;const b=bounds(0),c=S.cur-S.bet[0];S
 function say(){const e=document.createElement('div');e.className='bub';e.textContent=['GG!','Boa!','Nice hand!','Vamos!'][Math.random()*4|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
 function react(){const e=document.createElement('div');e.className='bub';e.style.fontSize='48px';e.textContent=['😂','👍','🔥','😮','😎'][Math.random()*5|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
 function lista(){const e=$('lst');e.style.display=e.style.display=='flex'?'none':'flex';e.innerHTML=G.st.map((s,i)=>`<div>${AV2[i]} ${i?NM[i]:T[L].you} — <b style='color:#ffcf3a'>${fmtc(s)}</b></div>`).join('')}
-function render(){
+function render(){return renderOld();}
+function renderWide(){
  const t=T[L],P=N==3?SP3:SP6,my=S.turn==0&&!S.over,call=S.cur-S.bet[0],b=bounds(0),pot=sumTot();
  $('mesa').innerHTML=`<b style='font-size:24px'>Mesa #${G.tn}</b><span style='color:#ffc21a;font-size:18px;font-weight:700'>${t.blinds}: ${S.sb} / ${S.bb}</span>`;
  $('prz').innerHTML=`<b style='font-size:24px;color:#ffd24a'>🏆 ${fmt$(prize)}</b><span style='font-size:13px'>${t.left} ${G.st.filter(x=>x>0).length}/${N}</span>`;
@@ -388,20 +389,20 @@ function render(){
 function renderOld(){
  const t=T[L],P=N==3?P3:P6,my=S.turn==0&&!S.over,call=S.cur-S.bet[0],o=opts();
  document.querySelectorAll('#game [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
- $('hd').textContent=`Hold’em · ${t.buyin} ${fmt$(buy)} · ${N}-Max`;
- $('inf').textContent=`${t.blinds} ${S.sb}/${S.bb} · ${t.left} ${G.st.filter(x=>x>0).length}/${N}`;
- $('pot').textContent=sumTot();$('pz').textContent='🏆 '+t.first+': '+fmt$(prize);$('hb').textContent=fmt$(prize)+' '+t.first.toUpperCase();updBal();
- const bn=S.pn||0;$('board').innerHTML=S.board.map((c,i)=>cardH(c).replace('class="c ','class="c '+(i>=bn?'new ':''))).join('');S.pn=S.board.length;
- $('msg').innerHTML=S.msg&&S.over?`<span>${S.msg()}</span>`:'';
- $('seats').innerHTML=P.map((p,i)=>{
+ old$(' hd '.trim()).textContent=`Hold’em · ${t.buyin} ${fmt$(buy)} · ${N}-Max`;
+ old$(' inf '.trim()).textContent=`${t.blinds} ${S.sb}/${S.bb} · ${t.left} ${G.st.filter(x=>x>0).length}/${N}`;
+ old$(' pot '.trim()).textContent=sumTot();old$(' pz '.trim()).textContent='🏆 '+t.first+': '+fmt$(prize);old$(' hb '.trim()).textContent=fmt$(prize)+' '+t.first.toUpperCase();updBal();
+ const bn=S.pn||0;old$(' board '.trim()).innerHTML=S.board.map((c,i)=>cardH(c).replace('class="c ','class="c '+(i>=bn?'new ':''))).join('');S.pn=S.board.length;
+ old$(' msg '.trim()).innerHTML=S.msg&&S.over?`<span>${S.msg()}</span>`:'';
+ old$(' seats '.trim()).innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out;
   const cards=out||fd?'':(i==0||S.show?S.h[i].map(cardH).join(''):'<div class="c back"></div><div class="c back"></div>');
-  return `<div class="seat ${i?'':'me'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}</div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="win">WIN</div>':''}</div>`}).join('');
- $('bets').innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
- const bf=$('bf'),bc=$('bc');
+  return `<div class="seat ${i?'':'me'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="win">WIN</div>':''}</div>`}).join('');
+ old$(' bets '.trim()).innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
+ const bf=old$(' bf '.trim()),bc=old$(' bc '.trim());
  bf.textContent=call>0?t.fold:t.cf;bc.textContent=call>0?t.call+' '+Math.min(call,S.st[0]):t.chk;
  bf.className=bc.className=my?'on':'';
- $('rs').innerHTML=o.list.map((x,i)=>`<button class="${my&&o.b.can?'on':''} ${x.all?'all':''}" onclick="go('r',${i})"><span class="a"><span>${x.l}</span><span>${call>0?t.raise:t.bet}</span></span><b>${x.all?t.all+' ':''}${x.to}</b></button>`).join('');
+ old$(' rs '.trim()).innerHTML=o.list.map((x,i)=>`<button class="${my&&o.b.can?'on':''} ${x.all?'all':''}" onclick="go('r',${i})"><span class="a"><span>${x.l}</span><span>${call>0?t.raise:t.bet}</span></span><b>${x.all?t.all+' ':''}${x.to}</b></button>`).join('');
 }
 lobby();
 </script>
