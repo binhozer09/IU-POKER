@@ -138,5 +138,6 @@ $('#all-in').addEventListener('click',()=>{if(!done&&current===0&&able(players[0
 $('#raise-slider').addEventListener('input',()=>{$('#raise-number').textContent=fmt(Number($('#raise-slider').value))});
 $('#new-game').addEventListener('click',newGame);
 $('#next-hand').addEventListener('click',()=>{if(nextHandTimer)clearTimeout(nextHandTimer);dealer=next(dealer,p=>p.chips>0);startHand()});
-$('#raise-slider').max='5000';newGame();
+$('#start-game').addEventListener('click',()=>{$('#game-stage').classList.remove('game-locked');$('#start-overlay').hidden=true;newGame()});
+$('#raise-slider').max='5000';
 })();
