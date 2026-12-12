@@ -376,3 +376,68 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
 .gg-actions .allin{grid-column:span 2;background:linear-gradient(180deg,#a33d37,#5d1d1b)!important;border-color:#e58c7e!important;color:#fff!important}
 .gg-actions:not(.your-turn) .action-button{filter:saturate(.55);opacity:.62}
 @media(max-width:650px){.gg-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}.gg-actions .action-button{min-height:42px;padding:7px 3px;font-size:9px;letter-spacing:0}.gg-actions .gg-custom{grid-column:span 2;padding:6px}.gg-actions .gg-custom label{font-size:8px}.gg-actions .allin{grid-column:span 2}}
+
+/* Modo retrato: mesa compacta e controles organizados para celular */
+@media screen and (orientation:portrait) and (max-width:650px){
+  .game-shell{border-radius:0;overflow:visible}
+  .game-toolbar{min-height:42px;height:auto;padding:8px 10px;gap:6px;letter-spacing:.6px}
+  .toolbar-right{display:none}
+  .fullscreen-toggle{margin-left:auto;white-space:nowrap}
+  .native-top{padding:12px 13px!important;flex-direction:row!important;align-items:center!important}
+  .native-top h3{font-size:16px}
+  .table-info{gap:5px!important;justify-content:flex-end!important}
+  .table-info span{font-size:7px!important;padding:5px 5px!important;white-space:nowrap}
+  .poker-felt{
+    width:calc(100% - 18px)!important;
+    min-height:clamp(370px,49vh,440px)!important;
+    margin:16px auto 18px!important;
+    padding:10px!important;
+    border-radius:48% / 40%!important;
+  }
+  .poker-felt:before{inset:10px!important;border-radius:48% / 40%!important}
+  .poker-felt:after{inset:19px!important;border-radius:48% / 40%!important}
+  .poker-center{min-width:0!important;width:100%;top:48%!important}
+  .pot-caption{font-size:8px}
+  .poker-center>strong{font-size:19px!important}
+  .community-cards{gap:3px!important;min-height:44px!important;margin-top:9px!important}
+  .community-cards .p-card{width:clamp(25px,7.2vw,31px)!important;height:clamp(37px,10vw,45px)!important;padding:3px!important;font-size:11px!important}
+  .community-cards .p-card i{font-size:12px!important}
+  .p-seat{
+    width:91px!important;min-height:68px!important;padding:5px 5px!important;
+    border-radius:8px!important;
+  }
+  .p-seat:nth-child(1){top:-12px!important}
+  .p-seat:nth-child(4){bottom:-12px!important}
+  .p-seat:nth-child(2){right:-4px!important;top:19%!important}
+  .p-seat:nth-child(3){right:-4px!important;bottom:15%!important}
+  .p-seat:nth-child(5){left:-4px!important;bottom:15%!important}
+  .p-seat:nth-child(6){left:-4px!important;top:19%!important}
+  .p-avatar{width:27px!important;height:27px!important;flex-basis:27px!important}
+  .p-seat-top{gap:4px!important}
+  .p-seat-top b{font-size:8px!important;max-width:49px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p-seat-top small{font-size:6px!important}
+  .p-seat>strong{margin:4px 0 0 30px!important;font-size:10px!important}
+  .p-hole{top:34px!important;right:4px!important;gap:1px!important}
+  .p-hole .p-card{width:17px!important;height:25px!important;padding:2px!important;font-size:8px!important}
+  .p-hole .p-card i{font-size:9px!important}
+  .p-seat .seat-chips{left:3px!important;bottom:3px!important;transform:scale(.58)!important}
+  .p-seat .p-bet{margin-left:30px!important;font-size:6px!important}
+  .player-panel{padding:12px 12px 15px!important}
+  .player-summary{gap:12px}
+  .my-hole{gap:6px!important}
+  .my-hole .p-card{width:39px!important;height:54px!important}
+  .stack-info strong{font-size:21px!important}
+  .game-status{margin:11px 0!important;padding:10px!important;font-size:10px!important}
+  .gg-actions{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:7px!important;
+  }
+  .gg-actions .action-button{min-height:44px!important;font-size:10px!important;padding:8px 5px!important}
+  .gg-actions .gg-custom{grid-column:1/-1!important;padding:8px 10px!important}
+  .gg-actions .gg-custom label{font-size:9px!important}
+  .gg-actions .gg-custom-button{min-height:38px!important}
+  .gg-actions .allin{grid-column:auto!important}
+  .game-bottom{margin-top:10px!important}
+  .game-footer{height:auto;min-height:38px;padding:8px 12px}
+}
+
