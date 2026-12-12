@@ -767,6 +767,7 @@
 
 <script>
 
+
 const SUITS=[
  {code:'s',sym:'♠',cls:'s-spade'},{code:'h',sym:'♥',cls:'s-heart'},
  {code:'d',sym:'♦',cls:'s-diamond'},{code:'c',sym:'♣',cls:'s-club'}
@@ -905,7 +906,7 @@ function evaluate(cards){
  return best||[0];
 }
 function handStrength(p){
- if(community.length>=3)return evaluate(p.cards.concat(community));
+ if(community.length>=3){const category=evaluate(p.cards.concat(community))[0];const values=[.18,.38,.56,.68,.79,.85,.92,.97,.995];return [values[category]||.18];}
  const a=rankValue(p.cards[0].r),b=rankValue(p.cards[1].r),hi=Math.max(a,b),lo=Math.min(a,b);
  let score=(hi+lo)/28;
  if(a===b)score=.52+a/35;
@@ -1006,11 +1007,17 @@ async function playHand(){
  if(players.filter(p=>!p.folded).length===1){await finishByFold(players.find(p=>!p.folded));}
  else{
   collectBets();
-  if(players.filter(p=>!p.folded&&p.stack>0).length>1){status('FLOP');await dealBoard(3);await bettingRound((dealerIdx+1)%6);}
-  if(players.filter(p=>!p.folded).length>1){collectBets();if(players.filter(p=>!p.folded&&p.stack>0).length>1){status('TURN');await dealBoard(1);await bettingRound((dealerIdx+1)%6);}}
-  if(players.filter(p=>!p.folded).length>1){collectBets();if(players.filter(p=>!p.folded&&p.stack>0).length>1){status('RIVER');await dealBoard(1);await bettingRound((dealerIdx+1)%6);}}
-  if(players.filter(p=>!p.folded).length>1){collectBets();await showdown();}
-  else if(players.filter(p=>!p.folded).length===1)await finishByFold(players.find(p=>!p.folded));
+  if(players.filter(p=>!p.folded).length>1){
+   const streets=[{count:3,label:'FLOP'},{count:1,label:'TURN'},{count:1,label:'RIVER'}];
+   for(const street of streets){
+    if(players.filter(p=>!p.folded).length<=1)break;
+    status(street.label);await dealBoard(street.count);collectBets();
+    if(players.filter(p=>!p.folded&&p.stack>0).length>1)await bettingRound((dealerIdx+1)%6);
+    collectBets();
+   }
+   if(players.filter(p=>!p.folded).length>1)await showdown();
+   else await finishByFold(players.find(p=>!p.folded));
+  }else await finishByFold(players.find(p=>!p.folded));
  }
  collectBets();handRunning=false;status('NOVA MÃO · TOQUE PARA JOGAR');
 }
@@ -1020,6 +1027,7 @@ window.onload=()=>{
  if(statusEl){statusEl.textContent='INICIAR PARTIDA';statusEl.style.cursor='pointer';statusEl.addEventListener('click',startNextHand);}
  playHand();
 };
+
 
 </script>
 </body>
