@@ -71,6 +71,25 @@ namespace IUPoker.Editor
             if (!sixTable.IsHandComplete || sixTable.Pot != 0 || sixPlayers.Sum(p => p.Chips) != 30000)
                 throw new InvalidOperationException("A mão completa de seis jogadores falhou ou alterou o total de fichas.");
 
+            // A short all-in increase must not reopen raising for a player who already acted.
+            var reopenPlayers = new List<PokerPlayer>
+            {
+                new PokerPlayer("reopen0", "Caller", 500),
+                new PokerPlayer("reopen1", "Short stack", 25),
+                new PokerPlayer("reopen2", "Big blind", 500)
+            };
+            var reopenTable = new PokerTable(reopenPlayers, 10, 20);
+            reopenTable.StartHand(0);
+            reopenTable.ApplyAction(0, PlayerActionType.Call);
+            reopenTable.ApplyAction(1, PlayerActionType.AllIn);
+            reopenTable.ApplyAction(2, PlayerActionType.Call);
+            bool shortRaiseRejected = false;
+            try { reopenTable.ApplyAction(0, PlayerActionType.Raise, 45); }
+            catch (InvalidOperationException) { shortRaiseRejected = true; }
+            if (!shortRaiseRejected)
+                throw new InvalidOperationException("Um all-in curto reabriu indevidamente o direito de aumentar.");
+            reopenTable.ApplyAction(0, PlayerActionType.Call);
+
             // Side-pot test: 50 main contribution and 60 additional from two players.
             var shortPlayers = new List<PokerPlayer>
             {
