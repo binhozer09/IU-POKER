@@ -703,7 +703,7 @@ function showdown(){
  if(mine)bal+=buy;
  render();if(busted.length)chest(mine?buy:0);setTimeout(newHand,busted.length?5200:3200);
 }
-function finish(w){if(w)bal+=prize;updBal();$('endt').innerHTML=(w?T[L].champ+' '+fmt$(prize)+' 🏆':T[L].elim)+'<br><small style="font-size:16px">💰 '+fmt$(bal)+'</small>';$('end').style.display='flex'}
+function finish(w){if(w)bal+=prize;updBal();$('endt').innerHTML=(w?T[L].champ+' '+fmt$(prize)+' 🏆':'Você perdeu')+'<br><small style="font-size:16px">💰 '+fmt$(bal)+'</small>';$('end').style.display='flex'}
 function next(){if(!S.over&&S.turn>0)setTimeout(bot,600+Math.random()*600)}
 function strength(i){const h=S.h[i];
  if(!S.board.length){const[a,b]=h.map(c=>c.r).sort((x,y)=>y-x);return Math.min(1,(a+b)/28*.6+(a==b?.4:0)+(h[0].s==h[1].s?.05:0)+(a-b==1?.04:0))}
