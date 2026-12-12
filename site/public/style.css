@@ -505,3 +505,27 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
 }
 #next-hand{min-width:142px}
 @media(prefers-reduced-motion:reduce){.p-seat.deal-active .p-hole .p-card{animation-duration:.01ms}}
+
+
+/* IU POKER table toolbar, menu and hand-history overlays */
+.toolbar-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+.toolbar-tool{border:1px solid #c6a86a66;border-radius:5px;background:linear-gradient(180deg,#263a2c,#14251a);color:#e8d6ad;padding:8px 10px;font:800 9px 'DM Sans',sans-serif;letter-spacing:.55px;white-space:nowrap;cursor:pointer}
+.toolbar-tool:active,.fullscreen-toggle:active{transform:translateY(1px);filter:brightness(1.2)}
+.table-modal[hidden]{display:none!important}
+.table-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:#020805c9;backdrop-filter:blur(8px)}
+.table-modal-card{width:min(440px,100%);max-height:min(78dvh,620px);overflow:auto;border:1px solid #c8a96d88;border-radius:12px;background:linear-gradient(155deg,#17271c,#07110b);box-shadow:0 24px 80px #000d;color:#f5ecd8}
+.table-modal-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:15px 17px;background:#14251b;border-bottom:1px solid #c8a96d55;font-size:12px;letter-spacing:1px}
+.modal-close{width:30px;height:30px;border:1px solid #c8a96d66;border-radius:6px;background:#26372b;color:#f7e7c4;font-size:15px;cursor:pointer}
+.table-modal-content{padding:16px;color:#e7ddc8;font-size:13px;line-height:1.65;white-space:pre-line}
+.history-list{margin:0;padding-left:22px}
+.history-list li{padding:7px 3px;border-bottom:1px solid #ffffff12}
+.history-list li::marker{color:#d7b878}
+@media(max-width:650px){
+ .toolbar-actions{gap:4px}
+ .toolbar-tool{padding:7px 6px;font-size:7px;letter-spacing:0}
+ .fullscreen-toggle{font-size:7px!important;padding:7px 6px!important}
+}
+@media screen and (orientation:portrait) and (max-width:650px){
+ .toolbar-actions{gap:4px}
+ .toolbar-tool{padding:7px 5px;font-size:7px}
+}
