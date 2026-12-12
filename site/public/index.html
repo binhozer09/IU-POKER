@@ -1552,6 +1552,8 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 <style id="iu-poker-mini-table-style">
 #gameOld.iu-table-mini{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:10000!important;display:block!important;background:transparent!important;pointer-events:none!important}
 #gameOld.iu-table-mini iframe{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;width:142px!important;height:218px!important;border:2px solid #d8b45e!important;border-radius:16px!important;box-shadow:0 8px 28px #000d!important;z-index:10001!important;pointer-events:none!important;background:#090a0c!important}
+/* Ao minimizar, esconde a segunda mesa em tamanho normal. Só o iframe da janelinha permanece visível. */
+#gameOld.iu-table-mini>.app-viewport{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #iuPokerRestoreTable{display:none;position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:142px;height:218px;z-index:10002;border:2px solid #e4c477;border-radius:16px;background:#080a0dcc;color:#fff;font:800 13px system-ui;letter-spacing:.4px;text-align:center;place-items:center;padding:14px;box-shadow:0 8px 28px #000d}
 #iuPokerRestoreTable:active{transform:scale(.97)}
 </style>
