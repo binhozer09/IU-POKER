@@ -996,7 +996,8 @@ pt:{pot:'Pote Total',first:'1º lugar',rea:'Reações',lst:'Lista',chk:'Passar',
 en:{pot:'Total Pot',first:'1st place',rea:'Reactions',lst:'Players',chk:'Check',cf:'Check / Fold',fold:'Fold',call:'Call',raise:'Raise',bet:'Bet',all:'All-in',pt:'Pot',won:'won',you:'You',pick:'Choose your table',buyin:'Buy-in',upto:'Win up to',wait:'Waiting for players...',spin:'Spinning the wheel...',prz:'Prize',play:'Play',lobby:'Lobby',left:'Left',blinds:'Blinds',elim:'You were eliminated!',champ:'You won! Prize',hn:['High Card','Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush']},
 es:{pot:'Bote Total',first:'1.er lugar',rea:'Reacciones',lst:'Lista',chk:'Pasar',cf:'Pasar / Retirarse',fold:'Retirarse',call:'Igualar',raise:'Subir',bet:'Apostar',all:'Todo dentro',pt:'Bote',won:'ganó',you:'Tú',pick:'Elige tu mesa',buyin:'Buy-in',upto:'Gana hasta',wait:'Esperando jugadores...',spin:'Girando la ruleta...',prz:'Premio',play:'Jugar',lobby:'Lobby',left:'Quedan',blinds:'Ciegas',elim:'¡Quedaste eliminado!',champ:'¡Ganaste! Premio',hn:['Carta Alta','Pareja','Doble Pareja','Trío','Escalera','Color','Full House','Póker','Escalera de Color']}
 };
-const walletState={realBalance:0,demoBalance:(()=>{try{const n=Number(localStorage.getItem('iuPokerDemoBalance'));return Number.isFinite(n)&&n>=0?n:10000}catch(e){return 10000}})()};\nlet L='pt',bal=walletState.demoBalance,mode=3,buy=1,N=3,G,S,prize=0,cur='lobby';
+const walletState={realBalance:0,demoBalance:(()=>{try{const n=Number(localStorage.getItem('iuPokerDemoBalance'));return Number.isFinite(n)&&n>=0?n:10000}catch(e){return 10000}})()};
+let L='pt',bal=walletState.demoBalance,mode=3,buy=1,N=3,G,S,prize=0,cur='lobby';
 let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0,tbFill=null;
 function resetTimebank(){if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null}
 function syncTimebank(){
@@ -1031,7 +1032,8 @@ function syncTimebank(){
 try{L=localStorage.getItem('lang')||'pt'}catch(e){}
 if(!T[L])L='pt';
 const fmt$=n=>'$'+n.toLocaleString('en-US'),JM=()=>mode==3?10000:20000;
-function updBal(){walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(walletState.demoBalance))}\nfunction creditWinnings(amount){const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
+function updBal(){walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(walletState.demoBalance))}
+function creditWinnings(amount){const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
 function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('lang',L)}catch(e){}applyLang()}
 function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)renderOld()}
 
