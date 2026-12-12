@@ -804,10 +804,54 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #profile-modal.auth-gate .profile-shell{width:100%;max-width:430px;max-height:90%;overflow:auto;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
 #profile-modal.auth-gate .profile-card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
 #profile-modal.auth-gate .profile-close,#profile-modal.auth-gate .profile-head,#profile-modal.auth-gate .profile-section-title,#profile-modal.auth-gate .profile-avatar-grid,#profile-modal.auth-gate .profile-actions,#profile-modal.auth-gate .profile-note{display:none!important}
-#profile-modal.auth-gate .iu-auth-box{margin:0;padding:18px;background:#082b25;border:1px solid #277b6b;border-radius:12px}
-#profile-modal.auth-gate .iu-auth-title{font-size:18px;text-align:center;margin-bottom:16px}
-#profile-modal.auth-gate .iu-auth-fields input{padding:14px;font-size:15px}
-#profile-modal.auth-gate .iu-auth-buttons button{padding:13px 8px;font-size:14px}
+#profile-modal.auth-gate .iu-auth-box{
+  position:relative;margin:0;padding:28px 22px 22px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% -15%,#28664a 0%,#123b2c 42%,#081c16 100%);
+  border:1px solid #c9a45b;border-radius:18px;
+  box-shadow:0 22px 65px #000d,inset 0 0 0 4px #c9a45b18,inset 0 1px 0 #fff2;
+}
+#profile-modal.auth-gate .iu-auth-box:before{
+  content:"♠  IU POKER  ♠";display:block;text-align:center;margin:0 0 7px;
+  color:#f0d18a;font:900 23px/1.2 Georgia,serif;letter-spacing:3px;
+  text-shadow:0 2px 8px #000b;
+}
+#profile-modal.auth-gate .iu-auth-box:after{
+  content:"";display:block;width:76px;height:2px;margin:0 auto 19px;
+  background:linear-gradient(90deg,transparent,#d8b66a,transparent);
+}
+#profile-modal.auth-gate .iu-auth-box>.iu-auth-title{display:none}
+#profile-modal.auth-gate .iu-auth-title{
+  font:700 17px/1.3 Georgia,serif;text-align:center;color:#f1d99f;
+  letter-spacing:.5px;margin:0 0 17px;
+}
+#profile-modal.auth-gate .iu-auth-fields{gap:11px}
+#profile-modal.auth-gate .iu-auth-fields input{
+  padding:14px 15px;font-size:14px;border:1px solid #6c795d;
+  border-radius:9px;background:linear-gradient(180deg,#06150f,#0b2118);
+  color:#fff;box-shadow:inset 0 2px 5px #0008;
+}
+#profile-modal.auth-gate .iu-auth-fields input::placeholder{color:#9eaa9d}
+#profile-modal.auth-gate .iu-auth-fields input:focus{
+  border-color:#e0bd70;box-shadow:0 0 0 2px #d5ad5930,inset 0 2px 5px #0008;
+}
+#profile-modal.auth-gate .iu-auth-buttons{grid-template-columns:1fr;gap:9px;margin-top:15px}
+#profile-modal.auth-gate .iu-auth-buttons button{
+  min-height:47px;padding:13px 10px;font-size:13px;font-weight:900;
+  letter-spacing:1px;text-transform:uppercase;border-radius:9px;
+  background:linear-gradient(180deg,#e2c477,#ad7d32);color:#241807;
+  border:1px solid #f4df9c;box-shadow:0 4px 0 #68491f,0 7px 14px #0006;
+}
+#profile-modal.auth-gate .iu-auth-buttons button.secondary{
+  background:linear-gradient(180deg,#173e30,#0c261c);color:#e9d29b;
+  border:1px solid #8b7549;box-shadow:0 3px 0 #06140e;
+}
+#profile-modal.auth-gate .iu-auth-buttons button:active{transform:translateY(2px);box-shadow:0 2px 0 #68491f}
+#profile-modal.auth-gate .iu-auth-remember{justify-content:center;color:#d7dfd3;margin:14px 0 2px}
+#profile-modal.auth-gate .iu-auth-remember input{accent-color:#d2ad62}
+#profile-modal.auth-gate .iu-auth-message{text-align:center;margin-top:14px;color:#cde6d1}
+#profile-modal.auth-gate .iu-auth-signed{text-align:center;line-height:1.7}
+#profile-modal.auth-gate .iu-auth-logout{width:100%;min-height:45px;border:1px solid #b78a53;border-radius:9px;background:linear-gradient(#7d2926,#541a19);font-weight:900}
+@media(max-width:380px){#profile-modal.auth-gate .iu-auth-box{padding:23px 17px 19px}#profile-modal.auth-gate .iu-auth-box:before{font-size:20px}}
 
 </style>
 </head>
