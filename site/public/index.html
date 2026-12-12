@@ -17,6 +17,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
 .ic{min-width:34px;height:34px;border-radius:8px;background:var(--btn);display:grid;place-items:center;font-size:14px;color:#ccc;cursor:pointer;padding:0 6px;box-sizing:border-box}
 .lg{color:var(--acc);font-weight:700}
 .sp1{flex:1;text-align:center;color:var(--gold);font-weight:800;letter-spacing:2px}
+.iu-header-brand{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;color:#d8b45e;text-shadow:0 1px 3px #000}.iu-header-spade{font-family:Georgia,serif;font-size:25px;line-height:1;color:#d8b45e;text-shadow:0 1px 0 #fff2,0 2px 5px #000}.iu-header-wordmark{display:flex;align-items:center;gap:5px;min-width:0}.iu-header-wordmark strong{font-family:Georgia,"Times New Roman",serif;font-size:clamp(14px,4vw,19px);font-weight:700;letter-spacing:1.2px;white-space:nowrap;color:#e4c477;text-shadow:0 1px 0 #fff3,0 2px 4px #000}.iu-header-line{display:block;width:12px;height:1px;background:linear-gradient(90deg,transparent,#cda957);box-shadow:0 0 3px #cda957}.iu-header-line:last-child{background:linear-gradient(90deg,#cda957,transparent)}
 h2{margin:14px 0 4px;text-align:center;color:var(--gold);font-size:22px;letter-spacing:3px}
 .sub{text-align:center;color:#c9b18a;font-size:13px}
 .lobby-tabs{display:flex;gap:7px;padding:12px 10px 8px;overflow-x:auto;scrollbar-width:none}.lobby-tabs::-webkit-scrollbar{display:none}
@@ -833,7 +834,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 <body>
 <div id="app">
  <div class="scr" id="lobby">
-  <div class="top"><div class="ic">💰 <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1">IU POKER</div><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="top"><div class="ic">💰 <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1 iu-header-brand"><span class="iu-header-spade" aria-hidden="true">♠</span><span class="iu-header-wordmark"><span class="iu-header-line"></span><strong>IU POKER</strong><span class="iu-header-line"></span></span></div><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="lobby-tabs"><button class="lobby-tab active" onclick="lobbyInfo('game',this)">Lobby do jogo</button><button class="lobby-tab" onclick="lobbyInfo('prize',this)">Premiação principal</button><button class="lobby-tab" onclick="lobbyInfo('gold',this)">Desafio de Ouro Diário</button></div>
   <h2 class="lobby-title">SPIN &amp; GOLD</h2>
   <div class="lobby-grid" id="cards"></div>
