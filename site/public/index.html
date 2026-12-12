@@ -1519,7 +1519,7 @@ function renderOld(){
  const t=T[L],P=N==3?P3:P6,my=S.turn==0&&!S.over,call=S.cur-S.bet[0],o=opts();
  document.querySelectorAll('#game [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
  old$('hd').textContent='Texas Hold’em';
- old$('inf').textContent=\`Hold’em · \${t.blinds} \${S.sb}/\${S.bb} · \${N}-Max\`;
+ old$('inf').textContent=`Hold’em · ${t.blinds} ${S.sb}/${S.bb} · ${N}-Max`;
  old$('potv').textContent=sumTot().toLocaleString('pt-BR');old$('pz').textContent='';
  updBal();
  const bn=S.pn||0;old$('board').innerHTML=S.board.map((c,i)=>mpCard(c,false,i>=bn)).join('');S.pn=S.board.length;
@@ -1534,26 +1534,26 @@ function renderOld(){
   const cards=out?'':(i===0||S.show?S.h[i].map(c=>mpCard(c,false,false)).join(''):mpCard(null,true,false)+mpCard(null,true,false));
   const won=!!(S.over&&S.ws&&S.ws.includes(i));
   const avatar=i===0?getProfileAvatarSVG():getAvatarSVG(i);
-  return \`<div class="seat \${i===0?'me':''} \${S.turn===i?'turn':''} \${out||fd?'fold':''}" style="left:\${x}%;top:\${y}%">
-   <div class="act \${S.turn===i&&!S.over?'on':''}">\${S.turn===i&&!S.over?'Sua vez':''}</div>
-   <div class="hole">\${cards}</div>
-   <div class="av avatar-gg">\${avatar}</div>
+  return `<div class="seat ${i===0?'me':''} ${S.turn===i?'turn':''} ${out||fd?'fold':''}" style="left:${x}%;top:${y}%">
+   <div class="act ${S.turn===i&&!S.over?'on':''}">${S.turn===i&&!S.over?'Sua vez':''}</div>
+   <div class="hole">${cards}</div>
+   <div class="av avatar-gg">${avatar}</div>
    <div class="plate sp">
-    <div class="n">\${out?'Sit Out':''}</div>
-    <div class="n bx">\${i===0?t.you:NM[i]}</div>
-    <div class="c stack">\${S.st[i].toLocaleString('pt-BR')}</div>
-    <div class="tbar tb \${S.turn===i&&!S.over?'active':''}" id="tb-\${i}"><i class="tb-fill" id="tb-fill-\${i}"></i></div>
+    <div class="n">${out?'Sit Out':''}</div>
+    <div class="n bx">${i===0?t.you:NM[i]}</div>
+    <div class="c stack">${S.st[i].toLocaleString('pt-BR')}</div>
+    <div class="tbar tb ${S.turn===i&&!S.over?'active':''}" id="tb-${i}"><i class="tb-fill" id="tb-fill-${i}"></i></div>
    </div>
-   <div class="tag lv">\${18+i*4}</div>
-   \${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}
-   \${!out&&!fd&&S.st[i]===0&&!S.over?'<div class="ai">All-In</div>':''}
-   <div class="win \${won?'on':''}"><i class="ring"></i><i class="ring2"></i><i class="spark"></i><span class="wt">WIN</span></div>
-  </div>\`
+   <div class="tag lv">${18+i*4}</div>
+   ${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}
+   ${!out&&!fd&&S.st[i]===0&&!S.over?'<div class="ai">All-In</div>':''}
+   <div class="win ${won?'on':''}"><i class="ring"></i><i class="ring2"></i><i class="spark"></i><span class="wt">WIN</span></div>
+  </div>`
  }).join('');
- old$('bets').innerHTML=P.map((p,i)=>{const [x,y]=pos[i];return S.bet[i]>0?\`<div class="bet on" style="left:\${x+(50-x)*.42}%;top:\${y+(48-y)*.42}%"><i></i>\${S.bet[i].toLocaleString('pt-BR')}</div>\`:''}).join('');
+ old$('bets').innerHTML=P.map((p,i)=>{const [x,y]=pos[i];return S.bet[i]>0?`<div class="bet on" style="left:${x+(50-x)*.42}%;top:${y+(48-y)*.42}%"><i></i>${S.bet[i].toLocaleString('pt-BR')}</div>`:''}).join('');
  const bf=old$('bf'),bc=old$('bc');bf.textContent=call>0?t.fold:t.cf;bc.textContent=call>0?t.call+' '+Math.min(call,S.st[0]):t.chk;
  bf.className=my?'on':'';bc.className=my?'on':'';
- old$('rs').innerHTML=o.list.map((x,i)=>\`<button class="\${my&&o.b.can?'on':''} \${x.all?'all':''}" onclick="go('r',\${i})"><span>\${x.l}</span><b>\${x.all?t.all+' ':''}\${x.to.toLocaleString('pt-BR')}</b></button>\`).join('');
+ old$('rs').innerHTML=o.list.map((x,i)=>`<button class="${my&&o.b.can?'on':''} ${x.all?'all':''}" onclick="go('r',${i})"><span>${x.l}</span><b>${x.all?t.all+' ':''}${x.to.toLocaleString('pt-BR')}</b></button>`).join('');
  old$('game-toast').textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'Sua vez de jogar':'Aguardando ação dos jogadores';
  syncTimebank();
 }
