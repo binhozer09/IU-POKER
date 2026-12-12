@@ -441,3 +441,55 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
   .game-footer{height:auto;min-height:38px;padding:8px 12px}
 }
 
+
+
+/* IU POKER — mesa mobile em retrato, com distribuição de cartas junto ao avatar */
+@media screen and (max-width:650px) and (orientation:portrait){
+  body.game-only{min-height:100dvh}
+  .game-brand-header{position:relative}
+  .game-only-main{width:100%;padding:0}
+  .game-shell{width:100%;max-width:none;margin:0;border:0;border-radius:0;overflow:visible}
+  .native-game{width:100%;overflow:hidden}
+  .poker-felt{
+    width:calc(100% - 22px)!important;
+    height:clamp(390px,52vh,470px)!important;
+    min-height:0!important;
+    margin:14px auto 16px!important;
+    border-radius:50% / 43%!important;
+    border-width:9px!important;
+  }
+  .poker-felt:after{inset:9px!important;border-radius:50% / 43%!important}
+  .poker-center{top:50%!important;width:100%;padding:0 8px}
+  .poker-seats{inset:0}
+  .p-seat{width:clamp(88px,25vw,104px)!important;min-height:68px!important;padding:5px!important}
+  .p-seat:nth-child(1){left:50%!important;top:-13px!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important}
+  .p-seat:nth-child(2){right:-3px!important;top:21%!important;left:auto!important;bottom:auto!important;transform:none!important}
+  .p-seat:nth-child(3){right:-3px!important;bottom:17%!important;left:auto!important;top:auto!important;transform:none!important}
+  .p-seat:nth-child(4){left:50%!important;bottom:-13px!important;top:auto!important;right:auto!important;transform:translateX(-50%)!important}
+  .p-seat:nth-child(5){left:-3px!important;bottom:17%!important;right:auto!important;top:auto!important;transform:none!important}
+  .p-seat:nth-child(6){left:-3px!important;top:21%!important;right:auto!important;bottom:auto!important;transform:none!important}
+  .p-seat-top{position:relative;z-index:2;min-height:27px}
+  .p-avatar{width:27px!important;height:27px!important;flex:0 0 27px!important;transition:opacity .18s ease}
+  .p-seat.dealing .p-avatar{opacity:0}
+  .p-hole{top:29px!important;right:5px!important;left:auto!important;gap:2px!important;z-index:3}
+  .p-hole .p-card{width:18px!important;height:26px!important;padding:2px!important;font-size:8px!important}
+  .p-hole .p-card i{font-size:9px!important}
+  .p-seat.dealing .p-hole{
+    top:5px!important;left:5px!important;right:auto!important;
+    animation:iu-deal-to-corner .95s cubic-bezier(.2,.72,.25,1) both;
+  }
+  .p-seat.dealing .p-hole .p-card{box-shadow:0 4px 12px #0009}
+  @keyframes iu-deal-to-corner{
+    0%{transform:translate(0,0) scale(.72);opacity:0}
+    12%{opacity:1}
+    55%{transform:translate(12px,7px) scale(.9)}
+    100%{transform:translate(43px,24px) scale(1);opacity:1}
+  }
+  .p-seat.dealing .p-seat-top{z-index:1}
+  .p-seat>strong{font-size:10px!important;margin:4px 0 0 30px!important}
+  .p-seat .p-bet{font-size:6px!important;margin-left:30px!important}
+  .player-panel{padding:12px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .p-seat.dealing .p-hole{animation-duration:.01ms}
+}
