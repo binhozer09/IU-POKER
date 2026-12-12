@@ -53,6 +53,7 @@
   }
   async function createPixDeposit() {
     if (busy) return;
+    let paymentTab = null;
     try {
       const user = await currentUser();
       if (!user || !session?.access_token) return message('Entre na sua conta antes de depositar.', true);
@@ -61,8 +62,10 @@
       if (!Number.isFinite(amount) || amount < 5 || amount > 5000) return message('O depósito deve ser entre R$ 5,00 e R$ 5.000,00.', true);
       const documento = cpfCnpj.replace(/\D/g, '');
       if (documento.length !== 11 && documento.length !== 14) return message('Informe o CPF (11 números) ou CNPJ (14 números) do titular.', true);
+      // Abre a guia durante o clique para evitar bloqueio de pop-up no navegador.
+      paymentTab = window.open('about:blank', '_blank');
       setBusy(true);
-      message('Conectando ao Asaas e gerando seu Pix...');
+      message('Conectando ao Asaas e preparando o pagamento...');
       const response = await fetch(SUPABASE_URL + '/functions/v1/asaas-create-pix', {
         method: 'POST',
         headers: {
@@ -73,17 +76,14 @@
         body: JSON.stringify({ amount, cpfCnpj })
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível gerar o Pix.');
-      if ($('iu-pix-qr')) {
-        $('iu-pix-qr').src = data.qrCodeDataUri || '';
-        $('iu-pix-qr').hidden = !data.qrCodeDataUri;
-      }
-      if ($('iu-pix-payload')) $('iu-pix-payload').value = data.pixPayload || '';
-      if ($('iu-pix-result')) $('iu-pix-result').hidden = false;
-      if ($('iu-pix-expiry')) $('iu-pix-expiry').textContent = data.expiresAt ? 'Expira em: ' + new Date(data.expiresAt).toLocaleString('pt-BR') : 'Pix gerado. Pague pelo QR Code ou pelo código copia e cola.';
-      message('Pix gerado. O saldo só será liberado após a confirmação do Asaas.');
+      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível preparar o pagamento.');
+      if (!data.paymentUrl) throw new Error('O Asaas não retornou o endereço da página de pagamento.');
+      if (paymentTab && !paymentTab.closed) paymentTab.location.href = data.paymentUrl;
+      else window.location.href = data.paymentUrl;
+      message('Página segura de pagamento do Asaas aberta. O saldo será liberado após a confirmação.');
     } catch (e) {
-      message(e.message || 'Falha ao gerar Pix.', true);
+      if (paymentTab && !paymentTab.closed) paymentTab.close();
+      message(e.message || 'Falha ao preparar o pagamento.', true);
     } finally {
       setBusy(false);
     }
