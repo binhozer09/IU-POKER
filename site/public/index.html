@@ -307,6 +307,35 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  #gameOld .seat.me .c.carta-gg{width:39px;height:55px}
 }
 
+
+/* ANEL NEON AO REDOR DO AVATAR ATIVO */
+#gameOld .av {
+  width: 54px !important;
+  height: 54px !important;
+  border-radius: 50% !important;
+  border: 2px solid #52525b !important;
+  background: #27272a !important;
+  position: relative !important;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease !important;
+}
+#gameOld .av.act {
+  border: 2.5px solid #ffffff !important;
+  box-shadow: 0 0 8px #ffffff, 0 0 18px rgba(255,255,255,0.9), 0 0 28px rgba(250,204,21,0.75) !important;
+  animation: neonAvatarPulse 1.1s ease-in-out infinite alternate !important;
+}
+@keyframes neonAvatarPulse {
+  0% { box-shadow: 0 0 6px #ffffff, 0 0 14px rgba(255,255,255,0.75), 0 0 22px rgba(250,204,21,0.55); }
+  100% { box-shadow: 0 0 10px #ffffff, 0 0 22px rgba(255,255,255,1), 0 0 36px rgba(250,204,21,0.95); }
+}
+/* DISTRIBUIÇÃO LIMPA DAS CARTAS (SEM GIRO) */
+@keyframes dealCardClean {
+  0% { opacity: 0; transform: translateY(-28px) scale(0.75); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+#gameOld .seat .c.dealing {
+  opacity: 0;
+  animation: dealCardClean 0.28s cubic-bezier(0.2,0.8,0.2,1) forwards !important;
+}
 </style>
 </head>
 <body>
