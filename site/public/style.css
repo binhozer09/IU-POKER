@@ -529,3 +529,16 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
  .toolbar-actions{gap:4px}
  .toolbar-tool{padding:7px 5px;font-size:7px}
 }
+
+/* Expanded GG-style table controls */
+.preaction-row,.sizing-row,.action-utility-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.preaction-row>span,.sizing-row>span{font-size:8px;letter-spacing:1px;color:#92a99a;margin-right:4px}
+.preaction-row button,.sizing-row button,.action-utility-row button{border:1px solid #526b58;background:#142a1e;color:#dce9dc;border-radius:4px;padding:7px 10px;font-size:9px;font-weight:800}
+.preaction-row button.selected{background:#b9ed77;color:#102014;border-color:#b9ed77}
+.sizing-row button{color:#e6d4a8;border-color:#806b43}
+.action-utility-row button{background:#1b3025}
+.side-reaction{position:fixed;z-index:1200;right:14px;top:45%;padding:10px 14px;border-radius:30px;background:#14291e;border:1px solid #b9ed77;font-size:23px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}
+.side-reaction.show{opacity:1;transform:translateY(0)}
+body[data-table-layout="compact"] .p-seat{transform:scale(.88)}
+body[data-table-layout="wide"] .poker-felt{max-width:1100px}
+@media(max-width:650px){.preaction-row,.sizing-row{gap:4px}.preaction-row button,.sizing-row button{padding:7px 8px;font-size:8px}.action-utility-row button{flex:1}}
