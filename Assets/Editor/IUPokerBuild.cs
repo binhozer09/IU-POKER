@@ -10,6 +10,8 @@ namespace IUPoker.Editor
     {
         public static void BuildAndroid()
         {
+            // Fail the build if the deck, hand evaluator, six-seat flow or side-pot rules regress.
+            PokerRulesSmokeTest.Run();
             IUPokerSceneBuilder.BuildTableScene();
 
             const string scenePath = "Assets/Scenes/PokerTable.unity";
