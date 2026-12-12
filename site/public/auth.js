@@ -59,7 +59,8 @@
       const amount = Number($('iu-deposit-amount')?.value);
       const cpfCnpj = $('iu-deposit-cpf')?.value || '';
       if (!Number.isFinite(amount) || amount < 5 || amount > 5000) return message('O depósito deve ser entre R$ 5,00 e R$ 5.000,00.', true);
-      if (cpfCnpj.replace(/\D/g, '').length !== 11) return message('Informe o CPF do titular com 11 números.', true);
+      const documento = cpfCnpj.replace(/\D/g, '');
+      if (documento.length !== 11 && documento.length !== 14) return message('Informe o CPF (11 números) ou CNPJ (14 números) do titular.', true);
       setBusy(true);
       message('Conectando ao Asaas e gerando seu Pix...');
       const response = await fetch(SUPABASE_URL + '/functions/v1/asaas-create-pix', {
