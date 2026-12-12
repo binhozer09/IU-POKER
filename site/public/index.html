@@ -6,7 +6,7 @@
 @media(max-width:380px){.opp-mid-left{left:0}.opp-mid-right{right:0}.player-plate{min-width:78px;padding:4px}.action-panel{width:61%}.side-controls-left{bottom:67px}.hero-seat{bottom:150px}}
 </style></head><body>
 <div class="table-container"><div id="toast" class="status-toast"></div>
-<div class="top-bar"><div class="top-group"><button class="top-btn" onclick="showToast('Sit Out: demonstração visual')">Sit Out</button><button class="top-btn" onclick="showToast('PokerCraft: histórico demonstrativo')">PokerCraft</button></div><div class="top-group"><button class="top-btn" onclick="dealNewHand()">↻ Nova Mão</button><button class="top-btn" onclick="showToast('Atalhos: F Fold · C Call · R Raise')">⚙ Hotkeys</button></div></div>
+<div class="top-bar"><div class="top-group"><button class="top-btn" onclick="showToast('Sit Out: demonstração visual')">Sit Out</button><button class="top-btn" onclick="showToast('PokerCraft: histórico demonstrativo')">PokerCraft</button></div><div class="top-group"><button class="top-btn" onclick="dealNewHand()">↻ Nova Mão</button><button class="top-btn" onclick="showToast('Atalhos: F Fold · C Call · R Raise')">⚙ Hotkeys</button></div><select id="languageSelect" onchange="setLanguage(this.value)" style="background:#262c34;color:white;border:1px solid #3f4854;padding:7px;border-radius:6px"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option></select></div>
 <div class="opponent-seat opp-top-left"><div class="opp-cards"><div class="card-back"></div><div class="card-back"></div></div><div class="player-plate"><span class="hud-badge">VPIP 41</span><div class="player-name">Vilão 1</div><div class="player-stack">88.5 BB</div><span class="dealer-btn">D</span></div><div class="table-bet" id="bet1">—</div></div>
 <div class="opponent-seat opp-top-right"><div class="opp-cards"><div class="card-back"></div><div class="card-back"></div></div><div class="player-plate"><span class="hud-badge">VPIP 18</span><div class="player-name">Vilão 2</div><div class="player-stack">142.0 BB</div></div><div class="table-bet" id="bet2">—</div></div>
 <div class="opponent-seat opp-mid-left"><div class="opp-cards"><div class="card-back"></div><div class="card-back"></div></div><div class="player-plate"><span class="hud-badge">VPIP 30</span><div class="player-name">Vilão 3</div><div class="player-stack">100.0 BB</div></div><div class="table-bet" id="bet3">—</div></div>
@@ -19,6 +19,21 @@
 <div class="main-actions"><button class="act-btn btn-fold" onclick="playerAction('Fold')">Fold<span class="btn-subtext">[F]</span></button><button class="act-btn btn-call" onclick="playerAction('Call')">Call<span class="btn-subtext">2.0 BB [C]</span></button><button class="act-btn btn-raise" onclick="playerAction('Raise')">Raise para<span class="btn-subtext" id="raiseBtnLabel">5.0 BB [R]</span></button></div></div>
 </div>
 <script>
+const translations={
+pt:{new:"↻ Nova Mão",hot:"⚙ Atalhos",vill:"Vilão",hero:"Você (Hero)",pot:"Pote",fold:"Desistir",call:"Pagar",raise:"Aumentar para",allin:"Tudo"},
+en:{new:"↻ New Hand",hot:"⚙ Hotkeys",vill:"Player",hero:"You (Hero)",pot:"Pot",fold:"Fold",call:"Call",raise:"Raise to",allin:"All-in"},
+es:{new:"↻ Nueva mano",hot:"⚙ Atajos",vill:"Jugador",hero:"Tú (Hero)",pot:"Bote",fold:"Retirarse",call:"Igualar",raise:"Subir a",allin:"Todo"}
+};
+let currentLang="pt";
+function setLanguage(lang){currentLang=translations[lang]?lang:"pt";try{localStorage.setItem("iuPokerLanguage",currentLang)}catch(e){};document.documentElement.lang=currentLang==="pt"?"pt-BR":currentLang;const t=translations[currentLang];
+const top=document.querySelectorAll(".top-bar .top-btn");if(top[0])top[0].textContent=currentLang==="pt"?"Sit Out":currentLang==="en"?"Sit Out":"Salir";if(top[1])top[1].textContent="PokerCraft";if(top[2])top[2].textContent=t.new;if(top[3])top[3].textContent=t.hot;
+[".opp-top-left",".opp-top-right",".opp-mid-left",".opp-mid-right"].forEach((s,i)=>{const e=document.querySelector(s+" .player-name");if(e)e.textContent=t.vill+" "+(i+1)});
+const hero=document.querySelector(".hero-seat .player-name");if(hero)hero.textContent=t.hero;
+const pot=document.querySelector(".pot-display");if(pot)pot.textContent=t.pot+": "+potSize.toFixed(1)+" BB";
+const buttons=document.querySelectorAll(".main-actions .act-btn");if(buttons[0])buttons[0].childNodes[0].textContent=t.fold;if(buttons[1])buttons[1].childNodes[0].textContent=t.call;if(buttons[2])buttons[2].childNodes[0].textContent=t.raise;
+const sizes=document.querySelectorAll(".size-btn");if(sizes[3])sizes[3].textContent=t.pot;if(sizes[4])sizes[4].textContent=t.allin;document.getElementById("languageSelect").value=currentLang;
+}
+function loadLanguage(){let l="pt";try{l=localStorage.getItem("iuPokerLanguage")||"pt"}catch(e){}setLanguage(l)}
 let potSize=15.0,heroStack=100.0;const suits=[{name:'spades',symbol:'♠'},{name:'hearts',symbol:'♥'},{name:'diamonds',symbol:'♦'},{name:'clubs',symbol:'♣'}],ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 function showToast(msg){const toast=document.getElementById('toast');toast.innerText=msg;toast.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.style.display='none',2500)}
 function createCardHTML(rank,suit){return '<div class="card '+suit.name+'"><span>'+rank+'</span><span class="card-suit-center">'+suit.symbol+'</span></div>'}
@@ -28,5 +43,5 @@ function setBetSize(multiplier){let calc=multiplier===1?potSize:potSize*multipli
 function setAllIn(){document.getElementById('betSlider').value=heroStack;syncInput(heroStack)}
 function playerAction(action){const amount=Math.min(heroStack,Math.max(2,parseFloat(document.getElementById('betSlider').value)||2));if(action==='Fold'){showToast('Você deu Fold. Clique em Nova Mão para continuar.');return}else if(action==='Call'){if(heroStack>=2){heroStack-=2;potSize+=2;updateTable();showToast('Você pagou (Call) 2.0 BB')}else showToast('Fichas insuficientes')}else if(action==='Raise'){if(heroStack>=amount){heroStack-=amount;potSize+=amount;updateTable();showToast('Raise visual para '+amount.toFixed(1)+' BB')}else showToast('Fichas insuficientes')}}
 function updateTable(){document.getElementById('stackDisplay').innerText=heroStack.toFixed(1)+' BB';document.getElementById('potDisplay').innerText='Pote: '+potSize.toFixed(1)+' BB';const slider=document.getElementById('betSlider');slider.max=Math.max(2,heroStack);if(+slider.value>heroStack)slider.value=heroStack;syncInput(slider.value)}
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='f')playerAction('Fold');if(k==='c')playerAction('Call');if(k==='r')playerAction('Raise')});dealNewHand();
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='f')playerAction('Fold');if(k==='c')playerAction('Call');if(k==='r')playerAction('Raise')});loadLanguage();dealNewHand();
 </script></body></html>
