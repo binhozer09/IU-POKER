@@ -917,16 +917,73 @@ function handStrength(p){
  if(hi>=11)score+=.035;
  return [score];
 }
+function botStyle(p){
+ const styles=[
+  {name:'cauteloso',tight:.10,aggression:.72,bluff:.025},
+  {name:'agressivo',tight:-.05,aggression:1.28,bluff:.09},
+  {name:'equilibrado',tight:0,aggression:1,bluff:.045},
+  {name:'seletivo',tight:.14,aggression:.88,bluff:.02},
+  {name:'imprevisível',tight:-.025,aggression:1.08,bluff:.075}
+ ];
+ return styles[(p.id-1+styles.length)%styles.length];
+}
+function botKnownHandStrength(p){
+ const cards=p.cards.concat(community);
+ if(community.length<3){
+  const a=rankValue(p.cards[0].r),b=rankValue(p.cards[1].r),hi=Math.max(a,b),lo=Math.min(a,b),gap=hi-lo;
+  let score=(hi+lo)/30;
+  if(a===b)score=.43+(a/14)*.43;
+  if(p.cards[0].s.code===p.cards[1].s.code)score+=.075;
+  if(gap===1)score+=.055;else if(gap===2)score+=.025;else if(gap>=5)score-=.045;
+  if(hi>=11&&lo>=10)score+=.075;
+  if(hi>=13&&lo>=9)score+=.035;
+  return Math.max(.08,Math.min(.94,score));
+ }
+ const score=evaluate(cards),category=score[0];
+ const bases=[.17,.39,.57,.70,.80,.86,.92,.975,.995];
+ let strength=bases[category]||.17;
+ const kicker=score.slice(1).reduce((sum,v,i)=>sum+v/Math.pow(15,i+2),0);
+ strength+=Math.min(.045,kicker);
+ const suits={};cards.forEach(c=>suits[c.s.code]=(suits[c.s.code]||0)+1);
+ const maxSuit=Math.max(...Object.values(suits));
+ if(category<5&&maxSuit===4)strength+=.075;
+ const vals=[...new Set(cards.map(c=>rankValue(c.r)))].sort((a,b)=>a-b);
+ let nearStraight=0;
+ for(let start=2;start<=10;start++){
+  const present=vals.filter(v=>v>=start&&v<=start+4).length;
+  nearStraight=Math.max(nearStraight,present);
+ }
+ if(category<4&&nearStraight>=4)strength+=.065;
+ return Math.max(.08,Math.min(.999,strength));
+}
 function botDecision(p,toCall){
- const strength=handStrength(p)[0],price=toCall/Math.max(1,pot+toCall);
+ const style=botStyle(p),strength=botKnownHandStrength(p);
+ const potOdds=toCall/Math.max(1,pot+toCall);
+ const effectiveStack=Math.max(1,Math.min(p.stack+toCall,players.filter(x=>!x.folded&&x.stack>0).reduce((m,x)=>Math.min(m,x.stack+x.bet),p.stack+toCall)));
+ const pressure=toCall/Math.max(1,effectiveStack);
+ const activeOpponents=players.filter(x=>x!==p&&!x.folded).length;
+ const multiwayPenalty=Math.max(0,activeOpponents-1)*.025;
+ const threshold=Math.max(.12,Math.min(.72,.17+potOdds*.72+style.tight+multiwayPenalty));
+ const canRaise=p.stack>toCall+bigBlind;
+ const value=strength-(potOdds*.58)-multiwayPenalty;
  if(toCall===0){
-  if(strength>.79&&Math.random()<.55)return {type:'raise',target:Math.max(bigBlind*2,currentBet*2)};
-  if(strength>.58&&Math.random()<.22)return {type:'raise',target:Math.max(bigBlind*2,currentBet*2)};
+  const raiseChance=Math.max(.04,Math.min(.78,(strength-.48)*style.aggression));
+  if(canRaise&&strength>.57+style.tight&&Math.random()<raiseChance){
+   const sizing=currentBet>0?Math.max(currentBet*2,bigBlind*2):bigBlind*2;
+   return {type:'raise',target:Math.min(p.bet+p.stack,Math.max(currentBet+bigBlind,sizing))};
+  }
+  if(strength<.20+style.tight&&Math.random()<.12)return {type:'fold'};
   return {type:'call'};
  }
- const threshold=.20+strength*.42;
- if(price>threshold||strength<.24&&price>.08)return {type:'fold'};
- if(strength>.78&&p.stack>toCall+bigBlind*2&&Math.random()<.28)return {type:'raise',target:Math.max(currentBet*2,p.bet+toCall+bigBlind*2)};
+ if((strength<threshold||pressure>.72&&strength<.78)&&Math.random()>(strength>.48?style.bluff:style.bluff*.35))return {type:'fold'};
+ const raiseEdge=.20+(style.aggression-1)*.12;
+ if(canRaise&&strength>.73+style.tight&&value>raiseEdge&&Math.random()<Math.min(.72,.16+style.aggression*.30)){
+  const sizing=Math.max(currentBet*2,p.bet+toCall+bigBlind*2);
+  return {type:'raise',target:Math.min(p.bet+p.stack,sizing)};
+ }
+ if(canRaise&&strength>.43&&strength<.62&&potOdds<.18&&Math.random()<style.bluff){
+  return {type:'raise',target:Math.min(p.bet+p.stack,Math.max(currentBet+bigBlind,p.bet+toCall+bigBlind*2))};
+ }
  return {type:'call'};
 }
 async function bettingRound(startIdx){
