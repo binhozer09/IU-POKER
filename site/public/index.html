@@ -783,6 +783,8 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .iu-auth-fields{display:grid;gap:8px}
 .iu-auth-fields input{width:100%;box-sizing:border-box;border:1px solid #367d6e;border-radius:7px;background:#071e1a;color:#fff;padding:11px;font-size:14px;outline:none}
 .iu-auth-fields input:focus{border-color:#f3d27a}
+ .iu-auth-remember{display:flex;align-items:center;gap:9px;margin-top:12px;color:#d1fae5;font-size:12px;line-height:1.4;cursor:pointer}
+ .iu-auth-remember input{width:17px;height:17px;accent-color:#14a89b;flex:none}
 .iu-auth-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .iu-auth-buttons button,.iu-auth-logout{border:0;border-radius:7px;padding:10px 6px;background:#14a89b;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
 .iu-auth-buttons button.secondary{background:#b88b28}
@@ -839,15 +841,37 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
    <div class="iu-auth-box">
     <div class="iu-auth-title">Conta IU POKER</div>
     <div id="iu-auth-form">
-     <div class="iu-auth-fields">
-      <input id="iu-auth-name" type="text" autocomplete="name" placeholder="Nome completo">
-      <input id="iu-auth-phone" type="tel" autocomplete="tel" placeholder="Telefone (opcional)">
-      <input id="iu-auth-email" type="email" autocomplete="email" placeholder="E-mail">
-      <input id="iu-auth-password" type="password" autocomplete="current-password" placeholder="Senha (mínimo 8 caracteres)">
+     <div id="iu-auth-choice">
+      <div class="iu-auth-title">Acesse sua conta</div>
+      <div class="iu-auth-buttons">
+       <button type="button" id="iu-auth-go-signup">Criar conta</button>
+       <button type="button" id="iu-auth-go-login" class="secondary">Já tenho conta</button>
+      </div>
      </div>
-     <div class="iu-auth-buttons">
-      <button type="button" id="iu-auth-signup" data-iu-auth-submit>Criar conta</button>
-      <button type="button" id="iu-auth-login" class="secondary" data-iu-auth-submit>Entrar</button>
+     <div id="iu-auth-register" hidden>
+      <div class="iu-auth-title">Criar uma nova conta</div>
+      <div class="iu-auth-fields">
+       <input id="iu-auth-name" type="text" autocomplete="name" placeholder="Nome completo">
+       <input id="iu-auth-phone" type="tel" autocomplete="tel" placeholder="Telefone (opcional)">
+       <input id="iu-auth-email" type="email" autocomplete="email" placeholder="E-mail">
+       <input id="iu-auth-password" type="password" autocomplete="new-password" placeholder="Senha (mínimo 8 caracteres)">
+      </div>
+      <div class="iu-auth-buttons">
+       <button type="button" id="iu-auth-signup" data-iu-auth-submit>Cadastrar</button>
+       <button type="button" id="iu-auth-back-register" class="secondary">Voltar</button>
+      </div>
+     </div>
+     <div id="iu-auth-login-panel" hidden>
+      <div class="iu-auth-title">Entrar na sua conta</div>
+      <div class="iu-auth-fields">
+       <input id="iu-auth-email-login" type="email" autocomplete="username" placeholder="E-mail">
+       <input id="iu-auth-password-login" type="password" autocomplete="current-password" placeholder="Senha">
+      </div>
+      <label class="iu-auth-remember"><input id="iu-auth-remember" type="checkbox"> Permanecer conectado neste dispositivo</label>
+      <div class="iu-auth-buttons">
+       <button type="button" id="iu-auth-login" data-iu-auth-submit>Entrar</button>
+       <button type="button" id="iu-auth-back-login" class="secondary">Voltar</button>
+      </div>
      </div>
     </div>
     <div id="iu-auth-signed" hidden>
@@ -880,7 +904,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261212-loginfix3"></script>
+<script src="./auth.js?v=20261212-auth-flow4"></script>
 <script>
 const $=id=>document.getElementById(id),old$=id=>document.querySelector('#gameOld #'+id);
 const SU=['♠','♥','♦','♣'],RN={11:'J',12:'Q',13:'K',14:'A'},rn=r=>RN[r]||r,NM=['','MarcosRJ','CarolPoker','RafaelBR','ThiagoTop','Juliana88'],AV=['😎','🐯','🐵','🦉','🦊','🐻'];
