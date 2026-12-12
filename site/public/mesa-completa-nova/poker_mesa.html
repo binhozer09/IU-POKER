@@ -437,7 +437,7 @@ function tick(){
 $('#app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(b.id==='minTable'){hideTable(false);return}
+  if(b.id==='minTable'){if(window.parent!==window){saveSession();window.parent.postMessage({type:'IU_POKER_MINIMIZE_TABLE'},location.origin);return}hideTable(false);return}
   if(b.id==='closeTable'){if(confirm('Fechar a janela da mesa? A partida ficará salva para você reabrir depois.'))hideTable(true);return}
   if(d.a==='again')return init();
   if(d.a==='pcf'){pre=pre==='cf'?null:'cf';return controls()}
