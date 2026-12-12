@@ -121,8 +121,8 @@
   function showSignedOut() {
     const signed = $('iu-auth-signed');
     const form = $('iu-auth-form');
-    if (signed) signed.hidden = true;
-    if (form) form.hidden = false;
+    if (signed) { signed.hidden = true; signed.style.display = 'none'; }
+    if (form) { form.hidden = false; form.style.display = 'block'; }
     const id = $('profile-user-id');
     if (id) id.textContent = 'Entre ou crie sua conta';
     const wallet = document.querySelector('.profile-wallet');
@@ -132,8 +132,8 @@
   function showSignedIn(user) {
     const signed = $('iu-auth-signed');
     const form = $('iu-auth-form');
-    if (form) form.hidden = true;
-    if (signed) signed.hidden = false;
+    if (form) { form.hidden = true; form.style.display = 'none'; }
+    if (signed) { signed.hidden = false; signed.style.display = 'block'; }
     const label = $('iu-auth-user');
     if (label) label.textContent = user.user_metadata?.full_name || user.email || 'Conta IU POKER';
     const id = $('profile-user-id');
@@ -189,9 +189,14 @@
       const result = await api('/auth/v1/token?grant_type=password', {
         method: 'POST', body: JSON.stringify({ email, password })
       });
-      saveSession({ ...result, expires_at: Date.now() + (result.expires_in || 3600) * 1000 });
-      showSignedIn(result.user);
-      message('Login realizado.');
+      if (!result || !result.access_token) throw new Error('O servidor não retornou uma sessão válida.');
+      const nextSession = { ...result, expires_at: Date.now() + (result.expires_in || 3600) * 1000 };
+      saveSession(nextSession);
+      let user = result.user;
+      if (!user || !user.id) user = await api('/auth/v1/user', { method: 'GET' }, nextSession.access_token);
+      if (!user || !user.id) throw new Error('A senha foi aceita, mas não foi possível carregar seu perfil.');
+      showSignedIn(user);
+      message('Login realizado com sucesso. Conta conectada.');
     } catch (e) { message(e.message, true); }
     finally { setBusy(false); }
   }
