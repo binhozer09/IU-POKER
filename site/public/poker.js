@@ -44,7 +44,7 @@ function render(){
  $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+'">'+(i===current&&!done?'<span class="turn-timer" aria-label="Tempo para agir">15</span>':'')+'<div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small>'+renderChipStack(p.bet,'seat-chips')+'</div>').join('');
  $('#my-stack').textContent=fmt(players[0].chips);$('#blind-text').textContent='BLINDS '+fmt(small)+' / '+fmt(big);
  $('#my-hole').innerHTML=players[0].cards.map(c=>renderCard(c)).join('');
- $('#raise-number').textContent=fmt(Number($('#raise-slider').value));
+ const maxTotal=players[0].bet+players[0].chips,minTotal=Math.min(maxTotal,currentBet+minRaise);$('#raise-slider').min=minTotal;$('#raise-slider').max=Math.max(minTotal,maxTotal);if(Number($('#raise-slider').value)<minTotal||Number($('#raise-slider').value)>maxTotal)$('#raise-slider').value=minTotal;$('#raise-number').textContent=fmt(Number($('#raise-slider').value));
  const call=Math.max(0,currentBet-players[0].bet);
  $('#check-call').textContent=call?'PAGAR '+fmt(call):'CHECK';
  $('#raise-button').textContent='AUMENTAR';
@@ -180,6 +180,6 @@ fullscreenButton.addEventListener('click',async()=>{
  updateFullscreenButton();
 });
 document.addEventListener('fullscreenchange',updateFullscreenButton);
-$('#raise-slider').max='5000';
+function quickRaise(amount){if(done||current!==0||!able(players[0]))return;const p=players[0],maxTotal=p.bet+p.chips,target=Math.min(maxTotal,Math.max(currentBet+minRaise,currentBet+amount));$('#raise-slider').value=target;perform(0,'raise')}\n$('#bet-10').addEventListener('click',()=>quickRaise(10));\n$('#bet-40').addEventListener('click',()=>quickRaise(40));\n$('#bet-100').addEventListener('click',()=>quickRaise(100));
 
 })();
