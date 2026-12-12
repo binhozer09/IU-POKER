@@ -8,7 +8,7 @@ Jogo de Texas Hold'em para Android, desenvolvido em Unity.
 - Mesa de 3 a 6 assentos, blinds, apostas, fold, check, call, raise e all-in.
 - Controle de encerramento das rodadas e distribuição de pote principal/potes paralelos.
 - Interface Unity em runtime com mesa verde, acabamento dourado, cartas comunitárias e botões.
-- Modo local de demonstração com o jogador e dois bots simples.
+- Modo local com o jogador e cinco bots controlados pelo jogo (seis lugares).
 - Comando de editor para gerar a cena automaticamente.
 - Smoke test no editor para validar baralho, distribuição, etapas e conservação das fichas.
 
@@ -31,5 +31,6 @@ O código está em desenvolvimento. O modo local e a interface foram conectados 
 - Ajustes de layout em diferentes resoluções e proporções de tela.
 - Arte final, animações, sons e fluxo completo de menus.
 - Multiplayer online com servidor autoritativo, reconexão e proteção contra trapaças.
-- Android build, assinatura e testes em aparelho.
+- Build Android e testes em aparelho.
+- Build WebGL e testes no navegador.
 - Dinheiro real não faz parte desta versão; qualquer implementação futura depende de análise jurídica, licenças e controles de segurança.
