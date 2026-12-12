@@ -148,5 +148,31 @@ $('#new-game').addEventListener('click',newGame);
 $('#next-hand').addEventListener('click',()=>{if(nextHandTimer)clearTimeout(nextHandTimer);dealer=next(dealer,p=>p.chips>0);startHand()});
 $('#start-game').addEventListener('click',()=>{$('#game-stage').classList.remove('game-locked');$('#start-overlay').hidden=true;newGame()});
 $('#restart-game').addEventListener('click',newGame);
+
+const fullscreenButton=$('#fullscreen-toggle');
+function updateFullscreenButton(){
+ const active=!!document.fullscreenElement;
+ document.documentElement.classList.toggle('fullscreen-mode',active);
+ fullscreenButton.textContent=active?'⤢ SAIR DA TELA CHEIA':'⛶ TELA CHEIA';
+ fullscreenButton.setAttribute('aria-label',active?'Sair da tela cheia':'Ativar tela cheia e modo paisagem');
+}
+fullscreenButton.addEventListener('click',async()=>{
+ try{
+  if(!document.fullscreenElement){
+   await document.documentElement.requestFullscreen();
+   if(screen.orientation&&screen.orientation.lock){
+    try{await screen.orientation.lock('landscape')}catch(e){status('Tela cheia ativada. Se não virar automaticamente, gire o celular para a horizontal.')}
+   }
+  }else{
+   if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();
+   await document.exitFullscreen();
+  }
+ }catch(e){
+  status('Seu navegador não permite tela cheia automática. Gire o celular para a horizontal e tente novamente.');
+ }
+ updateFullscreenButton();
+});
+document.addEventListener('fullscreenchange',updateFullscreenButton);
 $('#raise-slider').max='5000';
+
 })();
