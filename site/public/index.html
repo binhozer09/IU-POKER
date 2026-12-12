@@ -254,6 +254,56 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #app:fullscreen .game-top,#app:-webkit-full-screen .game-top{padding-top:max(8px,env(safe-area-inset-top));}
 .fullscreen-toggle{font-size:22px;font-weight:800;line-height:1}
 
+
+/* Ajustes de posicionamento: impedir cortes e sobreposição de controles */
+#gameOld .tbl{isolation:isolate;min-height:0;overflow:hidden}
+#gameOld .oval{
+  left:4%!important;right:4%!important;top:3%!important;bottom:3%!important;
+  width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;
+  transform:none!important;border-radius:150px!important;z-index:0!important;
+}
+#gameOld .wm{z-index:0;pointer-events:none}
+#gameOld .mid{top:23%;z-index:2;pointer-events:none}
+#gameOld .board{top:44%;min-height:70px;z-index:3;align-items:center}
+#gameOld #seats{position:absolute;inset:0;z-index:4;pointer-events:none}
+#gameOld .seat{z-index:4;max-width:46%;pointer-events:none}
+#gameOld .seat-top{transform:translate(-50%,0);flex-direction:column-reverse}
+#gameOld .seat-bottom{transform:translate(-50%,-100%)}
+#gameOld .seat-side{transform:translate(-50%,-50%)}
+#gameOld .seat .sp{max-width:100%;box-sizing:border-box;min-height:25px;padding:3px 8px 13px;justify-content:center}
+#gameOld .seat .sp .bx{overflow:hidden;text-overflow:ellipsis;max-width:72px}
+#gameOld .seat .tb{left:8px;right:8px;bottom:3px;height:4px;z-index:2}
+#gameOld .seat .cards{justify-content:center;min-height:64px;gap:1px}
+#gameOld .seat .c.carta-gg{width:38px;height:53px}
+#gameOld .seat.me .cards{min-height:76px}
+#gameOld .seat.me .c.carta-gg{width:46px;height:64px}
+#gameOld .seat .av.avatar-gg{flex:0 0 50px;width:50px;height:50px}
+#gameOld .seat.me .av.avatar-gg{flex-basis:54px;width:54px;height:54px}
+#gameOld .bet{z-index:5;pointer-events:none}
+#gameOld .msg{top:61%;z-index:6;pointer-events:none}
+#gameOld .chest{z-index:7}
+#gameOld .efeito-win{z-index:8}
+#gameOld .win{z-index:9}
+#gameOld .ctl{position:relative;z-index:10;flex:0 0 auto;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#gameOld .game-top{position:relative;z-index:11;flex:0 0 auto}
+@media(max-height:700px){
+ #gameOld .hdr{padding:3px 0 0}
+ #gameOld .hdr b{font-size:21px}
+ #gameOld .seat .c.carta-gg{width:33px;height:47px}
+ #gameOld .seat.me .c.carta-gg{width:40px;height:56px}
+ #gameOld .seat .av.avatar-gg{flex-basis:44px;width:44px;height:44px}
+ #gameOld .seat.me .av.avatar-gg{flex-basis:48px;width:48px;height:48px}
+ #gameOld .seat .cards{min-height:54px}
+ #gameOld .seat.me .cards{min-height:64px}
+ #gameOld .board{top:43%}
+}
+@media(max-width:360px){
+ #gameOld .seat .sp{font-size:10px;padding-left:5px;padding-right:5px}
+ #gameOld .seat .sp .bx{max-width:58px}
+ #gameOld .seat .c.carta-gg{width:30px;height:43px}
+ #gameOld .seat.me .c.carta-gg{width:39px;height:55px}
+}
+
 </style>
 </head>
 <body>
@@ -273,7 +323,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  </div>
  <div class='scr' id='game'><div id='stage'><div class='rim'></div><div class='felt'></div><div class='gb' style='left:15px;top:12px;width:70px;height:70px' onclick='lobby()'><b>☰</b></div><div class='gb ib' id='mesa' style='left:95px;top:14px;width:190px;height:66px'></div><div class='gb ib' id='prz' style='left:300px;top:22px;width:170px;height:52px'></div><div class='gb ib' id='balp' style='left:840px;top:22px;width:160px;height:52px;font-size:22px;font-weight:800;color:#ffcf3a'></div><div class='gb ib' style='left:1015px;top:22px;width:170px;height:52px;color:#3ddc5a;font-size:22px;font-weight:800'>📶 32ms</div><div class='gb' style='left:1199px;top:12px;width:66px;height:66px' onclick='setLang()'><b style='font-size:30px'>⚙</b><small class='lg' style='font-size:11px;color:#ffc21a'></small></div><div class='pot2'><span id='potl'></span> <b id='pot'></b></div><div id='chips'></div><div id='board'></div><div class='mg' id='msg'></div><div id='seats'></div><div id='bets'></div><div class='chest' id='chest'></div><div class='gb' style='left:15px;top:608px;width:96px;height:100px' onclick='say()'><b>💬</b><span>Chat</span></div><div class='gb' style='left:128px;top:608px;width:96px;height:100px' onclick='react()'><b>😊</b><span data-i='rea'></span></div><button class='ab rd' id='bf' style='left:320px' onclick='goF()'></button><button class='ab bu' id='bc' style='left:541px' onclick='goC()'></button><button class='ab gr' id='br' style='left:760px' onclick='goR()'></button><div id='pre'></div><div class='gb' style='left:1164px;top:608px;width:96px;height:100px' onclick='lista()'><b>👥</b><span data-i='lst'></span></div><div id='lst'></div><div id='end'><div id='endt'></div><button class='big' onclick='lobby()' data-i='lobby'></button></div></div></div>
  <div class="scr" id="gameOld">
-  <div class="top game-top"><div class="ic" onclick="lobby()" aria-label="Voltar ao lobby">⌂</div><div class="sp1" id="inf" style="font-size:11px;letter-spacing:0"></div><div class="ic" onclick="togglePokerFullscreen()" class="fullscreen-toggle" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic">💰 <span class="bl" style="margin-left:4px"></span></div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="top game-top"><div class="ic" onclick="lobby()" aria-label="Voltar ao lobby">⌂</div><div class="sp1" id="inf" style="font-size:11px;letter-spacing:0"></div><div class="ic fullscreen-toggle" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic">💰 <span class="bl" style="margin-left:4px"></span></div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="hdr"><b id="hb"></b></div><div class="tbl">
    <div class="oval mesa-gg"></div><div class="wm">GOLD SPIN</div>
    <div class="mid"><div class="pz" id="pz"></div><br><span id="hd"></span><br><div class="potp"><span data-i="pot"></span><b id="pot"></b></div></div>
@@ -561,7 +611,7 @@ function renderOld(){
  old$(' seats '.trim()).innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out;
   const cards=out||fd?'':(i==0||S.show?S.h[i].map(c=>cardHTMLVideo(c,false)).join(''):'<div class="c back"></div><div class="c back"></div>');
-  return `<div class="seat ${i?'':'me'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
+  return `<div class="seat ${i?'':'me'} ${p[1]<=30?'seat-top':p[1]>=75?'seat-bottom':'seat-side'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
  old$(' bets '.trim()).innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
  const bf=old$(' bf '.trim()),bc=old$(' bc '.trim());
  bf.textContent=call>0?t.fold:t.cf;bc.textContent=call>0?t.call+' '+Math.min(call,S.st[0]):t.chk;
