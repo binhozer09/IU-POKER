@@ -60,3 +60,12 @@
 .p-seat.active .p-action-bubble{background:linear-gradient(180deg,#d9f6a5,#9dc957);border-color:#efffd0;color:#17230d}
 .p-seat.out .p-action-bubble{background:linear-gradient(180deg,#c9c9c9,#858585);border-color:#eee;color:#222}
 @media(max-width:650px){.p-action-bubble{bottom:-23px;padding:4px 6px;font-size:7px;letter-spacing:0}}
+
+
+/* Posição fixa do usuário: jogador 1 sempre na parte inferior da mesa */
+.poker-seats>.p-seat.me{left:50%!important;right:auto!important;top:auto!important;bottom:-25px!important;transform:translateX(-50%)!important;z-index:5}
+.poker-seats>.p-seat:nth-child(4){left:50%!important;right:auto!important;top:-25px!important;bottom:auto!important;transform:translateX(-50%)!important}
+@media(max-width:650px){
+ .poker-seats>.p-seat.me{left:50%!important;right:auto!important;top:auto!important;bottom:-18px!important;transform:translateX(-50%)!important}
+ .poker-seats>.p-seat:nth-child(4){left:50%!important;right:auto!important;top:-18px!important;bottom:auto!important;transform:translateX(-50%)!important}
+}
