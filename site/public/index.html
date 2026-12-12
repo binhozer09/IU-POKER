@@ -154,6 +154,19 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .seat .sp .badge-acao{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:10px;font-size:10px;font-weight:800;color:#fff;white-space:nowrap;z-index:20}
 @media(max-height:650px){#gameOld .oval.mesa-gg{height:72%;min-height:360px}#gameOld .seat .c.carta-gg{width:36px;height:50px}}
 
+
+/* Estrutura original da carta fornecida */
+#gameOld .carta-gg{display:block;flex:0 0 auto}
+#gameOld .carta-gg.vermelha{color:#d91c1c}
+#gameOld .carta-gg.preta{color:#111}
+#gameOld .carta-gg .canto{position:absolute;top:3px;left:4px;display:flex;flex-direction:column;align-items:center;line-height:.92}
+#gameOld .carta-gg .valor{font-size:17px;letter-spacing:-.8px}
+#gameOld .carta-gg .naipe-pequeno{font-size:13px;margin-top:1px}
+#gameOld .carta-gg .naipe-gigante{position:absolute;bottom:-2px;right:3px;font-size:36px;line-height:1}
+#gameOld .seat .carta-gg .valor{font-size:15px}
+#gameOld .seat .carta-gg .naipe-pequeno{font-size:11px}
+#gameOld .seat .carta-gg .naipe-gigante{font-size:29px}
+
 </style>
 </head>
 <body>
@@ -364,7 +377,15 @@ function go(t,i){
  if(t=='f')act(0,call>0?'f':'c');else if(t=='c')act(0,'c');
  else{const o=opts();if(o.b.can)act(0,'r',o.list[i].to)}
 }
-const cardH=c=>`<div class="c carta-gg ${c.s==1||c.s==2?'r vermelha':'preta'}"><b>${rn(c.r)}</b><i>${SU[c.s]}</i><span class="naipe-gigante">${SU[c.s]}</span></div>`;
+function renderizarCartaVideo(valor,naipe){
+ const isVermelha=(naipe==='♥'||naipe==='♦');
+ const classeCor=isVermelha?'vermelha':'preta';
+ return `<div class="c carta-gg ${classeCor}">
+  <div class="canto"><span class="valor">${valor}</span><span class="naipe-pequeno">${naipe}</span></div>
+  <div class="naipe-gigante">${naipe}</div>
+ </div>`;
+}
+const cardH=c=>renderizarCartaVideo(rn(c.r),SU[c.s]);
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
 const SP6=[[505,505,'r',655,478],[83,322,'r',138,402],[222,138,'r',276,188],[540,65,'r',612,124],[988,138,'r',1040,188],[1199,325,'l',1150,402]],SP3=[SP6[0],[222,150,'r',276,200],[988,150,'r',1040,200]];
 const fmtc=n=>n.toLocaleString('de-DE');
