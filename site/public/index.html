@@ -613,6 +613,109 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   z-index: 6 !important;
 }
 
+
+/* ==========================================================================
+   TEXTURAS REAIS DE ESTÚDIO (FELTRO TECIDO + COURO ACOLCHOADO + LINHO)
+   ========================================================================== */
+
+/* 1. Fundo da tela com vinheta de iluminação de sala de poker */
+#gameOld .tbl {
+  background: radial-gradient(circle at 50% 42%, #1e1e1e 0%, #0d0d0d 70%, #050505 100%) !important;
+}
+
+/* 2. Mesa oval: couro acolchoado 3D e feltro tecido */
+#gameOld .oval {
+  left: 3% !important;
+  right: 3% !important;
+  top: 2% !important;
+  bottom: 9% !important;
+  border-radius: 175px !important;
+  border: 13px solid #1c1c1e !important;
+  box-shadow:
+    0 18px 35px rgba(0, 0, 0, 0.95),
+    0 0 0 1.5px #38383c,
+    inset 0 10px 22px rgba(0, 0, 0, 0.85),
+    inset 0 -8px 18px rgba(0, 0, 0, 0.75),
+    inset 0 0 45px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.9) !important;
+  background-color: #274820 !important;
+  /* SVG corrigido: namespace, defs e filtro válidos para feTurbulence */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='felt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23felt)' opacity='0.11'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 42%, #3e6b33 0%, #2b4d23 55%, #193014 100%) !important;
+  background-blend-mode: overlay, normal !important;
+}
+
+/* 3. Marca d'água gravada no tecido */
+#gameOld .wm {
+  color: rgba(255, 255, 255, 0.08) !important;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6) !important;
+  letter-spacing: 2px !important;
+}
+
+/* 4. Cartas com microtextura de linho e brilho acetinado */
+#gameOld .c, #gameOld .carta-gg {
+  width: 50px !important;
+  height: 70px !important;
+  border-radius: 5px !important;
+  background-color: #f8fafc !important;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 1px, transparent 1px, transparent 2px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.02) 1px, transparent 1px, transparent 2px),
+    linear-gradient(135deg, #ffffff 0%, #f1f5f9 55%, #dde3ea 100%) !important;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.75),
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px #ffffff,
+    inset 0 -1px 2px rgba(0, 0, 0, 0.12) !important;
+  border: 0.5px solid #cbd5e1 !important;
+}
+
+/* 5. Verso das cartas com padrão geométrico */
+#gameOld .c.bk {
+  background-color: #8b1a1a !important;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.07) 0px, rgba(255,255,255,0.07) 2px, transparent 2px, transparent 5px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 2px, transparent 2px, transparent 5px),
+    radial-gradient(circle at 50% 50%, #a82020 0%, #691111 100%) !important;
+  border: 1.5px solid #e2e8f0 !important;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.85), inset 0 0 3px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* 6. Avatar com moldura 3D */
+#gameOld .av {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 30%, #3f3f46, #18181b 80%) !important;
+  border: 2.5px solid #71717a !important;
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.9),
+    inset 0 2px 4px rgba(255, 255, 255, 0.25),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* 7. Placa de nome/stack em vidro fumê com borda metálica */
+#gameOld .seat .sp {
+  background: linear-gradient(180deg, rgba(32, 32, 36, 0.96) 0%, rgba(12, 12, 14, 0.98) 100%) !important;
+  border: 1px solid #52525b !important;
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+  border-radius: 5px !important;
+}
+
+/* 8. Fichas com relevo 3D e textura de clay */
+#gameOld .bt i, #gameOld .chp {
+  background:
+    radial-gradient(circle at 35% 35%, rgba(255,255,255,0.4) 0%, transparent 50%),
+    radial-gradient(circle, #eab308 45%, #a16207 100%) !important;
+  border: 2.5px dashed #fef08a !important;
+  box-shadow:
+    0 3px 5px rgba(0, 0, 0, 0.9),
+    inset 0 0 2px rgba(0, 0, 0, 0.7) !important;
+}
+
 </style>
 </head>
 <body>
