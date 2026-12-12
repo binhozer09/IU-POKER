@@ -462,7 +462,9 @@ setInterval(()=>{if(P)tick()},1000);
 makeTextures();
 if(restoreSession()){
  render();
- if(tableHidden)document.body.classList.add('table-hidden');
+ // Dentro do lobby, a miniatura continua mostrando a mesa; o recolhimento é controlado pelo pai.
+ if(tableHidden&&window.parent===window)document.body.classList.add('table-hidden');
+ else document.body.classList.remove('table-hidden');
  if(!over){if(ended)later(newHand,1200);else later(step,250)}
 }else init();
 </script>
