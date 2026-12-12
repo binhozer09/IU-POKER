@@ -135,7 +135,7 @@
     const form = $('iu-auth-form');
     if (signed) { signed.hidden = true; signed.style.display = 'none'; }
     if (form) { form.hidden = false; form.style.display = 'block'; }
-    showAuthPanel('iu-auth-choice');
+    showAuthPanel('iu-auth-register');
     const id = $('profile-user-id');
     if (id) id.textContent = 'Entre ou crie sua conta';
     const wallet = document.querySelector('.profile-wallet');
@@ -170,8 +170,8 @@
     if (busy) return;
     const full_name = ($('iu-auth-name')?.value || '').trim();
     const phone = ($('iu-auth-phone')?.value || '').trim();
-    const email = ($('iu-auth-email-login')?.value || '').trim().toLowerCase();
-    const password = $('iu-auth-password-login')?.value || '';
+    const email = ($('iu-auth-email')?.value || '').trim().toLowerCase();
+    const password = $('iu-auth-password')?.value || '';
     if (full_name.length < 2) return message('Informe seu nome completo.', true);
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message('Informe um e-mail válido.', true);
     if (password.length < 8) return message('A senha precisa ter pelo menos 8 caracteres.', true);
@@ -193,8 +193,8 @@
   }
   async function signIn() {
     if (busy) return;
-    const email = ($('iu-auth-email')?.value || '').trim().toLowerCase();
-    const password = $('iu-auth-password')?.value || '';
+    const email = ($('iu-auth-email-login')?.value || '').trim().toLowerCase();
+    const password = $('iu-auth-password-login')?.value || '';
     if (!email || !password) return message('Informe e-mail e senha.', true);
     setBusy(true);
     message('Conectando à sua conta...');
@@ -232,7 +232,7 @@
       if ($('iu-auth-remember')) $('iu-auth-remember').checked = !!window.iuPokerRememberSession;
       showAuthPanel('iu-auth-login-panel');
     });
-    $('iu-auth-back-register')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
+    $('iu-auth-back-register')?.addEventListener('click', () => showAuthPanel('iu-auth-login-panel'));
     $('iu-auth-back-login')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
     $('iu-copy-pix')?.addEventListener('click', async () => {
