@@ -846,8 +846,8 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
       <input id="iu-auth-password" type="password" autocomplete="current-password" placeholder="Senha (mínimo 8 caracteres)">
      </div>
      <div class="iu-auth-buttons">
-      <button type="button" id="iu-auth-signup" onclick="window.IUPokerAuth && window.IUPokerAuth.signup()" data-iu-auth-submit>Criar conta</button>
-      <button type="button" id="iu-auth-login" class="secondary" onclick="window.IUPokerAuth && window.IUPokerAuth.login()" data-iu-auth-submit>Entrar</button>
+      <button type="button" id="iu-auth-signup" data-iu-auth-submit>Criar conta</button>
+      <button type="button" id="iu-auth-login" class="secondary" data-iu-auth-submit>Entrar</button>
      </div>
     </div>
     <div id="iu-auth-signed" hidden>
@@ -880,7 +880,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261212-loginfix2"></script>
+<script src="./auth.js?v=20261212-loginfix3"></script>
 <script>
 const $=id=>document.getElementById(id),old$=id=>document.querySelector('#gameOld #'+id);
 const SU=['♠','♥','♦','♣'],RN={11:'J',12:'Q',13:'K',14:'A'},rn=r=>RN[r]||r,NM=['','MarcosRJ','CarolPoker','RafaelBR','ThiagoTop','Juliana88'],AV=['😎','🐯','🐵','🦉','🦊','🐻'];
