@@ -260,6 +260,8 @@
     cpfSaved = false;
   }
   function showSignedIn(user) {
+    try { localStorage.setItem('iuPokerAccountMode', 'real'); } catch (_) {}
+    document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
     const modal = $('profile-modal');
     if (modal) { modal.classList.remove('auth-gate'); modal.classList.remove('active'); }
     const signed = $('iu-auth-signed');
