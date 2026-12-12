@@ -108,10 +108,17 @@ function perform(i,action){
  if(alive().length===1){awardUncontested();return}
  current=next(i);controls(false);render();progress();
 }
+function showGameOver(){
+ controls(false);done=true;
+ $('#next-hand').hidden=true;
+ $('#game-status').textContent='Suas fichas acabaram. Inicie uma nova partida para jogar novamente.';
+ $('#game-stage').classList.add('game-locked');
+ $('#game-over-overlay').hidden=false;
+}
 function queueNextHand(){
  controls(false);$('#next-hand').hidden=true;
- if(players.filter(p=>p.chips>0).length<2){status(players[0].chips>0?'Você venceu a mesa! Todos os adversários ficaram sem fichas.':'Fim de jogo: você ficou sem fichas. Toque em NOVA PARTIDA para recomeçar.');return}
- if(players[0].chips<=0){status('Você ficou sem fichas. A mesa terminou para você. Toque em NOVA PARTIDA para jogar novamente.');return}
+ if(players[0].chips<=0){showGameOver();return}
+ if(players.filter(p=>p.chips>0).length<2){status('Você venceu a mesa! Todos os adversários ficaram sem fichas.');return}
  status('Mão encerrada. Próxima mão será distribuída automaticamente…');
  if(nextHandTimer)clearTimeout(nextHandTimer);
  nextHandTimer=setTimeout(()=>{dealer=next(dealer,p=>p.chips>0);if(dealer<0){status('Fim da partida.');return}startHand()},3200);
@@ -130,7 +137,7 @@ function showdown(){
  }
  pot=0;done=true;render();controls(false);const hero=players[0];let message=results.join(' | ')+' · Sua mão: '+handLabel(hero);status(message);log('Showdown · '+message);queueNextHand();
 }
-function newGame(){if(nextHandTimer)clearTimeout(nextHandTimer);initPlayers();dealer=5;handNo=0;small=10;big=20;history=[];$('#next-hand').hidden=true;startHand()}
+function newGame(){if(nextHandTimer)clearTimeout(nextHandTimer);$('#game-over-overlay').hidden=true;$('#game-stage').classList.remove('game-locked');initPlayers();dealer=5;handNo=0;small=10;big=20;history=[];$('#next-hand').hidden=true;startHand()}
 $('#fold').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'fold')});
 $('#check-call').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,currentBet>players[0].bet?'call':'check')});
 $('#raise-button').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'raise')});
@@ -139,5 +146,6 @@ $('#raise-slider').addEventListener('input',()=>{$('#raise-number').textContent=
 $('#new-game').addEventListener('click',newGame);
 $('#next-hand').addEventListener('click',()=>{if(nextHandTimer)clearTimeout(nextHandTimer);dealer=next(dealer,p=>p.chips>0);startHand()});
 $('#start-game').addEventListener('click',()=>{$('#game-stage').classList.remove('game-locked');$('#start-overlay').hidden=true;newGame()});
+$('#restart-game').addEventListener('click',newGame);
 $('#raise-slider').max='5000';
 })();
