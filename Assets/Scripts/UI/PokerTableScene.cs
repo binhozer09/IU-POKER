@@ -126,6 +126,7 @@ namespace IUPoker.UI
                 for(int c=0;c<2;c++)ShowCard(seatCards[s,c],s==0?"?":"■");
             }
             for(int c=0;c<2;c++)ShowCard(seatCards[0,c],players[0].HoleCards[c].ToString());
+            nextButton.GetComponentInChildren<Text>().text="NOVA MÃO";
             nextButton.gameObject.SetActive(false);SetActions(false);UpdateTableUI();
             statusText.text="Cartas distribuídas • Pré-flop";
             ContinueTurns();
@@ -217,8 +218,10 @@ namespace IUPoker.UI
         private void OnRaise()
         {
             if(busy||table.IsHandComplete||table.CurrentPlayerIndex!=0)return;
+            int call=table.GetCallAmount(0);
+            if(players[0].Chips<=call){ApplyHumanAction(PlayerActionType.AllIn);return;}
+            if(!table.CanRaise(0)){statusText.text="Não há adversário com fichas para pagar um aumento.";return;}
             int to=table.GetMinimumRaiseTo();int needed=to-players[0].CurrentBet;
-            if(!table.CanRaise(0)||players[0].Chips<=table.GetCallAmount(0)){ApplyHumanAction(PlayerActionType.AllIn);return;}
             if(needed>players[0].Chips)ApplyHumanAction(PlayerActionType.AllIn);
             else ApplyHumanAction(PlayerActionType.Raise,to);
         }
@@ -264,7 +267,7 @@ namespace IUPoker.UI
             betInfoText.text="BLINDS "+smallBlind.ToString("N0")+" / "+bigBlind.ToString("N0")+"   •   MÃO "+handNumber+" • "+StreetName();
             for(int s=0;s<6;s++)
             {
-                var p=players[s];seatLabels[s].text=p.DisplayName+"  •  "+p.Chips.ToString("N0")+(s==dealerSeat?"  (D)":"")+(p.Folded?"  •  FOLD":p.AllIn?"  •  ALL-IN": "");
+                var p=players[s];seatLabels[s].text=p.DisplayName+"  •  "+p.Chips.ToString("N0")+(s==dealerSeat?"  (D)":"")+(p.Chips==0&&!p.AllIn?"  •  OUT":p.Folded?"  •  FOLD":p.AllIn?"  •  ALL-IN": "");
                 seatLabels[s].color=s==table.CurrentPlayerIndex?gold:Color.white;
                 if(s==0)for(int c=0;c<2;c++)ShowCard(seatCards[s,c],p.HoleCards[c].ToString());
             }
