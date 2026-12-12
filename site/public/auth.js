@@ -6,6 +6,7 @@
   const $ = (id) => document.getElementById(id);
   let session = null;
   let busy = false;
+  let cpfSaved = false;
 
   function saveSession(value, remember = false) {
     session = value;
@@ -63,6 +64,105 @@
       b.style.opacity = value ? '.6' : '1';
     });
   }
+  function validCPF(value) {
+    const cpf = String(value || '').replace(/\\D/g, '');
+    if (!/^\\d{11}$/.test(cpf) || /^(\\d)\\1{10}$/.test(cpf)) return false;
+    for (let digit = 9; digit <= 10; digit++) {
+      let sum = 0;
+      for (let i = 0; i < digit; i++) sum += Number(cpf[i]) * (digit + 1 - i);
+      const check = (sum * 10) % 11;
+      if ((check === 10 ? 0 : check) !== Number(cpf[digit])) return false;
+    }
+    return true;
+  }
+  function maskCPF(cpf) {
+    const digits = String(cpf || '').replace(/\\D/g, '');
+    return digits.length === 11 ? '***.***.***-' + digits.slice(-2) : '';
+  }
+  async function refreshIdentity() {
+    if (!session?.access_token) return false;
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/iu-user-cpf', {
+        method: 'GET',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token }
+      });
+      const data = await response.json().catch(() => ({}));
+      cpfSaved = !!(response.ok && data.hasCpf);
+      const panel = $('iu-identity-panel');
+      const input = $('iu-profile-cpf');
+      const status = $('iu-identity-status');
+      if (panel) panel.hidden = cpfSaved;
+      if (input) input.required = !cpfSaved;
+      if (status) status.textContent = cpfSaved ? 'CPF cadastrado · chave Pix de saque vinculada.' : 'Cadastre seu CPF para habilitar depósitos e saques Pix.';
+      return cpfSaved;
+    } catch (_) {
+      cpfSaved = false;
+      const panel = $('iu-identity-panel');
+      if (panel) panel.hidden = false;
+      return false;
+    }
+  }
+  async function saveIdentityCPF() {
+    if (busy) return;
+    const cpf = ($('iu-profile-cpf')?.value || '').replace(/\\D/g, '');
+    if (!validCPF(cpf)) return message('Informe um CPF válido com 11 números.', true);
+    if (!session?.access_token) return message('Entre na sua conta primeiro.', true);
+    setBusy(true);
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/iu-user-cpf', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cpf })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível salvar o CPF.');
+      await refreshIdentity();
+      if ($('iu-profile-cpf')) $('iu-profile-cpf').value = '';
+      message('CPF vinculado à sua conta com segurança.');
+    } catch (e) { message(e.message, true); }
+    finally { setBusy(false); }
+  }
+  async function requestWithdrawal() {
+    if (busy) return;
+    if (!session?.access_token) return message('Entre na sua conta antes de sacar.', true);
+    if (!await refreshIdentity()) {
+      if ($('iu-identity-panel')) $('iu-identity-panel').hidden = false;
+      return message('Cadastre seu CPF para usar como chave Pix de saque.', true);
+    }
+    const amount = Number($('iu-withdraw-amount')?.value);
+    if (!Number.isFinite(amount) || amount <= 0) return message('Informe um valor de saque válido.', true);
+    setBusy(true);
+    const status = $('iu-withdraw-status');
+    if (status) status.textContent = 'Validando saldo e preparando a transferência Pix...';
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/asaas-withdraw-pix', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível solicitar o saque.');
+      if (status) status.textContent = 'Saque solicitado. A transferência Pix está ' + (data.status || 'em processamento') + '.';
+      if ($('iu-withdraw-amount')) $('iu-withdraw-amount').value = '';
+      const user = await currentUser();
+      if (user) await refreshWallet(user);
+      message('Solicitação de saque registrada. A confirmação chega após o retorno do Asaas.');
+    } catch (e) {
+      if (status) status.textContent = e.message;
+      message(e.message, true);
+    } finally { setBusy(false); }
+  }
+  function openWithdrawForm() {
+    if (!session?.access_token) {
+      message('Entre na sua conta antes de solicitar um saque.', true);
+      $('iu-auth-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const panel = $('iu-withdraw-panel');
+    if (panel) panel.hidden = false;
+    refreshIdentity().then(ok => { if (!ok && $('iu-identity-panel')) $('iu-identity-panel').hidden = false; });
+    $('iu-withdraw-amount')?.focus();
+  }
   async function createPixDeposit() {
     if (busy) return;
     let paymentTab = null;
@@ -85,7 +185,7 @@
           Authorization: 'Bearer ' + session.access_token,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ amount, cpfCnpj })
+        body: JSON.stringify({ amount })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível preparar o pagamento.');
@@ -117,6 +217,7 @@
     }
     const panel = $('iu-deposit-panel');
     if (panel) panel.hidden = false;
+    refreshIdentity().then(ok => { if (!ok && $('iu-identity-panel')) $('iu-identity-panel').hidden = false; });
     $('iu-deposit-amount')?.focus();
   }
   async function refreshWallet(user) {
@@ -143,6 +244,9 @@
     const wallet = document.querySelector('.profile-wallet');
     if (wallet) wallet.textContent = 'Carteira: aguardando autenticação';
     if ($('iu-deposit-panel')) $('iu-deposit-panel').hidden = true;
+    if ($('iu-withdraw-panel')) $('iu-withdraw-panel').hidden = true;
+    if ($('iu-identity-panel')) $('iu-identity-panel').hidden = true;
+    cpfSaved = false;
   }
   function showSignedIn(user) {
     const modal = $('profile-modal');
@@ -158,6 +262,7 @@
     const wallet = document.querySelector('.profile-wallet');
     if (wallet) wallet.textContent = 'Carteira: carregando...';
     refreshWallet(user);
+    refreshIdentity();
   }
   async function refreshUI() {
     try {
@@ -183,7 +288,7 @@
     try {
       const result = await api('/auth/v1/signup', {
         method: 'POST',
-        body: JSON.stringify({ email, password, data: { full_name, phone } })
+        body: JSON.stringify({ email, password, data: { full_name, phone, cpf } })
       });
       if (result.access_token) {
         saveSession({ ...result, expires_at: Date.now() + (result.expires_in || 3600) * 1000 });
@@ -230,6 +335,7 @@
     setBusy(false);
   }
   function initializeAuth() {
+    ['iu-auth-cpf','iu-profile-cpf'].forEach(id => $(id)?.addEventListener('input', e => { const v=e.target.value.replace(/\\D/g,'').slice(0,11); e.target.value=v.replace(/(\\d{3})(\\d)/,'$1.$2').replace(/(\\d{3})(\\d)/,'$1.$2').replace(/(\\d{3})(\\d{1,2})$/,'$1-$2'); }));
     $('iu-auth-logout')?.addEventListener('click', signOut);
     $('iu-auth-go-signup')?.addEventListener('click', () => showAuthPanel('iu-auth-register'));
     $('iu-auth-go-login')?.addEventListener('click', () => {
@@ -239,6 +345,8 @@
     $('iu-auth-back-register')?.addEventListener('click', () => showAuthPanel('iu-auth-login-panel'));
     $('iu-auth-back-login')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
+    $('iu-save-cpf')?.addEventListener('click', saveIdentityCPF);
+    $('iu-request-withdrawal')?.addEventListener('click', requestWithdrawal);
     $('iu-copy-pix')?.addEventListener('click', async () => {
       const value = $('iu-pix-payload')?.value || '';
       if (!value) return message('Código Pix ainda não disponível.', true);
@@ -254,6 +362,7 @@
     initializeAuth();
   }
   window.openDepositForm = openDepositForm;
+  window.openWithdrawForm = openWithdrawForm;
   window.IUPokerAuth = {
     getAccessToken: () => session?.access_token || null,
     getUser: async () => currentUser(),
