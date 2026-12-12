@@ -25,3 +25,7 @@
 .native-game.game-locked .game-bottom{display:none!important}
 .start-overlay[hidden]{display:none!important}
 .native-game:not(.game-locked) .start-overlay{display:none!important}
+
+/* Tela de fim de partida: mesmo visual da tela inicial */
+.native-game.game-locked>:not(.start-overlay){filter:blur(10px);opacity:.58;pointer-events:none;user-select:none}
+#game-over-overlay[hidden]{display:none!important}
