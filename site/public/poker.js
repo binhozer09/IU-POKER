@@ -44,7 +44,7 @@ function render(){
  $('#all-in').textContent='ALL-IN '+fmt(players[0].chips);
 }
 function controls(on){document.querySelectorAll('.action-button').forEach(b=>b.disabled=!on);$('#raise-slider').disabled=!on;$('#action-panel').classList.toggle('your-turn',on)}
-function log(s){history.unshift(s);history=history.slice(0,5);$('#action-log').innerHTML=history.map(x=>'<div>'+x+'</div>').join('')}
+function log(s){history.unshift(s);history=history.slice(0,5)}
 function initPlayers(){players=['Você','Rafa','Bia','Caio','Luna','Theo'].map((name,i)=>({name,chips:5000,bet:0,total:0,fold:false,all:false,cards:[],show:false,human:i===0}))}
 function startHand(){
  if(players.filter(p=>p.chips>0).length<2){status('Partida encerrada. Inicie uma nova partida.');return}
@@ -95,7 +95,7 @@ function botAction(){
  perform(current,a);
 }
 function perform(i,action){
- const p=players[i],call=Math.max(0,currentBet-p.bet),old=currentBet;
+ const p=players[i],beforeBet=p.bet,call=Math.max(0,currentBet-p.bet),old=currentBet;
  if(action==='fold')p.fold=true;
  if(action==='call')pay(p,call);
  if(action==='check'&&call>0){status('Você precisa pagar ou desistir.');return}
@@ -104,7 +104,8 @@ function perform(i,action){
   const target=Math.min(p.bet+p.chips,Math.max(currentBet+minRaise,Number($('#raise-slider').value)||currentBet+minRaise));
   if(target>currentBet){pay(p,target-p.bet);currentBet=p.bet;minRaise=currentBet-old;acted=Array(6).fill(false)}else pay(p,p.chips);
  }
- acted[i]=true;log(p.name+' · '+({fold:'desistiu',call:'pagou',check:'passou',raise:'aumentou',allin:'ALL-IN'}[action]||action));
+ p.lastAction=action==='fold'?'DESISTIU':action==='check'?'CHECK':action==='call'?'PAGOU '+fmt(p.bet-beforeBet):action==='raise'?'AUMENTOU '+fmt(p.bet-beforeBet):'ALL-IN '+fmt(p.bet-beforeBet);
+ acted[i]=true;
  if(alive().length===1){awardUncontested();return}
  current=next(i);controls(false);render();progress();
 }
