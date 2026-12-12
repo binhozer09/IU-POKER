@@ -232,9 +232,17 @@
     $('iu-deposit-amount')?.focus();
   }
   async function refreshWallet(user) {
+    const requestedUserId = String(user?.id || '');
+    const accessToken = session?.access_token;
     try {
-      const rows = await api('/rest/v1/iu_wallet_accounts?select=balance&user_id=eq.' + encodeURIComponent(user.id), { method: 'GET' }, session?.access_token);
-      const balance = Array.isArray(rows) && rows.length ? Number(rows[0].balance || 0) : 0;
+      if (!requestedUserId || !accessToken) throw new Error('Entre novamente para consultar sua carteira.');
+      const rows = await api('/rest/v1/iu_wallet_accounts?select=user_id,balance&user_id=eq.' + encodeURIComponent(requestedUserId), { method: 'GET', headers: { 'Cache-Control': 'no-cache' } }, accessToken);
+      if (session?.access_token !== accessToken || (session?.user?.id && session.user.id !== requestedUserId)) return;
+      const ownWallet = Array.isArray(rows) ? rows.find(row => String(row.user_id) === requestedUserId) : null;
+      const balance = ownWallet ? Number(ownWallet.balance) : 0;
+      if (!Number.isFinite(balance) || balance < 0) throw new Error('O saldo retornado pela carteira é inválido.');
+      window.iuPokerWalletUserId = requestedUserId;
+      window.iuPokerWalletBalance = balance;
       const wallet = document.querySelector('.profile-wallet');
       if (wallet) wallet.textContent = 'Saldo: ' + balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       const headerBalance = document.getElementById('iu-real-balance');
@@ -246,6 +254,9 @@
       console.error('[IU POKER] Falha ao carregar saldo REAL:', error);
       const wallet = document.querySelector('.profile-wallet');
       if (wallet) wallet.textContent = 'Saldo indisponível: ' + detail;
+      if (session?.access_token !== accessToken) return;
+      window.iuPokerWalletUserId = requestedUserId;
+      window.iuPokerWalletBalance = null;
       const headerBalance = document.getElementById('iu-real-balance');
       if (headerBalance) {
         headerBalance.textContent = 'ERRO';
@@ -264,6 +275,11 @@
     showAuthPanel('iu-auth-register');
     const id = $('profile-user-id');
     if (id) id.textContent = 'Entre ou crie sua conta';
+    window.iuPokerAuthUserId = null;
+    window.iuPokerWalletUserId = null;
+    window.iuPokerWalletBalance = null;
+    const headerBalance = document.getElementById('iu-real-balance');
+    if (headerBalance) headerBalance.textContent = '...';
     const wallet = document.querySelector('.profile-wallet');
     if (wallet) wallet.textContent = 'Carteira: aguardando autenticação';
     if ($('iu-deposit-panel')) $('iu-deposit-panel').hidden = true;
@@ -272,6 +288,11 @@
     cpfSaved = false;
   }
   function showSignedIn(user) {
+    window.iuPokerAuthUserId = String(user.id);
+    window.iuPokerWalletUserId = null;
+    window.iuPokerWalletBalance = null;
+    const headerBalance = document.getElementById('iu-real-balance');
+    if (headerBalance) headerBalance.textContent = '...';
     try { localStorage.setItem('iuPokerAccountMode', 'real'); } catch (_) {}
     document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
     const modal = $('profile-modal');
