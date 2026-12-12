@@ -829,10 +829,14 @@ function stopTimers(){
 }
 function startTimer(id,ms=18000){
  stopTimers();const seat=$('seat-'+id),fill=$('timer-'+id);
- seat.classList.add('turn');fill.style.width='100%';fill.style.background='linear-gradient(90deg, #2ecc71, #a3e635)';
+ seat.classList.add('turn');
+ fill.style.transition='none';fill.style.width='100%';fill.style.background='linear-gradient(90deg, #2ecc71, #a3e635)';
+ void fill.offsetWidth;
+ fill.style.transition='width '+ms+'ms linear, background-color 0.25s';
+ fill.style.width='0%';
  const t0=Date.now();
  timerInt=setInterval(()=>{
-  const pct=Math.max(0,100-((Date.now()-t0)/ms)*100);fill.style.width=pct+'%';
+  const pct=Math.max(0,100-((Date.now()-t0)/ms)*100);
   if(pct<30)fill.style.background='#e74c3c';else if(pct<60)fill.style.background='#f1c40f';
   if(pct<=0){stopTimers();if(id===0&&heroResolve)heroAction(currentBet>players[0].bet?'fold':'call');}
  },50);
