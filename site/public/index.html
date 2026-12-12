@@ -12,7 +12,11 @@
   <header class="game-brand-header"><span class="game-brand-mark">IU</span><span class="game-brand-name">POKER</span></header>
   <main id="jogar" class="game-only-main">
     <div class="game-shell">
-      <div class="game-toolbar"><span class="live-dot"></span><span>IU POKER <b>/ MESA PRINCIPAL</b></span><span class="toolbar-right">TEXAS HOLD'EM</span><button id="fullscreen-toggle" class="fullscreen-toggle" type="button" aria-label="Ativar tela cheia e modo paisagem">⛶ TELA CHEIA</button></div>
+      <div class="game-toolbar"><span class="live-dot"></span><span>IU POKER <b>/ MESA PRINCIPAL</b></span><span class="toolbar-right">TEXAS HOLD'EM</span><div class="toolbar-actions">
+            <button id="history-open" class="toolbar-tool" type="button">HISTÓRICO</button>
+            <button id="table-menu-open" class="toolbar-tool" type="button">MENU ☰</button>
+            <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" aria-label="Ativar tela cheia e modo paisagem">⛶ TELA CHEIA</button>
+          </div></div>
       <div class="native-game game-locked" id="game-stage">
         <div class="native-top">
           <div><span class="table-kicker">IU POKER · TEXAS HOLD'EM</span><h3>Mesa principal</h3></div>
@@ -38,6 +42,12 @@
         </div>
         <div class="start-overlay" id="start-overlay"><div class="start-dialog"><span class="start-kicker">IU POKER · TEXAS HOLD\’EM</span><h2>Pronto para jogar?</h2><p>Sua mesa está esperando. Comece uma nova partida para entrar no jogo.</p><button id="start-game" class="start-game-button">COMEÇAR NOVA PARTIDA <span>→</span></button></div></div>
         <div class="start-overlay" id="game-over-overlay" hidden><div class="start-dialog"><span class="start-kicker">IU POKER · FIM DE PARTIDA</span><h2>Suas fichas acabaram!</h2><p>Você ficou sem fichas. Inicie uma nova partida para voltar à mesa.</p><button id="restart-game" class="start-game-button">INICIAR NOVA PARTIDA <span>→</span></button></div></div>
+      </div>
+      <div class="table-modal" id="table-modal" hidden>
+        <div class="table-modal-card">
+          <div class="table-modal-head"><strong id="table-modal-title">HISTÓRICO DE MÃOS</strong><button type="button" class="modal-close" data-modal-close>✕</button></div>
+          <div id="table-modal-content" class="table-modal-content"></div>
+        </div>
       </div>
       <div class="game-footer"><span>Jogo local · Sem dinheiro real</span><span>IU POKER</span></div>
     </div>
