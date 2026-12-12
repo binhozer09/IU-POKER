@@ -188,10 +188,18 @@ function newHand(){
   dealer=nextAlive(dealer);
   const sb=alive===2?dealer:nextAlive(dealer),bb=nextAlive(sb);
   P.forEach(p=>{if(!p.out)p.hand=[deck.pop(),deck.pop()]});
-  put(sb,SB);put(bb,BB);
-  if(!P[sb].allIn)P[sb].tag='Post Blind(s)';
-  if(!P[bb].allIn)P[bb].tag='Post Blind(s)';
-  curBet=BB;minRaise=BB;cur=nextAlive(bb);
+  // Ante de 20 fichas por jogador, como na referência visual (pote inicial 60).
+  // O ante entra no pote total, mas não conta como aposta da rodada.
+  P.forEach(p=>{
+    if(p.out)return;
+    const ante=Math.min(20,p.chips);
+    p.chips-=ante;
+    p.total+=ante;
+    if(p.chips===0){p.allIn=true;p.tag='All-in'}
+  });
+  // Os blinds exibidos continuam seguindo os níveis 10/20, 15/30 etc.
+  // A primeira ação começa sem aposta adicional na rodada.
+  curBet=0;minRaise=BB;cur=nextActor(dealer);
   const d=$('#deal');d.classList.remove('go');void d.offsetWidth;d.classList.add('go');
   render();later(step,900);
 }
@@ -313,7 +321,7 @@ function controls(){
   let h=`<div class="row"><button class="ab" data-a="fold">Desistir</button><button class="ab" data-a="call">${toCall>0?'Pagar<b>'+Math.min(toCall,me.chips)+'</b>':'Passar'}</button></div>`;
   if(canR){
     h+=`<div class="col"><div class="tools"><button data-a="slider" aria-label="Valor livre">▦</button><button data-a="sizes" aria-label="Atalhos">${showBets?'⌃':'⌄'}</button></div>`;
-    if(showBets&&!showSlider)h+=[1,.75,.5,.33].map(k=>{const v=Math.max(minTo,Math.min(max,Math.round((curBet+k*(pot+toCall))/5)*5));return `<button class="sz" data-r="${v}"><small>${Math.round(k*100)}%</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${v>=max?'All-in':v}</b></button>`}).join('');
+    if(showBets&&!showSlider)h+=[1,.75,.5,.33].map(k=>{const v=Math.max(minTo,Math.min(max,Math.round((k*pot)/5)*5));return `<button class="sz" data-r="${v}"><small>${Math.round(k*100)}%</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${v>=max?'All-in':v}</b></button>`}).join('');
     h+='</div>';
     if(showSlider)h+=`<div class="sl"><input id="rs" type="range" min="${minTo}" max="${max}" step="5" value="${minTo}" aria-label="Valor da aposta"><button id="rb" data-a="raise"></button></div>`;
   }
