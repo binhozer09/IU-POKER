@@ -241,9 +241,17 @@
       if (headerBalance) headerBalance.textContent = balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
       if (typeof window.updateAccountHeader === 'function') window.updateAccountHeader();
-    } catch (_) {
+    } catch (error) {
+      const detail = error && error.message ? error.message : 'Falha ao consultar a carteira.';
+      console.error('[IU POKER] Falha ao carregar saldo REAL:', error);
       const wallet = document.querySelector('.profile-wallet');
-      if (wallet) wallet.textContent = 'Carteira: conectada';
+      if (wallet) wallet.textContent = 'Saldo indisponível: ' + detail;
+      const headerBalance = document.getElementById('iu-real-balance');
+      if (headerBalance) {
+        headerBalance.textContent = 'ERRO';
+        headerBalance.title = 'Não foi possível consultar o saldo. Abra Perfil para ver o motivo.';
+      }
+      document.dispatchEvent(new CustomEvent('iuPokerWalletLoadError', { detail }));
     }
   }
   function showSignedOut() {
