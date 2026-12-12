@@ -107,7 +107,37 @@ namespace IUPoker.Editor
                 new PokerCard(Suit.Clubs, Rank.Two)
             }, HandCategory.FourOfAKind);
 
-            Debug.Log("IU POKER: testes de mesa de seis lugares, pote paralelo e avaliação de mãos aprovados.");
+            AssertCategory(new[] {
+                new PokerCard(Suit.Clubs, Rank.Two), new PokerCard(Suit.Diamonds, Rank.Five),
+                new PokerCard(Suit.Hearts, Rank.Seven), new PokerCard(Suit.Spades, Rank.Nine),
+                new PokerCard(Suit.Clubs, Rank.King)
+            }, HandCategory.HighCard);
+            AssertCategory(new[] {
+                new PokerCard(Suit.Clubs, Rank.Two), new PokerCard(Suit.Diamonds, Rank.Two),
+                new PokerCard(Suit.Hearts, Rank.Seven), new PokerCard(Suit.Spades, Rank.Nine),
+                new PokerCard(Suit.Clubs, Rank.King)
+            }, HandCategory.OnePair);
+            AssertCategory(new[] {
+                new PokerCard(Suit.Clubs, Rank.Two), new PokerCard(Suit.Diamonds, Rank.Two),
+                new PokerCard(Suit.Hearts, Rank.Seven), new PokerCard(Suit.Spades, Rank.Seven),
+                new PokerCard(Suit.Clubs, Rank.King)
+            }, HandCategory.TwoPair);
+            AssertCategory(new[] {
+                new PokerCard(Suit.Clubs, Rank.Two), new PokerCard(Suit.Diamonds, Rank.Two),
+                new PokerCard(Suit.Hearts, Rank.Two), new PokerCard(Suit.Spades, Rank.Nine),
+                new PokerCard(Suit.Clubs, Rank.King)
+            }, HandCategory.ThreeOfAKind);
+            AssertCategory(new[] {
+                new PokerCard(Suit.Clubs, Rank.Two), new PokerCard(Suit.Clubs, Rank.Five),
+                new PokerCard(Suit.Clubs, Rank.Seven), new PokerCard(Suit.Clubs, Rank.Nine),
+                new PokerCard(Suit.Clubs, Rank.King)
+            }, HandCategory.Flush);
+            AssertCategory(new[] {
+                new PokerCard(Suit.Clubs, Rank.Two), new PokerCard(Suit.Diamonds, Rank.Two),
+                new PokerCard(Suit.Hearts, Rank.Two), new PokerCard(Suit.Spades, Rank.King),
+                new PokerCard(Suit.Clubs, Rank.King)
+            }, HandCategory.FullHouse);
+            Debug.Log("IU POKER: testes de mesa de seis lugares, pote paralelo e nove categorias de mãos aprovados.");
         }
 
         private static void AssertCategory(IEnumerable<PokerCard> cards, HandCategory expected)
