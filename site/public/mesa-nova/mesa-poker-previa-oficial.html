@@ -766,358 +766,261 @@
 </div>
 
 <script>
-const SUITS = [
-  { code: 's', sym: '♠', cls: 's-spade' },
-  { code: 'h', sym: '♥', cls: 's-heart' },
-  { code: 'd', sym: '♦', cls: 's-diamond' },
-  { code: 'c', sym: '♣', cls: 's-club' }
+
+const SUITS=[
+ {code:'s',sym:'♠',cls:'s-spade'},{code:'h',sym:'♥',cls:'s-heart'},
+ {code:'d',sym:'♦',cls:'s-diamond'},{code:'c',sym:'♣',cls:'s-club'}
 ];
-const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-
-const players = [
-  { id: 0, name: 'SnazzyEldorado', stack: 10000, cards: [], bet: 0, folded: false, hero: true },
-  { id: 1, name: 'KennyRo', stack: 175504, cards: [], bet: 0, folded: false },
-  { id: 2, name: 'Joke!', stack: 16211, cards: [], bet: 0, folded: false },
-  { id: 3, name: 'Faustiken', stack: 50000, cards: [], bet: 0, folded: false },
-  { id: 4, name: 'Loncho777', stack: 44575, cards: [], bet: 0, folded: false },
-  { id: 5, name: 'yannan sb', stack: 190156, cards: [], bet: 0, folded: false }
+const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const players=[
+ {id:0,name:'Você',stack:10000,cards:[],bet:0,folded:false,hero:true},
+ {id:1,name:'KennyRo',stack:175504,cards:[],bet:0,folded:false},
+ {id:2,name:'Joke!',stack:16211,cards:[],bet:0,folded:false},
+ {id:3,name:'Faustiken',stack:50000,cards:[],bet:0,folded:false},
+ {id:4,name:'Loncho777',stack:44575,cards:[],bet:0,folded:false},
+ {id:5,name:'yannan sb',stack:190156,cards:[],bet:0,folded:false}
 ];
-
-const betCoords = [
-  { bottom: '20%', left: '50%', transform: 'translateX(-50%)' },
-  { bottom: '32%', left: '24%' },
-  { top: '32%', left: '24%' },
-  { top: '20%', left: '50%', transform: 'translateX(-50%)' },
-  { top: '32%', right: '24%' },
-  { bottom: '32%', right: '24%' }
+const betCoords=[
+ {bottom:'20%',left:'50%',transform:'translateX(-50%)'},{bottom:'32%',left:'24%'},
+ {top:'32%',left:'24%'},{top:'20%',left:'50%',transform:'translateX(-50%)'},
+ {top:'32%',right:'24%'},{bottom:'32%',right:'24%'}
 ];
-
-const dealerCoords = [
-  { bottom: '14%', left: '62%' },
-  { bottom: '28%', left: '16%' },
-  { top: '28%', left: '16%' },
-  { top: '14%', left: '38%' },
-  { top: '28%', right: '16%' },
-  { bottom: '28%', right: '16%' }
+const dealerCoords=[
+ {bottom:'14%',left:'62%'},{bottom:'28%',left:'16%'},{top:'28%',left:'16%'},
+ {top:'14%',left:'38%'},{top:'28%',right:'16%'},{bottom:'28%',right:'16%'}
 ];
-
-let deck = [];
-let community = [];
-let pot = 0;
-let currentBet = 0;
-let dealerIdx = 1;
-let timerInt = null;
-let heroResolve = null;
-
-const fmt = n => n.toLocaleString('en-US');
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-function buildDeck() {
-  deck = [];
-  for (let s of SUITS) {
-    for (let r of RANKS) {
-      deck.push({ r, s });
-    }
+let deck=[],community=[],pot=0,currentBet=0,dealerIdx=1,timerInt=null,heroResolve=null;
+let handRunning=false,handNumber=0,smallBlind=200,bigBlind=500;
+const fmt=n=>Math.max(0,Math.floor(n)).toLocaleString('en-US');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const $=id=>document.getElementById(id);
+const statusEl=document.querySelector('#top-bar .top-pill');
+function status(t){if(statusEl)statusEl.textContent=t;}
+function buildDeck(){
+ deck=[];
+ for(const s of SUITS)for(const r of RANKS)deck.push({r,s});
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+}
+function cardHTML(c){return '<div class="card '+c.s.cls+'"><div class="card-top"><span class="card-val">'+c.r+'</span><span class="card-suit-sm">'+c.s.sym+'</span></div><div class="card-suit-lg">'+c.s.sym+'</div></div>';}
+function updateUI(){
+ players.forEach(p=>{$('stack-'+p.id).textContent=fmt(p.stack);});
+ $('pot-val').textContent=fmt(pot);
+ const pc=$('pot-chips');
+ if(pot>0){pc.classList.add('show');$('chips-val').textContent=fmt(pot);}else pc.classList.remove('show');
+}
+function setAction(id,label,cls){
+ const seat=$('seat-'+id),act=$('act-'+id);
+ seat.classList.remove('acted','folded','act-check','act-call','act-bet');
+ if(label){act.textContent=label;seat.classList.add('acted');if(cls)seat.classList.add(cls);}
+}
+function showBet(id,amt){
+ removeBet(id);if(amt<=0)return;
+ const el=document.createElement('div');el.className='bet-chip';el.id='bet-'+id;
+ Object.assign(el.style,betCoords[id]);
+ el.innerHTML='<span class="chip-dot"></span><span>'+fmt(amt)+'</span>';$('felt').appendChild(el);
+}
+function removeBet(id){const el=$('bet-'+id);if(el)el.remove();}
+function collectBets(){
+ players.forEach(p=>{p.bet=0;removeBet(p.id);if(!p.folded)setAction(p.id,null);});
+ currentBet=0;updateUI();
+}
+function stopTimers(){
+ if(timerInt)clearInterval(timerInt);timerInt=null;
+ players.forEach(p=>$('seat-'+p.id).classList.remove('turn'));
+}
+function startTimer(id,ms=18000){
+ stopTimers();const seat=$('seat-'+id),fill=$('timer-'+id);
+ seat.classList.add('turn');fill.style.width='100%';fill.style.background='linear-gradient(90deg, #2ecc71, #a3e635)';
+ const t0=Date.now();
+ timerInt=setInterval(()=>{
+  const pct=Math.max(0,100-((Date.now()-t0)/ms)*100);fill.style.width=pct+'%';
+  if(pct<30)fill.style.background='#e74c3c';else if(pct<60)fill.style.background='#f1c40f';
+  if(pct<=0){stopTimers();if(id===0&&heroResolve)heroAction(currentBet>players[0].bet?'fold':'call');}
+ },50);
+}
+function placeBet(p,amt,label,cls){
+ const real=Math.min(p.stack,Math.max(0,Math.floor(amt)));
+ if(!real)return;
+ p.stack-=real;p.bet+=real;pot+=real;if(p.bet>currentBet)currentBet=p.bet;
+ setAction(p.id,label,cls);showBet(p.id,p.bet);updateUI();
+}
+async function dealHole(){
+ for(let round=0;round<2;round++)for(let i=0;i<players.length;i++){
+  const p=players[(dealerIdx+1+i)%players.length],c=deck.pop();p.cards.push(c);
+  const box=$('cards-'+p.id);
+  if(p.hero)box.insertAdjacentHTML('beforeend',cardHTML(c));
+  else box.insertAdjacentHTML('beforeend','<div class="mini-back"></div>');
+  await sleep(85);
+ }
+}
+async function dealBoard(count){
+ for(let i=0;i<count;i++){const c=deck.pop();community.push(c);$('board').insertAdjacentHTML('beforeend',cardHTML(c));await sleep(180);}
+}
+function enableHero(canCheck,toCall){
+ $('btnFold').disabled=false;$('btnCall').disabled=false;$('btnRaise').disabled=false;
+ $('sizing-row').classList.add('enabled');
+ $('callLabel').textContent=canCheck?'Passar':'Pagar';
+ $('callSub').textContent=canCheck?'':fmt(Math.min(toCall,players[0].stack));
+ const minRaise=currentBet>0?currentBet*2:bigBlind*2;
+ $('raiseSub').textContent=fmt(Math.min(players[0].stack+players[0].bet,minRaise));
+}
+function disableHero(){
+ $('btnFold').disabled=true;$('btnCall').disabled=true;$('btnRaise').disabled=true;
+ $('sizing-row').classList.remove('enabled');
+}
+function heroAction(type){
+ if(!heroResolve)return;const done=heroResolve;heroResolve=null;disableHero();stopTimers();done({type});
+}
+function heroRaise(amount){
+ if(!heroResolve)return;const done=heroResolve;heroResolve=null;disableHero();stopTimers();done({type:'raise',amount});
+}
+function rankValue(r){return RANKS.indexOf(r)+2;}
+function evalFive(cards){
+ const vals=cards.map(c=>rankValue(c.r)).sort((a,b)=>b-a);
+ const counts={};vals.forEach(v=>counts[v]=(counts[v]||0)+1);
+ const groups=Object.keys(counts).map(Number).sort((a,b)=>counts[b]-counts[a]||b-a);
+ const flush=cards.every(c=>c.s.code===cards[0].s.code);
+ const unique=[...new Set(vals)];
+ let straight=0;
+ if(unique.length===5){if(unique[0]-unique[4]===4)straight=unique[0];else if(unique.join(',')==='14,5,4,3,2')straight=5;}
+ if(flush&&straight)return [8,straight];
+ if(counts[groups[0]]===4)return [7,groups[0],groups[1]];
+ if(counts[groups[0]]===3&&counts[groups[1]]===2)return [6,groups[0],groups[1]];
+ if(flush)return [5,...vals];
+ if(straight)return [4,straight];
+ if(counts[groups[0]]===3)return [3,groups[0],...groups.slice(1)];
+ if(counts[groups[0]]===2&&counts[groups[1]]===2)return [2,Math.max(groups[0],groups[1]),Math.min(groups[0],groups[1]),groups[2]];
+ if(counts[groups[0]]===2)return [1,groups[0],...groups.slice(1)];
+ return [0,...vals];
+}
+function compareRank(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x-y;}return 0;}
+function evaluate(cards){
+ let best=null;
+ for(let a=0;a<cards.length-4;a++)for(let b=a+1;b<cards.length-3;b++)
+ for(let c=b+1;c<cards.length-2;c++)for(let d=c+1;d<cards.length-1;d++)
+ for(let e=d+1;e<cards.length;e++){
+  const v=evalFive([cards[a],cards[b],cards[c],cards[d],cards[e]]);
+  if(!best||compareRank(v,best)>0)best=v;
+ }
+ return best||[0];
+}
+function handStrength(p){
+ if(community.length>=3)return evaluate(p.cards.concat(community));
+ const a=rankValue(p.cards[0].r),b=rankValue(p.cards[1].r),hi=Math.max(a,b),lo=Math.min(a,b);
+ let score=(hi+lo)/28;
+ if(a===b)score=.52+a/35;
+ if(p.cards[0].s.code===p.cards[1].s.code)score+=.055;
+ if(hi-lo===1)score+=.035;
+ if(hi>=11)score+=.035;
+ return [score];
+}
+function botDecision(p,toCall){
+ const strength=handStrength(p)[0],price=toCall/Math.max(1,pot+toCall);
+ if(toCall===0){
+  if(strength>.79&&Math.random()<.55)return {type:'raise',target:Math.max(bigBlind*2,currentBet*2)};
+  if(strength>.58&&Math.random()<.22)return {type:'raise',target:Math.max(bigBlind*2,currentBet*2)};
+  return {type:'call'};
+ }
+ const threshold=.20+strength*.42;
+ if(price>threshold||strength<.24&&price>.08)return {type:'fold'};
+ if(strength>.78&&p.stack>toCall+bigBlind*2&&Math.random()<.28)return {type:'raise',target:Math.max(currentBet*2,p.bet+toCall+bigBlind*2)};
+ return {type:'call'};
+}
+async function bettingRound(startIdx){
+ let acted=new Set(),idx=startIdx,guard=0;
+ while(guard++<100){
+  const alive=players.filter(p=>!p.folded);
+  if(alive.length<=1)break;
+  const able=alive.filter(p=>p.stack>0);
+  if(able.every(p=>acted.has(p.id)&&p.bet===currentBet))break;
+  const p=players[idx];idx=(idx+1)%players.length;
+  if(p.folded||p.stack===0)continue;
+  const toCall=Math.max(0,currentBet-p.bet);
+  if(p.hero){
+   status('SUA VEZ');startTimer(0,25000);enableHero(toCall===0,toCall);
+   const dec=await new Promise(resolve=>{heroResolve=resolve;});
+   if(dec.type==='fold'){p.folded=true;setAction(0,'Desistir','folded');}
+   else if(dec.type==='call'){
+    const amount=Math.min(toCall,p.stack);
+    if(amount===0)setAction(0,'Passar','act-check');else placeBet(p,amount,'Pagar','act-call');
+   }else if(dec.type==='raise'){
+    const target=Math.max(currentBet+bigBlind,Math.floor(dec.amount));
+    const add=Math.min(p.stack,Math.max(0,target-p.bet));
+    if(add>0)placeBet(p,add,'Aumentar','act-bet');
+    acted.clear();
+   }
+   acted.add(0);
+  }else{
+   status(p.name+' pensando');startTimer(p.id,2300);await sleep(900+Math.random()*700);stopTimers();
+   const dec=botDecision(p,toCall);
+   if(dec.type==='fold'){p.folded=true;setAction(p.id,'Desistir','folded');}
+   else if(dec.type==='raise'){
+    const target=Math.max(currentBet+bigBlind,dec.target);
+    const add=Math.min(p.stack,Math.max(0,target-p.bet));
+    if(add>toCall){placeBet(p,add,'Aumentar','act-bet');acted.clear();}
+    else if(toCall>0)placeBet(p,Math.min(toCall,p.stack),'Pagar','act-call');
+    else setAction(p.id,'Passar','act-check');
+   }else if(toCall>0)placeBet(p,Math.min(toCall,p.stack),'Pagar','act-call');
+   else setAction(p.id,'Passar','act-check');
+   acted.add(p.id);
   }
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
+  await sleep(250);
+ }
+ disableHero();stopTimers();
 }
-
-function cardHTML(c) {
-  return `<div class="card ${c.s.cls}"><div class="card-top"><span class="card-val">${c.r}</span><span class="card-suit-sm">${c.s.sym}</span></div><div class="card-suit-lg">${c.s.sym}</div></div>`;
+function revealBots(contenders){
+ contenders.forEach(p=>{if(!p.hero){
+  const box=$('cards-'+p.id);box.innerHTML=cardHTML(p.cards[0])+cardHTML(p.cards[1]);
+  box.querySelectorAll('.card').forEach(el=>{el.style.width='36px';el.style.height='50px';});
+ }});
 }
-
-function updateUI() {
-  players.forEach(p => {
-    document.getElementById(`stack-${p.id}`).textContent = fmt(p.stack);
-  });
-  document.getElementById('pot-val').textContent = fmt(pot);
-  const pc = document.getElementById('pot-chips');
-  if (pot > 0) {
-    pc.classList.add('show');
-    document.getElementById('chips-val').textContent = fmt(pot);
-  } else {
-    pc.classList.remove('show');
-  }
+async function showdown(){
+ const contenders=players.filter(p=>!p.folded);revealBots(contenders);await sleep(500);
+ let best=null,winners=[];
+ contenders.forEach(p=>{const score=evaluate(p.cards.concat(community));const cmp=best?compareRank(score,best):1;
+  if(cmp>0){best=score;winners=[p];}else if(cmp===0)winners.push(p);
+ });
+ const share=Math.floor(pot/winners.length),remainder=pot-share*winners.length;
+ winners.forEach((p,i)=>{const gain=share+(i===0?remainder:0);p.stack+=gain;$('seat-'+p.id).classList.add('winner');$('gain-'+p.id).textContent=fmt(gain);});
+ const prize=pot;pot=0;updateUI();status(winners.map(p=>p.hero?'VOCÊ venceu':p.name+' venceu').join(' / ')+' · '+fmt(prize));
 }
-
-function setAction(id, label, cls) {
-  const seat = document.getElementById(`seat-${id}`);
-  const act = document.getElementById(`act-${id}`);
-  seat.classList.remove('acted', 'folded', 'act-check', 'act-call', 'act-bet');
-  if (label) {
-    act.textContent = label;
-    seat.classList.add('acted');
-    if (cls) seat.classList.add(cls);
-  }
+async function finishByFold(winner){
+ const prize=pot;winner.stack+=pot;pot=0;updateUI();
+ $('seat-'+winner.id).classList.add('winner');$('gain-'+winner.id).textContent=fmt(prize);
+ status(winner.hero?'VOCÊ levou o pote':' '+winner.name+' levou o pote');
 }
-
-function showBet(id, amt) {
-  removeBet(id);
-  if (amt <= 0) return;
-  const felt = document.getElementById('felt');
-  const el = document.createElement('div');
-  el.className = 'bet-chip';
-  el.id = `bet-${id}`;
-  Object.assign(el.style, betCoords[id]);
-  el.innerHTML = `<span class="chip-dot"></span><span>${fmt(amt)}</span>`;
-  felt.appendChild(el);
-}
-
-function removeBet(id) {
-  const el = document.getElementById(`bet-${id}`);
-  if (el) el.remove();
-}
-
-function collectBets() {
-  players.forEach(p => {
-    p.bet = 0;
-    removeBet(p.id);
-    if (!p.folded) setAction(p.id, null);
-  });
-  currentBet = 0;
-  updateUI();
-}
-
-function startTimer(id, ms = 4500) {
-  stopTimers();
-  const seat = document.getElementById(`seat-${id}`);
-  const fill = document.getElementById(`timer-${id}`);
-  seat.classList.add('turn');
-  fill.style.width = '100%';
-  fill.style.background = 'linear-gradient(90deg, #2ecc71, #a3e635)';
-
-  const t0 = Date.now();
-  timerInt = setInterval(() => {
-    const pct = Math.max(0, 100 - ((Date.now() - t0) / ms) * 100);
-    fill.style.width = pct + '%';
-    if (pct < 30) fill.style.background = '#e74c3c';
-    else if (pct < 60) fill.style.background = '#f1c40f';
-
-    if (pct <= 0) {
-      clearInterval(timerInt);
-      if (id === 0 && heroResolve) {
-        heroAction(currentBet > players[0].bet ? 'fold' : 'call');
-      }
-    }
-  }, 50);
-}
-
-function stopTimers() {
-  if (timerInt) clearInterval(timerInt);
-  players.forEach(p => document.getElementById(`seat-${p.id}`).classList.remove('turn'));
-}
-
-function placeBet(p, amt, label, cls) {
-  const real = Math.min(p.stack, amt);
-  p.stack -= real;
-  p.bet += real;
-  pot += real;
-  if (p.bet > currentBet) currentBet = p.bet;
-  setAction(p.id, label, cls);
-  showBet(p.id, p.bet);
-  updateUI();
-}
-
-async function dealHole() {
-  for (let round = 0; round < 2; round++) {
-    for (let i = 0; i < players.length; i++) {
-      const idx = (dealerIdx + 1 + i) % players.length;
-      const p = players[idx];
-      const c = deck.pop();
-      p.cards.push(c);
-      const box = document.getElementById(`cards-${p.id}`);
-      if (p.hero) box.insertAdjacentHTML('beforeend', cardHTML(c));
-      else box.insertAdjacentHTML('beforeend', `<div class="mini-back"></div>`);
-      await sleep(85);
-    }
-  }
-}
-
-async function dealBoard(count) {
-  const board = document.getElementById('board');
-  for (let i = 0; i < count; i++) {
-    const c = deck.pop();
-    community.push(c);
-    board.insertAdjacentHTML('beforeend', cardHTML(c));
-    await sleep(160);
-  }
-}
-
-function enableHero(canCheck, toCall) {
-  document.getElementById('btnFold').disabled = false;
-  document.getElementById('btnCall').disabled = false;
-  document.getElementById('btnRaise').disabled = false;
-  document.getElementById('sizing-row').classList.add('enabled');
-  document.getElementById('callLabel').textContent = canCheck ? 'Passar' : 'Fazer call';
-  document.getElementById('callSub').textContent = canCheck ? '' : fmt(toCall);
-  const minR = currentBet > 0 ? currentBet * 2 : 1000;
-  document.getElementById('raiseSub').textContent = fmt(minR);
-}
-
-function disableHero() {
-  document.getElementById('btnFold').disabled = true;
-  document.getElementById('btnCall').disabled = true;
-  document.getElementById('btnRaise').disabled = true;
-  document.getElementById('sizing-row').classList.remove('enabled');
-}
-
-function heroAction(type) {
-  if (!heroResolve) return;
-  const res = heroResolve;
-  heroResolve = null;
-  disableHero();
-  stopTimers();
-  res({ type });
-}
-
-function heroRaise(amount) {
-  if (!heroResolve) return;
-  const res = heroResolve;
-  heroResolve = null;
-  disableHero();
-  stopTimers();
-  res({ type: 'raise', amount });
-}
-
-async function bettingRound(startIdx) {
-  let acted = new Set();
-  let idx = startIdx;
-
-  while (true) {
-    const alive = players.filter(p => !p.folded);
-    if (alive.length <= 1) break;
-    if (alive.every(p => acted.has(p.id) && p.bet === currentBet)) break;
-
-    const p = players[idx];
-    idx = (idx + 1) % players.length;
-    if (p.folded || p.stack === 0) continue;
-
-    const toCall = currentBet - p.bet;
-
-    if (p.hero) {
-      startTimer(0, 8000);
-      enableHero(toCall === 0, toCall);
-      const dec = await new Promise(r => { heroResolve = r; });
-
-      if (dec.type === 'fold') {
-        p.folded = true;
-        setAction(0, 'Desistir', 'folded');
-      } else if (dec.type === 'call') {
-        if (toCall === 0) setAction(0, 'Passar', 'act-check');
-        else placeBet(p, toCall, 'Fazer call', 'act-call');
-      } else if (dec.type === 'raise') {
-        const add = Math.max(toCall + 500, dec.amount - p.bet);
-        placeBet(p, add, 'Aposta', 'act-bet');
-        acted.clear();
-      }
-      acted.add(0);
-    } else {
-      startTimer(p.id, 1700);
-      await sleep(750 + Math.random() * 500);
-      stopTimers();
-
-      const rnd = Math.random();
-      if (toCall > 0 && rnd < 0.28) {
-        p.folded = true;
-        setAction(p.id, 'Desistir', 'folded');
-      } else if (rnd > 0.84 && currentBet < 3000) {
-        placeBet(p, toCall + 500, 'Aposta', 'act-bet');
-        acted.clear();
-      } else {
-        if (toCall === 0) setAction(p.id, 'Passar', 'act-check');
-        else placeBet(p, toCall, 'Fazer call', 'act-call');
-      }
-      acted.add(p.id);
-    }
-    await sleep(220);
-  }
-}
-
-async function playHand() {
-  buildDeck();
-  community = [];
-  pot = 0;
-  currentBet = 0;
-  if (players[0].stack < 1000) players[0].stack = 10000;
-
-  document.getElementById('board').innerHTML = '';
-  players.forEach(p => {
-    p.cards = [];
-    p.bet = 0;
-    p.folded = false;
-    const s = document.getElementById(`seat-${p.id}`);
-    s.classList.remove('winner', 'acted', 'folded', 'act-check', 'act-call', 'act-bet');
-    document.getElementById(`cards-${p.id}`).innerHTML = '';
-    document.getElementById(`gain-${p.id}`).textContent = '';
-    removeBet(p.id);
-  });
-
-  dealerIdx = (dealerIdx + 1) % players.length;
-  Object.assign(document.getElementById('dealer-btn').style, dealerCoords[dealerIdx]);
-
-  const sb = (dealerIdx + 1) % players.length;
-  const bb = (dealerIdx + 2) % players.length;
-
-  placeBet(players[sb], 200, 'Post Blind(s)', 'act-bet');
-  placeBet(players[bb], 500, 'Post Blind(s)', 'act-bet');
-
-  await dealHole();
-  await sleep(300);
-
-  await bettingRound((bb + 1) % players.length);
+async function playHand(){
+ if(handRunning)return;handRunning=true;handNumber++;
+ buildDeck();community=[];pot=0;currentBet=0;
+ players.forEach(p=>{
+  p.cards=[];p.bet=0;p.folded=false;
+  const seat=$('seat-'+p.id);seat.classList.remove('winner','acted','folded','act-check','act-call','act-bet');
+  $('cards-'+p.id).innerHTML='';$('gain-'+p.id).textContent='';removeBet(p.id);setAction(p.id,null);
+ });
+ if(players[0].stack<=0)players[0].stack=10000;
+ dealerIdx=(dealerIdx+1)%players.length;Object.assign($('dealer-btn').style,dealerCoords[dealerIdx]);
+ const sb=(dealerIdx+1)%players.length,bb=(dealerIdx+2)%players.length;
+ placeBet(players[sb],smallBlind,'Small blind','act-bet');placeBet(players[bb],bigBlind,'Big blind','act-bet');
+ updateUI();status('DISTRIBUINDO');await dealHole();await sleep(250);
+ await bettingRound((bb+1)%players.length);
+ if(players.filter(p=>!p.folded).length===1){await finishByFold(players.find(p=>!p.folded));}
+ else{
   collectBets();
-
-  if (players.filter(p => !p.folded).length > 1) {
-    await dealBoard(3);
-    await bettingRound(sb);
-    collectBets();
-  }
-
-  if (players.filter(p => !p.folded).length > 1) {
-    await dealBoard(1);
-    await bettingRound(sb);
-    collectBets();
-  }
-
-  if (players.filter(p => !p.folded).length > 1) {
-    await dealBoard(1);
-    await bettingRound(sb);
-    collectBets();
-  }
-
-  const contenders = players.filter(p => !p.folded);
-  contenders.forEach(p => {
-    if (!p.hero) {
-      const cEl = document.getElementById(`cards-${p.id}`);
-      cEl.innerHTML = cardHTML(p.cards[0]) + cardHTML(p.cards[1]);
-      cEl.querySelectorAll('.card').forEach(el => {
-        el.style.width = '36px';
-        el.style.height = '50px';
-      });
-    }
-  });
-
-  await sleep(450);
-  const winPlayer = contenders[Math.floor(Math.random() * contenders.length)];
-  winPlayer.stack += pot;
-  const prize = pot;
-  pot = 0;
-  updateUI();
-
-  document.getElementById(`seat-${winPlayer.id}`).classList.add('winner');
-  document.getElementById(`gain-${winPlayer.id}`).textContent = fmt(prize);
-
-  await sleep(3200);
-  playHand();
+  if(players.filter(p=>!p.folded&&p.stack>0).length>1){status('FLOP');await dealBoard(3);await bettingRound((dealerIdx+1)%6);}
+  if(players.filter(p=>!p.folded).length>1){collectBets();if(players.filter(p=>!p.folded&&p.stack>0).length>1){status('TURN');await dealBoard(1);await bettingRound((dealerIdx+1)%6);}}
+  if(players.filter(p=>!p.folded).length>1){collectBets();if(players.filter(p=>!p.folded&&p.stack>0).length>1){status('RIVER');await dealBoard(1);await bettingRound((dealerIdx+1)%6);}}
+  if(players.filter(p=>!p.folded).length>1){collectBets();await showdown();}
+  else if(players.filter(p=>!p.folded).length===1)await finishByFold(players.find(p=>!p.folded));
+ }
+ collectBets();handRunning=false;status('NOVA MÃO · TOQUE PARA JOGAR');
 }
-
-window.onload = () => {
-  updateUI();
-  playHand();
+function startNextHand(){if(handRunning)return;status('NOVA MÃO');playHand();}
+window.onload=()=>{
+ updateUI();disableHero();
+ if(statusEl){statusEl.textContent='INICIAR PARTIDA';statusEl.style.cursor='pointer';statusEl.addEventListener('click',startNextHand);}
+ playHand();
 };
+
 </script>
 </body>
 </html>
