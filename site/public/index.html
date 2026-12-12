@@ -2209,7 +2209,7 @@ async function iuPokerPopupSync(){
   if(result?.state){
    const wait=document.getElementById('iu-table-window-wait');if(wait)wait.hidden=true;
    iuPokerApplyServerState(result.state);
-   if(result.state.completed&&iuPokerPopupPoll){clearInterval(iuPokerPopupPoll);iuPokerPopupPoll=null}
+   if(result.state.completed){try{localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){} if(iuPokerPopupPoll){clearInterval(iuPokerPopupPoll);iuPokerPopupPoll=null}}
   }
  }catch(e){console.warn('[IU POKER] Sincronização da janela:',e.message||e)}
 }
@@ -2262,6 +2262,8 @@ async function iuPokerShowRealWheel(state){
 }
 async function iuPokerStartRealMatch(){
  if(iuPokerServerBusy)return;
+ // Abre a janela independente durante o clique do usuário (antes de qualquer await).
+ const independentWindow=iuPokerOpenIndependentTable();
  if(readRealBalance()<selectedBuy){requestRealDeposit();return}
  iuPokerServerBusy=true;
  try{
@@ -2273,6 +2275,8 @@ async function iuPokerStartRealMatch(){
    const started=await iuPokerServerRequest('start',{match_id:matchId});
    if(!started.state)throw new Error('O servidor não retornou o estado da partida.');
    await iuPokerShowRealWheel(started.state);
+   // A mesa real fica na janela independente; o lobby pode ser fechado sem encerrar a partida.
+   if(independentWindow&&!independentWindow.closed)show('lobby');
    window.IUPokerAuth?.refresh?.();
   }catch(e){
    const recovered=await iuPokerServerRequest('state',{match_id:matchId}).catch(()=>null);
@@ -2551,6 +2555,22 @@ renderProfile();
 updateAccountHeader();
 lobby();
 iuPokerStartPopupMode();
+if(!IU_POKER_POPUP_MODE){
+ const resumeId=(()=>{try{return localStorage.getItem(IU_POKER_MATCH_KEY)||''}catch(e){return ''}})();
+ if(resumeId){
+  const resume=document.createElement('button');
+  resume.id='iuPokerResumeActiveMatch';
+  resume.type='button';
+  resume.textContent='REABRIR PARTIDA EM ANDAMENTO';
+  resume.style.cssText='position:fixed;z-index:30000;left:50%;bottom:18px;transform:translateX(-50%);padding:14px 18px;border:1px solid #d4ad55;border-radius:10px;background:#30230e;color:#ffe5a0;font:800 13px system-ui;box-shadow:0 5px 24px #000b';
+  resume.addEventListener('click',()=>{
+   const win=iuPokerOpenIndependentTable();
+   if(win)resume.remove();
+   else alert('O navegador bloqueou a janela. Permita pop-ups para IU POKER e tente novamente.');
+  });
+  document.body.appendChild(resume);
+ }
+}
 </script>
 </body>
 </html>
