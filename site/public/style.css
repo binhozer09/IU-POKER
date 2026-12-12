@@ -20,3 +20,8 @@
 .start-game-button span{font-size:17px;margin-left:12px}
 .start-game-button:active{transform:translateY(1px)}
 @media(max-width:650px){.start-dialog{padding:27px 20px}.start-overlay{padding:14px}}
+
+/* Correção da tela inicial: somente um botão visível e overlay removido ao iniciar */
+.native-game.game-locked .game-bottom{display:none!important}
+.start-overlay[hidden]{display:none!important}
+.native-game:not(.game-locked) .start-overlay{display:none!important}
