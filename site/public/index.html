@@ -931,7 +931,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div id="logo">IU POKER<small id="hd">Texas Hold’em</small></div>
     <div id="info"><span id="pz"></span><br><span id="pot">Pote total<b id="potv">0</b></span></div>
     <div id="board"></div><div id="boardchips"><i></i><span id="bc-pot"></span></div>
-    <div id="btn">D</div><div id="seats"></div><div id="bets"></div><div id="msg"></div>
+    <div id="btn">D</div><div id="seats"></div><div id="bets"></div><div id="chest" class="chest"></div><div id="msg"></div>
    </div></div>
    <div id="game-toast">Sua vez de jogar</div>
    <div class="ctl" id="table-actions"><div class="action-main"><button id="bf" onclick="go('f')"></button><button id="bc" onclick="go('c')"></button></div><div class="r" id="rs"></div></div>
@@ -1377,6 +1377,7 @@ function renderOld(){
  old$('boardchips').style.opacity=(sumTot()>0&&S.board.length)?1:0;old$('bc-pot').textContent=sumTot()?sumTot().toLocaleString('pt-BR'):'';
  old$('msg').innerHTML=S.msg&&S.over?'<span>'+S.msg()+'</span>':'';
  const pos=N==3?[[50,87],[18,27],[82,27]]:[[50,88],[18,63],[18,29],[50,7],[82,29],[82,63]];
+ const dealer=pos[G.btn]||pos[0],dealerEl=old$('btn');dealerEl.style.left=dealer[0]+'%';dealerEl.style.top=(dealer[1]+(dealer[1]>50?-13:12))+'%';
  old$('seats').innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out,[x,y]=pos[i],cards=out||fd?'':(i==0||S.show?S.h[i].map(c=>desenharCartaIgualVideo(c,false,true)).join(''):desenharCartaIgualVideo(null,false,true)+desenharCartaIgualVideo(null,false,true));
   return `<div class="seat ${i?'':'me'} ${S.turn==i?'act':''} ${out||fd?'dim':''}" style="left:${x}%;top:${y}%"><div class="cards">${cards}</div><div class="av avatar-gg">${i===0?getProfileAvatarSVG():getAvatarSVG(i)}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span><span class="stack">${S.st[i].toLocaleString('pt-BR')}</span><div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="win">WIN</div>':''}</div>`
