@@ -31,10 +31,17 @@ function evaluate(cards){let best=null;for(const c of combinations(cards,5)){con
 function handLabel(p){return labels[evaluate([...p.cards,...board])[0]]}
 function status(s){$('#game-status').textContent=s}
 function renderCard(c,back=false){if(back||!c)return '<span class="p-card back"><b>IU</b><i>♠</i></span>';return '<span class="p-card '+('♥♦'.includes(c.s)?'red':'')+'"><b>'+c.r+'</b><i>'+c.s+'</i></span>'}
+function renderChipStack(amount,kind='pot'){
+ if(!amount)return '';
+ const count=Math.min(7,Math.max(2,Math.ceil(amount/80)));
+ const colors=['ivory','red','blue','black','green'];
+ const color=amount>=1000?'black':amount>=300?'green':amount>=100?'blue':amount>=40?'red':'ivory';
+ return '<span class="chip-stack '+kind+' '+color+'" aria-label="'+fmt(amount)+' fichas">'+Array.from({length:count},(_,i)=>'<i class="casino-chip" style="--n:'+i+'"><b></b></i>').join('')+'</span>';
+}
 function render(){
- $('#pot-value').textContent=fmt(pot);$('#street-label').textContent=street.toUpperCase();$('#hand-count').textContent='MÃO '+handNo;
+ $('#pot-value').textContent=fmt(pot);$('#pot-chips').innerHTML=renderChipStack(pot,'pot');$('#street-label').textContent=street.toUpperCase();$('#hand-count').textContent='MÃO '+handNo;
  $('#community-cards').innerHTML=Array.from({length:5},(_,i)=>renderCard(board[i],!board[i])).join('');
- $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+'"><div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small></div>').join('');
+ $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+'"><div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small>'+renderChipStack(p.bet,'seat-chips')+'</div>').join('');
  $('#my-stack').textContent=fmt(players[0].chips);$('#blind-text').textContent='BLINDS '+fmt(small)+' / '+fmt(big);
  $('#my-hole').innerHTML=players[0].cards.map(c=>renderCard(c)).join('');
  $('#raise-number').textContent=fmt(Number($('#raise-slider').value));
