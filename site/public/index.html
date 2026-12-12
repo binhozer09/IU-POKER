@@ -829,6 +829,17 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #profile-modal.auth-gate .iu-auth-signed{text-align:center;line-height:1.7;color:#f0e4cc}
 #profile-modal.auth-gate .iu-auth-logout{width:100%;min-height:45px;border:1px solid #b99a60;border-radius:7px;background:linear-gradient(#7d2926,#541a19);font-weight:900}
 @media(max-width:380px){#profile-modal.auth-gate .iu-auth-box{padding:18px 16px 17px}#profile-modal.auth-gate .iu-auth-brand-name{font-size:22px}#profile-modal.auth-gate .iu-auth-playing-card{width:38px;height:53px}}
+
+/* Separação explícita entre conta demo e dinheiro real */
+.iu-play-modes{display:grid;grid-template-columns:1fr;gap:8px}
+.iu-mode-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #8e7548;border-radius:9px;background:linear-gradient(135deg,#211b12,#100d09)}
+.iu-mode-card>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.iu-mode-card strong{font-size:11px;letter-spacing:.45px;color:#f0d69b}
+.iu-mode-card small{font-size:9px;color:#b8aa8e;line-height:1.3}
+.iu-mode-card .lobby-play{flex:0 0 126px;max-width:126px;padding:10px 5px;font-size:11px}
+.iu-demo{border-color:#718c54}.iu-demo strong{color:#c8e7a5}
+.iu-real{border-color:#8b5149}.iu-real .lobby-play{background:linear-gradient(#51403d,#302522);border:1px solid #79534c;color:#c9b5ad}
+@media(max-height:680px){.iu-mode-card{padding:7px}.iu-mode-card .lobby-play{padding:8px 4px}}
 </style>
 </head>
 <body>
@@ -838,7 +849,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   <div class="lobby-tabs"><button class="lobby-tab active" onclick="lobbyInfo('game',this)">Lobby do jogo</button><button class="lobby-tab" onclick="lobbyInfo('prize',this)">Premiação principal</button><button class="lobby-tab" onclick="lobbyInfo('gold',this)">Desafio de Ouro Diário</button></div>
   <h2 class="lobby-title">SPIN &amp; GOLD</h2>
   <div class="lobby-grid" id="cards"></div>
-  <div class="lobby-bottom"><div class="lobby-actions"><button class="lobby-play primary" onclick="startSelected()">JOGAR AGORA<br><small>Sem seguro</small></button><button class="lobby-play secondary" onclick="startSelected()">JOGAR AGORA<br><small>Com seguro</small></button></div><div class="lobby-help"><span onclick="lobbyInfo('about')">O que é o Spin &amp; Gold? ↗</span><span onclick="lobbyInfo('insurance')">O que é o seguro? ⓘ</span></div></div>
+  <div class="lobby-bottom"><div class="iu-play-modes"><section class="iu-mode-card iu-demo"><div><strong>JOGAR CONTA DEMO</strong><small>Fichas virtuais · sem dinheiro real</small></div><button class="lobby-play primary" onclick="startDemo()">JOGAR GRÁTIS</button></section><section class="iu-mode-card iu-real"><div><strong>JOGAR COM DINHEIRO REAL</strong><small>Entre somente com saldo real confirmado</small></div><button class="lobby-play secondary" onclick="openRealMode()">INDISPONÍVEL</button></section></div><div class="lobby-help"><span onclick="lobbyInfo('about')">O que é o Spin &amp; Gold? ↗</span><span onclick="lobbyInfo('insurance')">Informações do jogo ⓘ</span></div></div>
  </div>
 <div class="scr" id="wheel">
   <div class="top"><div class="ic" onclick="lobby()">←</div><div class="sp1" id="wt"></div><div class="ic lg" onclick="setLang()">PT</div></div>
@@ -985,7 +996,7 @@ pt:{pot:'Pote Total',first:'1º lugar',rea:'Reações',lst:'Lista',chk:'Passar',
 en:{pot:'Total Pot',first:'1st place',rea:'Reactions',lst:'Players',chk:'Check',cf:'Check / Fold',fold:'Fold',call:'Call',raise:'Raise',bet:'Bet',all:'All-in',pt:'Pot',won:'won',you:'You',pick:'Choose your table',buyin:'Buy-in',upto:'Win up to',wait:'Waiting for players...',spin:'Spinning the wheel...',prz:'Prize',play:'Play',lobby:'Lobby',left:'Left',blinds:'Blinds',elim:'You were eliminated!',champ:'You won! Prize',hn:['High Card','Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush']},
 es:{pot:'Bote Total',first:'1.er lugar',rea:'Reacciones',lst:'Lista',chk:'Pasar',cf:'Pasar / Retirarse',fold:'Retirarse',call:'Igualar',raise:'Subir',bet:'Apostar',all:'Todo dentro',pt:'Bote',won:'ganó',you:'Tú',pick:'Elige tu mesa',buyin:'Buy-in',upto:'Gana hasta',wait:'Esperando jugadores...',spin:'Girando la ruleta...',prz:'Premio',play:'Jugar',lobby:'Lobby',left:'Quedan',blinds:'Ciegas',elim:'¡Quedaste eliminado!',champ:'¡Ganaste! Premio',hn:['Carta Alta','Pareja','Doble Pareja','Trío','Escalera','Color','Full House','Póker','Escalera de Color']}
 };
-let L='pt',bal=100,mode=3,buy=1,N=3,G,S,prize=0,cur='lobby';
+let L='pt',bal=(()=>{try{const n=Number(localStorage.getItem('iuPokerDemoBalance'));return Number.isFinite(n)&&n>=0?n:100}catch(e){return 100}})(),mode=3,buy=1,N=3,G,S,prize=0,cur='lobby';
 let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0,tbFill=null;
 function resetTimebank(){if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null}
 function syncTimebank(){
@@ -1020,7 +1031,7 @@ function syncTimebank(){
 try{L=localStorage.getItem('lang')||'pt'}catch(e){}
 if(!T[L])L='pt';
 const fmt$=n=>'$'+n.toLocaleString('en-US'),JM=()=>mode==3?10000:20000;
-function updBal(){document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(bal))}
+function updBal(){try{localStorage.setItem('iuPokerDemoBalance',String(bal))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(bal))}
 function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('lang',L)}catch(e){}applyLang()}
 function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)renderOld()}
 
@@ -1056,7 +1067,7 @@ function show(id) {
 /* ---------- LOBBY + WHEEL ---------- */
 let selectedBuy=1,selectedMode=3;
 function lobby(){
- if(bal<1)bal=20;show('lobby');$('end').style.display='none';updBal();
+ show('lobby');$('end').style.display='none';updBal();
  const levels=[1,3,5,10,20,50,100,250,500];
  $('cards').innerHTML=levels.flatMap(b=>[3,6].map(m=>{
   const sel=selectedBuy===b&&selectedMode===m;
@@ -1066,12 +1077,14 @@ function lobby(){
  })).join('');
  document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
 }
-function selectLevel(b,m){if(bal<b){alert('Saldo insuficiente para este buy-in.');return}selectedBuy=b;selectedMode=m;mode=m;lobby()}
-function startSelected(){if(bal<selectedBuy){alert('Saldo insuficiente para este buy-in.');return}mode=selectedMode;spin(selectedBuy)}
+function selectLevel(b,m){if(bal<b){alert('Saldo demo insuficiente para este buy-in.');return}selectedBuy=b;selectedMode=m;mode=m;lobby()}
+function startSelected(){startDemo()}
+function startDemo(){if(bal<selectedBuy){alert('Saldo da conta demo insuficiente. Escolha um buy-in menor.');return}mode=selectedMode;spin(selectedBuy)}
+function openRealMode(){alert('O modo com dinheiro real está temporariamente indisponível. Ele só será liberado após validação do saldo real e da entrada pelo servidor. O saldo demo nunca será usado como dinheiro real.');}
 function setMode(m){mode=m;selectedMode=m;lobby()}
 function lobbyInfo(kind,el){
  if(el){document.querySelectorAll('.lobby-tab').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
- const msgs={prize:'A premiação é definida pela roleta antes de cada partida. Os multiplicadores aparecem no giro.',gold:'Desafio de Ouro Diário: esta área ainda não está conectada ao jogo.',about:'Spin & Gold: torneio rápido de poker em que o prêmio é definido por um multiplicador antes da partida.',insurance:'O seguro ainda não está implementado no jogo. Por enquanto, ambos os botões iniciam a partida sem seguro.'};
+ const msgs={prize:'A premiação é definida pela roleta antes de cada partida. Os multiplicadores aparecem no giro.',gold:'Desafio de Ouro Diário: esta área ainda não está conectada ao jogo.',about:'Spin & Gold: torneio rápido de poker em que o prêmio é definido por um multiplicador antes da partida.',insurance:'Esta versão oferece somente partidas em conta demo. O modo com dinheiro real permanece bloqueado até a carteira e a autorização das partidas serem validadas no servidor.'};
  if(kind!=='game')alert(msgs[kind]||'Informações do IU POKER.');
 }
 function buildWheel(){
