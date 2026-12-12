@@ -65,8 +65,8 @@
     });
   }
   function validCPF(value) {
-    const cpf = String(value || '').replace(/\\D/g, '');
-    if (!/^\\d{11}$/.test(cpf) || /^(\\d)\\1{10}$/.test(cpf)) return false;
+    const cpf = String(value || '').replace(/\D/g, '');
+    if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
     for (let digit = 9; digit <= 10; digit++) {
       let sum = 0;
       for (let i = 0; i < digit; i++) sum += Number(cpf[i]) * (digit + 1 - i);
@@ -76,7 +76,7 @@
     return true;
   }
   function maskCPF(cpf) {
-    const digits = String(cpf || '').replace(/\\D/g, '');
+    const digits = String(cpf || '').replace(/\D/g, '');
     return digits.length === 11 ? '***.***.***-' + digits.slice(-2) : '';
   }
   async function refreshIdentity() {
@@ -104,7 +104,7 @@
   }
   async function saveIdentityCPF() {
     if (busy) return;
-    const cpf = ($('iu-profile-cpf')?.value || '').replace(/\\D/g, '');
+    const cpf = ($('iu-profile-cpf')?.value || '').replace(/\D/g, '');
     if (!validCPF(cpf)) return message('Informe um CPF válido com 11 números.', true);
     if (!session?.access_token) return message('Entre na sua conta primeiro.', true);
     setBusy(true);
@@ -170,10 +170,8 @@
       const user = await currentUser();
       if (!user || !session?.access_token) return message('Entre na sua conta antes de depositar.', true);
       const amount = Number($('iu-deposit-amount')?.value);
-      const cpfCnpj = $('iu-deposit-cpf')?.value || '';
       if (!Number.isFinite(amount) || amount < 5 || amount > 5000) return message('O depósito deve ser entre R$ 5,00 e R$ 5.000,00.', true);
-      const documento = cpfCnpj.replace(/\D/g, '');
-      if (documento.length !== 11 && documento.length !== 14) return message('Informe o CPF (11 números) ou CNPJ (14 números) do titular.', true);
+      if (!await refreshIdentity()) return message('Cadastre seu CPF no perfil antes de depositar.', true);
       // Abre a guia durante o clique para evitar bloqueio de pop-up no navegador.
       paymentTab = window.open('about:blank', '_blank');
       setBusy(true);
@@ -281,6 +279,8 @@
     const phone = ($('iu-auth-phone')?.value || '').trim();
     const email = ($('iu-auth-email')?.value || '').trim().toLowerCase();
     const password = $('iu-auth-password')?.value || '';
+    const cpf = ($('iu-auth-cpf')?.value || '').replace(/\D/g, '');
+    if (!validCPF(cpf)) return message('Informe um CPF válido com 11 números.', true);
     if (full_name.length < 2) return message('Informe seu nome completo.', true);
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message('Informe um e-mail válido.', true);
     if (password.length < 8) return message('A senha precisa ter pelo menos 8 caracteres.', true);
@@ -335,7 +335,7 @@
     setBusy(false);
   }
   function initializeAuth() {
-    ['iu-auth-cpf','iu-profile-cpf'].forEach(id => $(id)?.addEventListener('input', e => { const v=e.target.value.replace(/\\D/g,'').slice(0,11); e.target.value=v.replace(/(\\d{3})(\\d)/,'$1.$2').replace(/(\\d{3})(\\d)/,'$1.$2').replace(/(\\d{3})(\\d{1,2})$/,'$1-$2'); }));
+    ['iu-auth-cpf','iu-profile-cpf'].forEach(id => $(id)?.addEventListener('input', e => { const v=e.target.value.replace(/\D/g,'').slice(0,11); e.target.value=v.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2'); }));
     $('iu-auth-logout')?.addEventListener('click', signOut);
     $('iu-auth-go-signup')?.addEventListener('click', () => showAuthPanel('iu-auth-register'));
     $('iu-auth-go-login')?.addEventListener('click', () => {
@@ -345,6 +345,8 @@
     $('iu-auth-back-register')?.addEventListener('click', () => showAuthPanel('iu-auth-login-panel'));
     $('iu-auth-back-login')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
+    $('iu-save-cpf')?.addEventListener('click', saveIdentityCPF);
+    $('iu-request-withdrawal')?.addEventListener('click', requestWithdrawal);
     $('iu-save-cpf')?.addEventListener('click', saveIdentityCPF);
     $('iu-request-withdrawal')?.addEventListener('click', requestWithdrawal);
     $('iu-copy-pix')?.addEventListener('click', async () => {
@@ -362,6 +364,7 @@
     initializeAuth();
   }
   window.openDepositForm = openDepositForm;
+  window.openWithdrawForm = openWithdrawForm;
   window.openWithdrawForm = openWithdrawForm;
   window.IUPokerAuth = {
     getAccessToken: () => session?.access_token || null,
