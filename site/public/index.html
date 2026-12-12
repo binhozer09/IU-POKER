@@ -2183,6 +2183,8 @@ async function iuPokerStartRealMatch(){
    iuPokerApplyServerState(started.state);
    window.IUPokerAuth?.refresh?.();
   }catch(e){
+   const recovered=await iuPokerServerRequest('state',{match_id:matchId}).catch(()=>null);
+   if(recovered?.state){iuPokerApplyServerState(recovered.state);return}
    await iuPokerServerRequest('cancel',{match_id:matchId}).catch(()=>{});
    iuPokerRealMatchId=null;throw e;
   }
@@ -2192,7 +2194,13 @@ async function iuPokerStartRealMatch(){
 async function iuPokerSendMove(kind,to){
  if(iuPokerServerBusy||!iuPokerRealMatchId)return;iuPokerServerBusy=true;
  try{const result=await iuPokerServerRequest('action',{match_id:iuPokerRealMatchId,move:kind,to});iuPokerApplyServerState(result.state);}
- catch(e){alert(e.message||'Não foi possível enviar sua jogada.');}
+ catch(e){
+  if(String(e.message||'').includes('CONFLICT')){
+   const latest=await iuPokerServerRequest('state',{match_id:iuPokerRealMatchId}).catch(()=>null);
+   if(latest?.state){iuPokerApplyServerState(latest.state);return}
+  }
+  alert(e.message||'Não foi possível enviar sua jogada.');
+ }
  finally{iuPokerServerBusy=false;}
 }
 function selectLevel(b,m){
