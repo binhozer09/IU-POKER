@@ -49,7 +49,7 @@ namespace IUPoker.Core
         public int CurrentPlayerIndex { get; private set; }
         public int GetCallAmount(int playerIndex) => Math.Max(0, currentBet - players[playerIndex].CurrentBet);
         public int GetMinimumRaiseTo() => currentBet + lastFullRaise;
-        public bool CanRaise(int playerIndex) => !players[playerIndex].Folded && !players[playerIndex].AllIn && players[playerIndex].Chips > GetCallAmount(playerIndex) && players[playerIndex].CurrentBet + players[playerIndex].Chips > currentBet && players.Where((p, i) => i != playerIndex && !p.Folded && !p.AllIn).Any();
+        public bool CanRaise(int playerIndex) => !players[playerIndex].Folded && !players[playerIndex].AllIn && !actedThisStreet[playerIndex] && players[playerIndex].Chips > GetCallAmount(playerIndex) && players[playerIndex].CurrentBet + players[playerIndex].Chips > currentBet && players.Where((p, i) => i != playerIndex && !p.Folded && !p.AllIn).Any();
         public bool IsHandComplete => Street == BettingStreet.Complete;
 
         public PokerTable(IEnumerable<PokerPlayer> seatedPlayers, int smallBlind, int bigBlind)
@@ -115,6 +115,8 @@ namespace IUPoker.Core
             if (player.Folded || player.AllIn) throw new InvalidOperationException("Jogador não pode agir.");
             int toCall = Math.Max(0, currentBet - player.CurrentBet);
             int previousBet = currentBet;
+            if ((action == PlayerActionType.Bet || action == PlayerActionType.Raise) && actedThisStreet[playerIndex])
+                throw new InvalidOperationException("Um all-in curto não reabre o direito de aumentar para quem já agiu.");
 
             switch (action)
             {
