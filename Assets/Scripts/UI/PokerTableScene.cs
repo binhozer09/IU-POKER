@@ -33,35 +33,49 @@ namespace IUPoker.UI
         {
             var canvasObject=new GameObject("IU Poker Canvas",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster),typeof(Image));
             var canvas=canvasObject.GetComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-            canvasObject.GetComponent<Image>().color=dark;
-            var scaler=canvasObject.GetComponent<CanvasScaler>(); scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution=new Vector2(1080,1920);
+            canvasObject.GetComponent<Image>().color=new Color(.018f,.025f,.035f);
+            var scaler=canvasObject.GetComponent<CanvasScaler>(); scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution=new Vector2(1080,1920); scaler.matchWidthOrHeight=.5f;
             if(EventSystem.current==null)new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
             var root=canvasObject.GetComponent<RectTransform>();
-            MakeText(root,"IU POKER",new Vector2(.5f,.965f),new Vector2(700,65),42,gold,FontStyle.Bold);
-            MakeText(root,"TEXAS HOLD'EM  •  MESA LOCAL • 6 LUGARES",new Vector2(.5f,.925f),new Vector2(850,42),17,Color.white,FontStyle.Bold);
-            var tablePanel=MakePanel(root,"Mesa externa",new Vector2(.5f,.535f),new Vector2(1030,1120),new Color(.40f,.27f,.12f));
-            var feltPanel=MakePanel(tablePanel,"Feltro",new Vector2(.5f,.5f),new Vector2(990,1080),felt);
-            MakeText(feltPanel,"IU",new Vector2(.5f,.52f),new Vector2(180,100),65,new Color(1,1,1,.10f),FontStyle.Bold);
-            var positions=new[]{new Vector2(.18f,.17f),new Vector2(.12f,.78f),new Vector2(.5f,.88f),new Vector2(.88f,.78f),new Vector2(.82f,.17f),new Vector2(.5f,.10f)};
+
+            MakeText(root,"IU POKER",new Vector2(.5f,.965f),new Vector2(600,64),38,gold,FontStyle.Bold);
+            MakeText(root,"TEXAS HOLD’EM",new Vector2(.5f,.928f),new Vector2(500,34),17,new Color(.78f,.82f,.84f),FontStyle.Bold);
+            MakeText(root,"MESA PRIVADA  •  6 JOGADORES",new Vector2(.5f,.900f),new Vector2(600,28),12,new Color(.48f,.58f,.57f),FontStyle.Normal);
+
+            var shadow=MakeOval(root,"Sombra da mesa",new Vector2(.5f,.535f),new Vector2(1030,1110),new Color(0,0,0,.55f));
+            shadow.anchoredPosition+=new Vector2(0,-18);
+            var rail=MakeOval(root,"Borda premium",new Vector2(.5f,.545f),new Vector2(1030,1110),new Color(.34f,.22f,.10f));
+            var tablePanel=MakeOval(root,"Mesa de poker",new Vector2(.5f,.545f),new Vector2(990,1070),new Color(.055f,.075f,.07f));
+            var feltPanel=MakeOval(root,"Feltro verde",new Vector2(.5f,.545f),new Vector2(940,1020),new Color(.025f,.255f,.155f));
+            MakeOval(feltPanel,"Centro do feltro",new Vector2(.5f,.5f),new Vector2(760,820),new Color(.03f,.285f,.17f));
+            MakeText(feltPanel,"IU",new Vector2(.5f,.52f),new Vector2(240,140),104,new Color(1,1,1,.055f),FontStyle.Bold);
+
+            var positions=new[]{new Vector2(.18f,.20f),new Vector2(.13f,.76f),new Vector2(.5f,.86f),new Vector2(.87f,.76f),new Vector2(.82f,.20f),new Vector2(.5f,.10f)};
             for(int i=0;i<6;i++)
             {
-                seatLabels[i]=MakeText(feltPanel,"LUGAR "+(i+1),positions[i],new Vector2(270,58),15,i==0?gold:Color.white,FontStyle.Bold);
+                var seat=MakePanel(feltPanel,"Assento "+(i+1),positions[i]+new Vector2(0,.035f),new Vector2(270,118),new Color(.018f,.045f,.045f,.94f));
+                var avatar=MakeOval(seat,"Avatar",new Vector2(.18f,.55f),new Vector2(76,76),i==0?new Color(.72f,.48f,.19f):new Color(.16f,.22f,.25f));
+                MakeText(avatar,i==0?"EU":(i+1).ToString(),new Vector2(.5f,.5f),new Vector2(70,70),22,Color.white,FontStyle.Bold);
+                seatLabels[i]=MakeText(seat,i==0?"VOCÊ":"JOGADOR "+i,new Vector2(.64f,.67f),new Vector2(170,36),14,i==0?gold:Color.white,FontStyle.Bold);
+                MakeText(seat,"●  ONLINE",new Vector2(.64f,.30f),new Vector2(160,26),10,new Color(.40f,.78f,.57f),FontStyle.Bold);
                 for(int c=0;c<2;c++)
-                    seatCards[i,c]=MakeCard(feltPanel,"■",positions[i]+new Vector2((c==0?-.045f:.045f),i==0?-.065f:.065f),new Vector2(72,100),false);
+                    seatCards[i,c]=MakeCard(feltPanel,"■",positions[i]+new Vector2((c==0?-.038f:.038f),i==0?.105f:-.075f),new Vector2(67,94),false);
             }
-            potText=MakeText(feltPanel,"POTE 0",new Vector2(.5f,.62f),new Vector2(450,55),25,Color.white,FontStyle.Bold);
-            for(int i=0;i<5;i++)board.Add(MakeCard(feltPanel,"?",new Vector2(.5f+(i-2)*.105f,.47f),new Vector2(88,128),false));
-            statusText=MakeText(feltPanel,"Preparando mesa…",new Vector2(.5f,.34f),new Vector2(720,60),18,Color.white,FontStyle.Bold);
 
-            var controls=MakePanel(root,"Controles",new Vector2(.5f,.105f),new Vector2(1010,330),new Color(.07f,.085f,.09f));
-            chipsText=MakeText(controls,"SUAS FICHAS 5.000",new Vector2(.5f,.85f),new Vector2(500,45),20,gold,FontStyle.Bold);
-            betInfoText=MakeText(controls,"BLINDS 10 / 20",new Vector2(.5f,.68f),new Vector2(500,38),14,Color.white,FontStyle.Normal);
-            foldButton=MakeButton(controls,"DESISTIR",new Vector2(.12f,.25f),new Color(.62f,.12f,.15f),OnFold);
-            checkCallButton=MakeButton(controls,"PASSAR",new Vector2(.37f,.25f),new Color(.12f,.34f,.68f),OnCheckCall);
-            raiseButton=MakeButton(controls,"AUMENTAR",new Vector2(.62f,.25f),new Color(.08f,.48f,.25f),OnRaise);
-            allInButton=MakeButton(controls,"ALL-IN",new Vector2(.87f,.25f),new Color(.48f,.25f,.08f),OnAllIn);
-            nextButton=MakeButton(root,"NOVA MÃO",new Vector2(.5f,.025f),gold,StartHand);nextButton.gameObject.SetActive(false);
-            MakeText(root,"FICHAS FICTÍCIAS • PROTÓTIPO LOCAL",new Vector2(.5f,.002f),new Vector2(700,28),10,new Color(.65f,.68f,.68f),FontStyle.Normal);
+            var potPlate=MakePanel(feltPanel,"Placa do pote",new Vector2(.5f,.635f),new Vector2(300,66),new Color(.015f,.07f,.055f,.92f));
+            potText=MakeText(potPlate,"POTE  0",new Vector2(.5f,.5f),new Vector2(290,58),24,new Color(.96f,.83f,.48f),FontStyle.Bold);
+            for(int i=0;i<5;i++)board.Add(MakeCard(feltPanel,"?",new Vector2(.5f+(i-2)*.092f,.49f),new Vector2(82,116),false));
+            statusText=MakeText(feltPanel,"AGUARDANDO SUA JOGADA",new Vector2(.5f,.355f),new Vector2(650,46),16,new Color(.93f,.91f,.80f),FontStyle.Bold);
+
+            var info=MakePanel(root,"Painel de informações",new Vector2(.5f,.205f),new Vector2(950,104),new Color(.045f,.06f,.07f));
+            chipsText=MakeText(info,"SUAS FICHAS  5.000",new Vector2(.27f,.62f),new Vector2(420,42),20,gold,FontStyle.Bold);
+            betInfoText=MakeText(info,"BLINDS 10 / 20  •  MÃO 1",new Vector2(.73f,.62f),new Vector2(440,42),15,Color.white,FontStyle.Bold);
+            var controls=MakePanel(root,"Controles de ação",new Vector2(.5f,.092f),new Vector2(980,230),new Color(.035f,.047f,.058f));
+            foldButton=MakeButton(controls,"FOLD",new Vector2(.13f,.57f),new Color(.55f,.12f,.15f),OnFold);
+            checkCallButton=MakeButton(controls,"CHECK",new Vector2(.375f,.57f),new Color(.13f,.32f,.52f),OnCheckCall);
+            raiseButton=MakeButton(controls,"RAISE",new Vector2(.625f,.57f),new Color(.10f,.43f,.26f),OnRaise);
+            allInButton=MakeButton(controls,"ALL-IN",new Vector2(.87f,.57f),new Color(.60f,.34f,.10f),OnAllIn);
+            nextButton=MakeButton(root,"PRÓXIMA MÃO",new Vector2(.5f,.025f),gold,StartHand);nextButton.gameObject.SetActive(false);
         }
 
         private void CreatePlayers()
@@ -72,10 +86,34 @@ namespace IUPoker.UI
             table=new PokerTable(players,10,20);
         }
 
+        private static Sprite circleSprite;
+        private static Sprite roundedSprite;
+        private Sprite ShapeSprite(bool oval)
+        {
+            if(oval && circleSprite!=null)return circleSprite;
+            if(!oval && roundedSprite!=null)return roundedSprite;
+            const int n=128;var tex=new Texture2D(n,n,TextureFormat.RGBA32,false);tex.wrapMode=TextureWrapMode.Clamp;
+            for(int y=0;y<n;y++)for(int x=0;x<n;x++)
+            {
+                float px=(x+.5f)/n,py=(y+.5f)/n;bool inside;
+                if(oval){float dx=(px-.5f)/.48f,dy=(py-.5f)/.48f;inside=dx*dx+dy*dy<=1f;}
+                else{float dx=Mathf.Abs(px-.5f)-.43f,dy=Mathf.Abs(py-.5f)-.43f;inside=(dx<=0&&dy<=0)||(dx>0&&dy>0&&dx*dx+dy*dy<=.07f*.07f)|| (dx>0&&dy<=0)||(dy>0&&dx<=0);}
+                tex.SetPixel(x,y,inside?Color.white:Color.clear);
+            }
+            tex.Apply();var sprite=Sprite.Create(tex,new Rect(0,0,n,n),new Vector2(.5f,.5f),100);
+            if(oval)circleSprite=sprite;else roundedSprite=sprite;return sprite;
+        }
+        private RectTransform MakeOval(RectTransform parent,string name,Vector2 anchor,Vector2 size,Color color)
+        {
+            var go=new GameObject(name,typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
+            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=size;
+            var img=go.GetComponent<Image>();img.sprite=ShapeSprite(true);img.color=color;img.type=Image.Type.Simple;return rt;
+        }
         private RectTransform MakePanel(RectTransform parent,string name,Vector2 anchor,Vector2 size,Color color)
         {
             var go=new GameObject(name,typeof(RectTransform),typeof(Image));go.transform.SetParent(parent,false);
-            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=size;go.GetComponent<Image>().color=color;return rt;
+            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=size;
+            var img=go.GetComponent<Image>();img.sprite=ShapeSprite(false);img.color=color;return rt;
         }
         private Text MakeText(RectTransform parent,string value,Vector2 anchor,Vector2 size,int fontSize,Color color,FontStyle style)
         {
@@ -85,16 +123,18 @@ namespace IUPoker.UI
         }
         private Text MakeCard(RectTransform parent,string value,Vector2 anchor,Vector2 size,bool face)
         {
-            var panel=MakePanel(parent,"Carta",anchor,size,face?Color.white:new Color(.07f,.12f,.20f));
-            var t=MakeText(panel,value,new Vector2(.5f,.5f),size,27,face?CardColor(value):gold,FontStyle.Bold);return t;
+            var panel=MakePanel(parent,"Carta",anchor,size,face?Color.white:new Color(.045f,.095f,.15f));
+            var t=MakeText(panel,value,new Vector2(.5f,.5f),size,28,face?CardColor(value):new Color(.92f,.76f,.42f),FontStyle.Bold);
+            t.resizeTextForBestFit=true;t.resizeTextMinSize=16;t.resizeTextMaxSize=32;return t;
         }
         private Color CardColor(string value)=>value.Contains("♥")||value.Contains("♦")?new Color(.78f,.08f,.10f):new Color(.08f,.08f,.09f);
         private Button MakeButton(RectTransform parent,string label,Vector2 anchor,Color color,UnityEngine.Events.UnityAction action)
         {
             var go=new GameObject(label,typeof(RectTransform),typeof(Image),typeof(Button));go.transform.SetParent(parent,false);
-            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=new Vector2(220,88);
-            go.GetComponent<Image>().color=color;var b=go.GetComponent<Button>();b.onClick.AddListener(action);
-            var t=MakeText(rt,label,new Vector2(.5f,.5f),new Vector2(210,76),15,Color.white,FontStyle.Bold);return b;
+            var rt=go.GetComponent<RectTransform>();rt.anchorMin=rt.anchorMax=anchor;rt.sizeDelta=new Vector2(220,92);
+            var image=go.GetComponent<Image>();image.sprite=ShapeSprite(false);image.color=color;
+            var b=go.GetComponent<Button>();b.targetGraphic=image;b.onClick.AddListener(action);
+            var t=MakeText(rt,label,new Vector2(.5f,.5f),new Vector2(210,80),16,Color.white,FontStyle.Bold);t.resizeTextForBestFit=true;t.resizeTextMinSize=12;t.resizeTextMaxSize=18;return b;
         }
 
         private void StartHand()
@@ -280,7 +320,7 @@ namespace IUPoker.UI
         private void SetActions(bool enabled){foldButton.interactable=enabled;checkCallButton.interactable=enabled;raiseButton.interactable=enabled;allInButton.interactable=enabled&&players[0].Chips>0;}
         private void ShowCard(Text target,string value)
         {
-            target.text=value;target.color=value=="?"||value=="■"?gold:CardColor(value);
+            target.text=value;target.color=value=="?"||value=="■"?new Color(.96f,.78f,.40f):CardColor(value);var image=target.transform.parent.GetComponent<Image>();if(image!=null)image.color=value=="?"||value=="■"?new Color(.045f,.095f,.15f):Color.white;
             target.transform.localScale=Vector3.zero;StartCoroutine(Flip(target));
         }
         private IEnumerator Flip(Text target)
