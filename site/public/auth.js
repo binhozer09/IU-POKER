@@ -123,34 +123,14 @@
     finally { setBusy(false); }
   }
   async function requestWithdrawal() {
-    if (busy) return;
-    if (!session?.access_token) return message('Entre na sua conta antes de sacar.', true);
+    const status = $('iu-withdraw-status');
+    if (!session?.access_token) return message('Entre na sua conta antes de solicitar um saque.', true);
     if (!await refreshIdentity()) {
       if ($('iu-identity-panel')) $('iu-identity-panel').hidden = false;
       return message('Cadastre seu CPF para usar como chave Pix de saque.', true);
     }
-    const amount = Number($('iu-withdraw-amount')?.value);
-    if (!Number.isFinite(amount) || amount <= 0) return message('Informe um valor de saque válido.', true);
-    setBusy(true);
-    const status = $('iu-withdraw-status');
-    if (status) status.textContent = 'Validando saldo e preparando a transferência Pix...';
-    try {
-      const response = await fetch(SUPABASE_URL + '/functions/v1/asaas-withdraw-pix', {
-        method: 'POST',
-        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível solicitar o saque.');
-      if (status) status.textContent = 'Saque solicitado. A transferência Pix está ' + (data.status || 'em processamento') + '.';
-      if ($('iu-withdraw-amount')) $('iu-withdraw-amount').value = '';
-      const user = await currentUser();
-      if (user) await refreshWallet(user);
-      message('Solicitação de saque registrada. A confirmação chega após o retorno do Asaas.');
-    } catch (e) {
-      if (status) status.textContent = e.message;
-      message(e.message, true);
-    } finally { setBusy(false); }
+    if (status) status.textContent = 'CPF identificado. O saque automático ainda depende da liberação de transferências Pix na conta Asaas (permissão TRANSFER:WRITE). Nenhum valor foi debitado.';
+    message('A chave Pix CPF está vinculada. Falta habilitar a permissão de transferências no Asaas para ativar os saques automáticos.', true);
   }
   function openWithdrawForm() {
     if (!session?.access_token) {
