@@ -1551,7 +1551,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 </style>
 <style id="iu-poker-mini-table-style">
 #gameOld.iu-table-mini{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:10000!important;display:block!important;background:transparent!important;pointer-events:none!important}
-#gameOld.iu-table-mini iframe{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;width:142px!important;height:218px!important;border:2px solid #d8b45e!important;border-radius:16px!important;box-shadow:0 8px 28px #000d!important;z-index:10001!important;pointer-events:none!important;background:#090a0c!important}
+#gameOld.iu-table-mini iframe{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;width:min(38vw,170px)!important;height:min(48vh,250px)!important;min-width:126px!important;min-height:190px!important;border:2px solid #d8b45e!important;border-radius:16px!important;box-shadow:0 8px 28px #000d!important;z-index:10001!important;pointer-events:auto!important;background:#090a0c!important;cursor:pointer!important}
 /* A mesa principal fica no iframe; o conteúdo legado não aparece por baixo ao minimizar. */
 #gameOld.iu-table-mini>.app-viewport{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #iuPokerRestoreTable{display:none;position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:142px;height:218px;z-index:10002;border:2px solid #e4c477;border-radius:16px;background:#080a0dcc;color:#fff;font:800 13px system-ui;letter-spacing:.4px;text-align:center;place-items:center;padding:14px;box-shadow:0 8px 28px #000d}
@@ -2131,12 +2131,16 @@ function iuPokerRestoreTable(){
  show('game');
 }
 window.addEventListener('message',event=>{
- if(event.origin!==location.origin||!event.data||event.data.type!=='IU_POKER_MINIMIZE_TABLE')return;
- // O MESMO botão Minimizar da mesa abre a janela independente e recolhe a mesa no lobby.
- const popup=iuPokerOpenIndependentTable();
- if(popup)iuPokerMinimizeTable();
- else alert('O navegador bloqueou a janela da mesa. Permita pop-ups e toque em Minimizar novamente.');
+ if(event.origin!==location.origin||!event.data)return;
+ if(event.data.type==='IU_POKER_MINIMIZE_TABLE'){iuPokerMinimizeTable();return}
+ if(event.data.type==='IU_POKER_RESTORE_TABLE'){iuPokerRestoreTable();return}
+ if(event.data.type==='IU_POKER_SAVED_TABLE_STATUS'&&event.data.active&&!IU_POKER_POPUP_MODE){iuPokerTableMinimized=true;show('lobby')}
 });
+const iuPokerEmbeddedTable=document.querySelector('#gameOld iframe');
+if(iuPokerEmbeddedTable){
+ iuPokerEmbeddedTable.addEventListener('load',()=>{try{iuPokerEmbeddedTable.contentWindow.postMessage({type:'IU_POKER_CHECK_SAVED_TABLE'},location.origin)}catch(e){}});
+ setTimeout(()=>{try{iuPokerEmbeddedTable.contentWindow.postMessage({type:'IU_POKER_CHECK_SAVED_TABLE'},location.origin)}catch(e){}},500);
+}
 /* ---------- LOBBY + WHEEL ---------- */
 let selectedBuy=1,selectedMode=3;
 function lobby(){
