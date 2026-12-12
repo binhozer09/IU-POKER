@@ -51,6 +51,52 @@
       b.style.opacity = value ? '.6' : '1';
     });
   }
+  async function createPixDeposit() {
+    if (busy) return;
+    try {
+      const user = await currentUser();
+      if (!user || !session?.access_token) return message('Entre na sua conta antes de depositar.', true);
+      const amount = Number($('iu-deposit-amount')?.value);
+      const cpfCnpj = $('iu-deposit-cpf')?.value || '';
+      if (!Number.isFinite(amount) || amount < 5 || amount > 5000) return message('O depósito deve ser entre R$ 5,00 e R$ 5.000,00.', true);
+      if (cpfCnpj.replace(/\\D/g, '').length !== 11) return message('Informe o CPF do titular com 11 números.', true);
+      setBusy(true);
+      message('Conectando ao Asaas e gerando seu Pix...');
+      const response = await fetch(SUPABASE_URL + '/functions/v1/asaas-create-pix', {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: 'Bearer ' + session.access_token,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ amount, cpfCnpj })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível gerar o Pix.');
+      if ($('iu-pix-qr')) {
+        $('iu-pix-qr').src = data.qrCodeDataUri || '';
+        $('iu-pix-qr').hidden = !data.qrCodeDataUri;
+      }
+      if ($('iu-pix-payload')) $('iu-pix-payload').value = data.pixPayload || '';
+      if ($('iu-pix-result')) $('iu-pix-result').hidden = false;
+      if ($('iu-pix-expiry')) $('iu-pix-expiry').textContent = data.expiresAt ? 'Expira em: ' + new Date(data.expiresAt).toLocaleString('pt-BR') : 'Pix gerado. Pague pelo QR Code ou pelo código copia e cola.';
+      message('Pix gerado. O saldo só será liberado após a confirmação do Asaas.');
+    } catch (e) {
+      message(e.message || 'Falha ao gerar Pix.', true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  function openDepositForm() {
+    if (!session?.access_token) {
+      message('Crie sua conta ou entre antes de fazer um depósito.', true);
+      $('iu-auth-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const panel = $('iu-deposit-panel');
+    if (panel) panel.hidden = false;
+    $('iu-deposit-amount')?.focus();
+  }
   function showSignedOut() {
     const signed = $('iu-auth-signed');
     const form = $('iu-auth-form');
@@ -59,7 +105,7 @@
     const id = $('profile-user-id');
     if (id) id.textContent = 'Entre ou crie sua conta';
     const wallet = document.querySelector('.profile-wallet');
-    if (wallet) wallet.textContent = 'Carteira: aguardando autenticação';
+    if (wallet) wallet.textContent = 'Carteira: aguardando autenticação';\n    if ($('iu-deposit-panel')) $('iu-deposit-panel').hidden = true;
   }
   function showSignedIn(user) {
     const signed = $('iu-auth-signed');
@@ -138,13 +184,13 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('iu-auth-signup')?.addEventListener('click', signUp);
     $('iu-auth-login')?.addEventListener('click', signIn);
-    $('iu-auth-logout')?.addEventListener('click', signOut);
+    $('iu-auth-logout')?.addEventListener('click', signOut);\n    $('iu-create-pix')?.addEventListener('click', createPixDeposit);\n    $('iu-copy-pix')?.addEventListener('click', async () => {\n      const value = $('iu-pix-payload')?.value || '';\n      if (!value) return message('Código Pix ainda não disponível.', true);\n      try { await navigator.clipboard.writeText(value); message('Código Pix copiado.'); }\n      catch (_) { $('iu-pix-payload')?.select(); message('Selecione e copie o código Pix.'); }\n    });
     loadSession();
     refreshUI();
   });
   window.IUPokerAuth = {
     getAccessToken: () => session?.access_token || null,
-    getUser: async () => currentUser(),
+    getUser: async () => currentUser(),\n    openDepositForm,
     refresh: refreshUI
   };
 })();
