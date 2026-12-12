@@ -2128,7 +2128,8 @@ function updateAccountHeader(){
  const wallet=document.querySelector('.profile-wallet');
  const walletText=wallet?.textContent||'';
  const walletReady=/Saldo:\s*R\$/i.test(walletText);
- if(balance)balance.textContent=walletReady?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'...';
+ const walletFailed=/^Saldo indisponível:/i.test(walletText);
+ if(balance)balance.textContent=walletReady?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):(walletFailed?'ERRO':'...');
  if(action)action.textContent=accountMode==='real'?'FAZER DEPÓSITO':'JOGAR GRÁTIS';
  if(learn){learn.setAttribute('aria-pressed',accountMode==='demo'?'true':'false');learn.style.opacity=accountMode==='demo'?'1':'.88'}
 }
