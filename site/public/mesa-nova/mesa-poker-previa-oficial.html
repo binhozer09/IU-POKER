@@ -1011,7 +1011,7 @@ async function bettingRound(startIdx){
    }
    acted.add(0);
   }else{
-   status(p.name+' pensando');startTimer(p.id,25000);await sleep(25000);stopTimers();
+   status(p.name+' pensando');startTimer(p.id,25000);await sleep(1600+Math.random()*2200);stopTimers();
    const dec=botDecision(p,toCall);
    if(dec.type==='fold'){p.folded=true;setAction(p.id,'Desistir','folded');}
    else if(dec.type==='raise'){
