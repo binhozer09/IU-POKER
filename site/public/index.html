@@ -25,10 +25,13 @@
         <div class="player-panel">
           <div class="player-summary"><div><small>SUA MÃO</small><div id="my-hole" class="my-hole"></div></div><div class="stack-info"><small>SUAS FICHAS</small><strong id="my-stack">5.000</strong></div></div>
           <div id="game-status" class="game-status" role="status">Distribuindo cartas…</div>
-          <div id="action-panel" class="action-panel">
-            <button id="fold" class="action-button secondary">DESISTIR</button>
-            <button id="check-call" class="action-button primary">CHECK</button>
-            <div class="raise-control"><label for="raise-slider">AUMENTAR ATÉ <b id="raise-number">40</b></label><input id="raise-slider" type="range" min="40" max="5000" step="10" value="40"><button id="raise-button" class="action-button secondary">AUMENTAR</button></div>
+          <div id="action-panel" class="action-panel gg-actions">
+            <button id="check-call" class="action-button gg-pass">PASSAR</button>
+            <button id="fold" class="action-button gg-fold">DESISTIR</button>
+            <button id="bet-10" class="action-button gg-bet" data-raise="10">APOSTAR 10</button>
+            <button id="bet-40" class="action-button gg-bet" data-raise="40">APOSTAR 40</button>
+            <button id="bet-100" class="action-button gg-raise" data-raise="100">AUMENTAR 100</button>
+            <div class="raise-control gg-custom"><label for="raise-slider">APOSTA · SELECIONAR VALOR <b id="raise-number">40</b></label><input id="raise-slider" type="range" min="20" max="5000" step="10" value="40"><button id="raise-button" class="action-button gg-custom-button">CONFIRMAR APOSTA</button></div>
             <button id="all-in" class="action-button allin">ALL-IN</button>
           </div>
           <div class="game-bottom"><div class="game-buttons"><button id="new-game" class="text-button">NOVA PARTIDA</button><button id="next-hand" class="next-button" hidden>PRÓXIMA MÃO →</button></div></div>
