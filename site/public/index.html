@@ -758,24 +758,27 @@ en:{pot:'Total Pot',first:'1st place',rea:'Reactions',lst:'Players',chk:'Check',
 es:{pot:'Bote Total',first:'1.er lugar',rea:'Reacciones',lst:'Lista',chk:'Pasar',cf:'Pasar / Retirarse',fold:'Retirarse',call:'Igualar',raise:'Subir',bet:'Apostar',all:'Todo dentro',pt:'Bote',won:'ganó',you:'Tú',pick:'Elige tu mesa',buyin:'Buy-in',upto:'Gana hasta',wait:'Esperando jugadores...',spin:'Girando la ruleta...',prz:'Premio',play:'Jugar',lobby:'Lobby',left:'Quedan',blinds:'Ciegas',elim:'¡Quedaste eliminado!',champ:'¡Ganaste! Premio',hn:['Carta Alta','Pareja','Doble Pareja','Trío','Escalera','Color','Full House','Póker','Escalera de Color']}
 };
 let L='pt',bal=100,mode=3,buy=1,N=3,G,S,prize=0,cur='lobby';
-let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0;
-function resetTimebank(){if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2}
+let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0,tbFill=null;
+function resetTimebank(){if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null}
 function syncTimebank(){
  const seat=(!S||S.over)?-1:S.turn,stage=(!S||S.over)?-1:S.stage;
- if(seat===tbSeat&&stage===tbStage)return;
- if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=seat;tbStage=stage;
- if(seat<0)return;
+ if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
+ if(seat<0){tbSeat=-1;tbStage=stage;tbFill=null;return}
+ const fill=document.querySelector('#gameOld #tb-fill-'+seat);
+ if(!fill){tbSeat=-2;tbStage=-2;tbFill=null;return}
+ if(seat===tbSeat&&stage===tbStage&&fill===tbFill)return;
+ tbSeat=seat;tbStage=stage;tbFill=fill;
  const duration=stage===0?10000:15000;
- const fill=document.querySelector('#gameOld #tb-fill-'+seat);if(!fill)return;
  tbStart=performance.now();
+ fill.style.width='100%';fill.classList.remove('warning','danger');
  const tick=now=>{
-  if(!S||S.over||S.turn!==seat||S.stage!==stage){tbFrame=0;return}
+  if(!S||S.over||S.turn!==seat||S.stage!==stage||tbFill!==fill){tbFrame=0;return}
   const left=Math.max(0,1-(now-tbStart)/duration);
   fill.style.width=(left*100)+'%';
   fill.classList.toggle('warning',left<=.5&&left>.25);
   fill.classList.toggle('danger',left<=.25);
   if(left<=0){
-   tbFrame=0;tbSeat=-2;tbStage=-2;
+   tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null;
    if(S&&S.turn===seat&&S.stage===stage&&!S.over){
     if(seat===0){if(S.cur>S.bet[0])act(0,'f');else act(0,'c')}
     else bot();
@@ -784,7 +787,6 @@ function syncTimebank(){
   }
   tbFrame=requestAnimationFrame(tick);
  };
- fill.style.width='100%';fill.classList.remove('warning','danger');
  tbFrame=requestAnimationFrame(tick);
 }
 try{L=localStorage.getItem('lang')||'pt'}catch(e){}
@@ -1033,6 +1035,7 @@ function renderOld(){
  bf.textContent=call>0?t.fold:t.cf;bc.textContent=call>0?t.call+' '+Math.min(call,S.st[0]):t.chk;
  bf.className=bc.className=my?'on':'';
  old$(' rs '.trim()).innerHTML=o.list.map((x,i)=>`<button class="${my&&o.b.can?'on':''} ${x.all?'all':''}" onclick="go('r',${i})"><span class="a"><span>${x.l}</span><span>${call>0?t.raise:t.bet}</span></span><b>${x.all?t.all+' ':''}${x.to}</b></button>`).join('');
+ syncTimebank();
 }
 lobby();
 </script>
