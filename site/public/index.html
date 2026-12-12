@@ -1685,6 +1685,288 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 </div>
 <script src="./auth.js?v=20261212-auth-gate1"></script>
 <script>
+
+    /**
+     * API DE CONTROLE VISUAL DA MESA (IU POKER)
+     * Sem simulação demonstrativa embutida: pronta para ser conectada
+     * diretamente aos eventos reais do servidor/engine do jogo.
+     */
+    const PokerTableUI = (() => {
+      let timerInterval = null;
+
+      const DEALER_COORDS = {
+        0: { top: "14%", left: "58%" },
+        1: { top: "32%", left: "76%" },
+        2: { top: "64%", left: "76%" },
+        3: { top: "78%", left: "34%" },
+        4: { top: "64%", left: "20%" },
+        5: { top: "32%", left: "20%" }
+      };
+
+      function formatNumber(value) {
+        return Number(value || 0).toLocaleString("en-US");
+      }
+
+      function parseCard(code) {
+        const suitChar = code.slice(-1);
+        const rank = code.slice(0, -1);
+        const suitMap = {
+          "♠": "spades",
+          "♥": "hearts",
+          "♦": "diamonds",
+          "♣": "clubs"
+        };
+        return {
+          rank,
+          suit: suitChar,
+          className: suitMap[suitChar] || "spades"
+        };
+      }
+
+      function createCardElement(code) {
+        const c = parseCard(code);
+        const div = document.createElement("div");
+        div.className = `card ${c.className}`;
+        div.innerHTML = `
+          <div class="card-top">
+            <span>${c.rank}</span>
+            <small>${c.suit}</small>
+          </div>
+          <div class="card-center">${c.suit}</div>
+        `;
+        return div;
+      }
+
+      /**
+       * Renderiza ou atualiza os jogadores na mesa (0 a 5)
+       * Exemplo de objeto player:
+       * { id: 3, name: "Jogador", stack: 10000, vpip: 24, flag: "🇧🇷", avatar: "🧝‍♀️", status: "active", cards: ["A♠", "K♦"], showCards: true }
+       */
+      function renderPlayers(playersList) {
+        const container = document.getElementById("seatsContainer");
+        container.innerHTML = "";
+
+        playersList.forEach((p) => {
+          const seat = document.createElement("div");
+          seat.className = `seat seat-${p.id}`;
+          seat.id = `seat-${p.id}`;
+
+          const vpipClass = p.vpip >= 60 ? "hot" : p.vpip >= 30 ? "warm" : "";
+          const isSitout = p.status === "sitout";
+          const hasCards = Array.isArray(p.cards) && p.cards.length === 2;
+
+          seat.innerHTML = `
+            ${isSitout && p.sitTime ? `<div class="sitout-timer" id="sit-${p.id}">${p.sitTime}</div>` : ""}
+            <div class="win-banner" id="win-${p.id}">WIN</div>
+
+            <div class="hole-cards-back" id="back-${p.id}" style="display: ${hasCards && !p.showCards ? "flex" : "none"};">
+              <div class="mini-back"></div>
+              <div class="mini-back"></div>
+            </div>
+
+            <div class="hole-cards-open" id="open-${p.id}" style="display: ${hasCards && p.showCards ? "flex" : "none"};"></div>
+
+            <div class="avatar-ring">
+              <div class="avatar-img" id="avatar-${p.id}">${p.avatar || "👤"}</div>
+            </div>
+
+            <div class="player-plate">
+              <div class="plate-top">
+                <span class="vpip-badge ${vpipClass}">${p.vpip ?? 0}</span>
+                <span class="player-name">${isSitout ? "Sitting Out" : p.name}</span>
+                <span class="flag-icon">${p.flag || ""}</span>
+                <div class="action-overlay" id="act-${p.id}"></div>
+              </div>
+              <div class="plate-bottom" id="stack-${p.id}">${formatNumber(p.stack)}</div>
+              <div class="timer-bar-track">
+                <div class="timer-bar-fill" id="timer-${p.id}"></div>
+              </div>
+            </div>
+
+            <div class="seat-bet" id="bet-${p.id}">
+              <span class="chip-dot purple"></span>
+              <span id="betval-${p.id}">0</span>
+            </div>
+          `;
+
+          container.appendChild(seat);
+
+          if (hasCards) {
+            const openContainer = document.getElementById(`open-${p.id}`);
+            p.cards.forEach((code) => openContainer.appendChild(createCardElement(code)));
+          }
+        });
+      }
+
+      function updateStack(seatId, newStack) {
+        const el = document.getElementById(`stack-${seatId}`);
+        if (el) el.textContent = formatNumber(newStack);
+      }
+
+      function updatePot(totalPot, centerChipsAmount = null) {
+        document.getElementById("potAmount").textContent = formatNumber(totalPot);
+        const centerBox = document.getElementById("centerChips");
+        if (centerChipsAmount !== null && centerChipsAmount > 0) {
+          centerBox.style.display = "flex";
+          document.getElementById("centerChipsVal").textContent = formatNumber(centerChipsAmount);
+        } else {
+          centerBox.style.display = "none";
+        }
+      }
+
+      function setBlindsText(text) {
+        document.getElementById("blindsLabel").textContent = text;
+      }
+
+      function setDealer(seatId) {
+        const btn = document.getElementById("dealerBtn");
+        const pos = DEALER_COORDS[seatId];
+        if (btn && pos) {
+          btn.style.top = pos.top;
+          btn.style.left = pos.left;
+          btn.style.right = "auto";
+        }
+      }
+
+      function setBoardCards(cardsArray) {
+        const board = document.getElementById("boardCards");
+        board.innerHTML = "";
+        (cardsArray || []).forEach((code) => {
+          board.appendChild(createCardElement(code));
+        });
+      }
+
+      function addBoardCard(code) {
+        const board = document.getElementById("boardCards");
+        board.appendChild(createCardElement(code));
+      }
+
+      function setPlayerCards(seatId, cardsArray, reveal = false) {
+        const backEl = document.getElementById(`back-${seatId}`);
+        const openEl = document.getElementById(`open-${seatId}`);
+        if (!backEl || !openEl) return;
+
+        openEl.innerHTML = "";
+        if (!cardsArray || cardsArray.length === 0) {
+          backEl.style.display = "none";
+          openEl.style.display = "none";
+          return;
+        }
+
+        cardsArray.forEach((code) => openEl.appendChild(createCardElement(code)));
+        backEl.style.display = reveal ? "none" : "flex";
+        openEl.style.display = reveal ? "flex" : "none";
+      }
+
+      function showPlayerAction(seatId, text, type = "call", betAmount = 0, autoHideMs = 1800) {
+        const actEl = document.getElementById(`act-${seatId}`);
+        if (!actEl) return;
+
+        actEl.textContent = text;
+        actEl.className = `action-overlay ${type}`;
+        actEl.style.display = "flex";
+
+        if (betAmount > 0) {
+          const betEl = document.getElementById(`bet-${seatId}`);
+          const betValEl = document.getElementById(`betval-${seatId}`);
+          if (betEl && betValEl) {
+            betValEl.textContent = formatNumber(betAmount);
+            betEl.style.display = "flex";
+          }
+        }
+
+        if (type === "fold") {
+          setPlayerCards(seatId, [], false);
+        }
+
+        if (autoHideMs > 0 && type !== "fold" && type !== "sitout") {
+          setTimeout(() => {
+            actEl.style.display = "none";
+          }, autoHideMs);
+        }
+      }
+
+      function clearSeatBets() {
+        document.querySelectorAll(".seat-bet").forEach((el) => {
+          el.style.display = "none";
+        });
+      }
+
+      function startTurnTimer(seatId, durationMs = 15000, onTimeout = null) {
+        stopTurnTimer();
+        const seat = document.getElementById(`seat-${seatId}`);
+        const bar = document.getElementById(`timer-${seatId}`);
+        if (!seat || !bar) return;
+
+        seat.classList.add("active-turn");
+        bar.style.width = "100%";
+
+        const startTime = performance.now();
+        timerInterval = setInterval(() => {
+          const elapsed = performance.now() - startTime;
+          const remainingPct = Math.max(0, 100 - (elapsed / durationMs) * 100);
+          bar.style.width = `${remainingPct}%`;
+
+          if (elapsed >= durationMs) {
+            stopTurnTimer();
+            if (typeof onTimeout === "function") onTimeout(seatId);
+          }
+        }, 50);
+      }
+
+      function stopTurnTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        document.querySelectorAll(".seat").forEach((s) => s.classList.remove("active-turn"));
+        document.querySelectorAll(".timer-bar-fill").forEach((b) => (b.style.width = "0%"));
+      }
+
+      function showWin(seatId, newStack = null) {
+        const seat = document.getElementById(`seat-${seatId}`);
+        const winBanner = document.getElementById(`win-${seatId}`);
+        if (seat) seat.classList.add("winner");
+        if (winBanner) winBanner.style.display = "block";
+        if (newStack !== null) updateStack(seatId, newStack);
+      }
+
+      function resetHandVisuals() {
+        stopTurnTimer();
+        clearSeatBets();
+        setBoardCards([]);
+        updatePot(0, 0);
+        document.querySelectorAll(".seat").forEach((s) => s.classList.remove("winner", "active-turn"));
+        document.querySelectorAll(".win-banner").forEach((w) => (w.style.display = "none"));
+        document.querySelectorAll(".action-overlay").forEach((a) => (a.style.display = "none"));
+      }
+
+      function toggleHeroControls(visible) {
+        const controls = document.getElementById("heroActions");
+        if (controls) controls.classList.toggle("visible", Boolean(visible));
+      }
+
+      return {
+        renderPlayers,
+        updateStack,
+        updatePot,
+        setBlindsText,
+        setDealer,
+        setBoardCards,
+        addBoardCard,
+        setPlayerCards,
+        showPlayerAction,
+        clearSeatBets,
+        startTurnTimer,
+        stopTurnTimer,
+        showWin,
+        resetHandVisuals,
+        toggleHeroControls
+      };
+    })();
+  
+</script>
+<script>
 const $=id=>document.getElementById(id),old$=id=>document.querySelector('#gameOld #'+id);
 const SU=['♠','♥','♦','♣'],RN={11:'J',12:'Q',13:'K',14:'A'},rn=r=>RN[r]||r,NM=['','MarcosRJ','CarolPoker','RafaelBR','ThiagoTop','Juliana88'],AV=['😎','🐯','🐵','🦉','🦊','🐻'];
 const AVATARES_SVG = [
@@ -1736,7 +2018,7 @@ function syncTimebank(){
  const seat=(!S||S.over)?-1:S.turn,stage=(!S||S.over)?-1:S.stage;
  if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
  if(seat<0){tbSeat=-1;tbStage=stage;tbFill=null;return}
- const fill=document.querySelector('#gameOld #tb-fill-'+seat);
+ const fill=document.querySelector('#gameOld #timer-'+seat);
  if(!fill){tbSeat=-2;tbStage=-2;tbFill=null;return}
  if(seat===tbSeat&&stage===tbStage&&fill===tbFill)return;
  tbSeat=seat;tbStage=stage;tbFill=fill;
@@ -2041,33 +2323,34 @@ function renderOld(){
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
  const suit=['♠','♥','♦','♣'];
  const rank=c=>({11:'J',12:'Q',13:'K',14:'A'}[c.r]||c.r);
- const card=(c)=>{const red=c.s===1||c.s===2;return '<div class="card '+(red?'hearts':'spades')+'"><div class="card-top"><span>'+rank(c)+'</span><small>'+suit[c.s]+'</small></div><div class="card-center">'+suit[c.s]+'</div></div>'};
- old$('blindsLabel').textContent='Hold’em · '+t.blinds+' '+S.sb+'/'+S.bb+' · '+N+'-Max';
- old$('potAmount').textContent=fmt(sumTot());
- old$('centerChips').style.display=sumTot()>0&&S.board.length?'flex':'none';
- old$('centerChipsVal').textContent=fmt(sumTot());
- updBal();
- old$('boardCards').innerHTML=S.board.map(card).join('');
- const pos=N==3?[[3,0],[5,1],[4,2]]:[[3,0],[5,1],[4,2],[0,3],[1,4],[2,5]];
+ const cardCode=c=>String(rank(c))+suit[c.s];
  const seatPos=N==3?['seat-0','seat-5','seat-1']:['seat-0','seat-5','seat-4','seat-3','seat-2','seat-1'];
- old$('seatsContainer').innerHTML=P.map((p,i)=>{
+ updBal();
+ PokerTableUI.setBlindsText('Hold’em · '+t.blinds+' '+S.sb+'/'+S.bb+' · '+N+'-Max');
+ PokerTableUI.updatePot(sumTot(),sumTot()>0&&S.board.length?sumTot():0);
+ PokerTableUI.setBoardCards(S.board.map(cardCode));
+ PokerTableUI.renderPlayers(P.map((p,i)=>{
+  const out=!S.h[i].length,fd=S.fold[i]&&!out;
+  return {id:i,name:out?'Sit Out':(i===0?t.you:NM[i]),stack:S.st[i],vpip:18+i*4,flag:'🇧🇷',
+   avatar:i===0?getProfileAvatarSVG():getAvatarSVG(i),status:out?'sitout':'active',
+   cards:(out||fd)?[]:S.h[i].map(cardCode),showCards:i===0||S.show};
+ }));
+ P.forEach((p,i)=>{
+  const seat=old$('seat-'+i);if(!seat)return;
+  seat.classList.remove('seat-'+i);seat.classList.add(seatPos[i]);
   const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!(S.over&&S.ws&&S.ws.includes(i));
-  const cards=out?'':(i===0||S.show?S.h[i].map(card).join(''):'<div class="mini-back"></div><div class="mini-back"></div>');
-  const vpip=(18+i*4),vpipClass=vpip>=60?'hot':vpip>=30?'warm':'';
-  const avatar=i===0?getProfileAvatarSVG():getAvatarSVG(i);
-  return '<div class="seat '+seatPos[i]+' '+(S.turn===i&&!S.over?'active-turn ':'')+(won?'winner ':'')+(fd||out?'folded':'')+'" id="seat-'+i+'">'+
-   (won?'<div class="win-banner" style="display:block">WIN</div>':'')+
-   '<div class="hole-cards-back" style="display:'+(cards.includes('mini-back')?'flex':'none')+'">'+cards+'</div>'+
-   '<div class="hole-cards-open" style="display:'+(i===0||S.show?'flex':'none')+'">'+(i===0||S.show?cards:'')+'</div>'+
-   '<div class="avatar-ring"><div class="avatar-img">'+avatar+'</div></div>'+
-   '<div class="player-plate"><div class="plate-top"><span class="vpip-badge '+vpipClass+'">'+vpip+'</span><span class="player-name">'+(out?'Sit Out':(i===0?t.you:NM[i]))+'</span><span class="flag-icon">🇧🇷</span><div class="action-overlay '+(S.turn===i&&!S.over?'check':'')+'" style="display:'+(S.turn===i&&!S.over?'flex':'none')+'">'+(S.turn===i&&!S.over?'SUA VEZ':'')+'</div></div><div class="plate-bottom">'+fmt(S.st[i])+'</div><div class="timer-bar-track"><div class="timer-bar-fill" id="timer-'+i+'"></div></div></div>'+
-   '<div class="seat-bet" style="display:'+(S.bet[i]>0?'flex':'none')+'"><span class="chip-dot purple"></span><span>'+fmt(S.bet[i])+'</span></div></div>';
- }).join('');
- const dealerPos=seatPos[G.btn]||'seat-0';
- const dealer=old$('dealerBtn');
- const coords={ 'seat-0':['14%','58%'],'seat-1':['32%','76%'],'seat-2':['64%','76%'],'seat-3':['78%','34%'],'seat-4':['64%','20%'],'seat-5':['32%','20%']};
- const dc=coords[dealerPos]||coords['seat-3'];dealer.style.top=dc[0];dealer.style.left=dc[1];dealer.style.right='auto';
- const presets=o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\'r\','+i+')">'+x.l+'</button>').join('');
+  if(fd||out)seat.classList.add('folded');
+  if(S.turn===i&&!S.over)seat.classList.add('active-turn');
+  if(won)PokerTableUI.showWin(i,S.st[i]);
+  PokerTableUI.updateStack(i,S.st[i]);
+  const bet=old$('bet-'+i),betValue=old$('betval-'+i);
+  if(betValue)betValue.textContent=fmt(S.bet[i]);
+  if(bet)bet.style.display=S.bet[i]>0?'flex':'none';
+  if(S.turn===i&&!S.over)PokerTableUI.showPlayerAction(i,'SUA VEZ','check',0,0);
+ });
+ const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
+ PokerTableUI.setDealer(dealerVisual);
+ const presets=o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\\'r\\','+i+')">'+x.l+'</button>').join('');
  old$('betPresets').innerHTML=presets;
  old$('btnFold').textContent=call>0?t.fold:t.cf;
  old$('btnCall').textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):t.chk;
