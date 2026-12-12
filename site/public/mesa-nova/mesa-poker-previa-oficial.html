@@ -570,7 +570,7 @@
   #act-row {
     display: flex;
     gap: 8px;
-    height: 46px;
+    height: auto; min-height:46px;
   }
 
   .act-btn {
@@ -592,6 +592,7 @@
   .b-fold { background: linear-gradient(180deg, #8e2424 0%, #631515 100%); border: 1px solid #b33939; }
   .b-call { background: linear-gradient(180deg, #21783c 0%, #165429 100%); border: 1px solid #2ecc71; }
   .b-raise { background: linear-gradient(180deg, #b86b14 0%, #874c0a 100%); border: 1px solid #e67e22; }
+  .b-allin { background: linear-gradient(180deg,#a52e35 0%,#681820 100%); border:1px solid #ef7b83; }
   .btn-sub { font-size: 11px; font-weight: 600; opacity: 0.9; }
 
   /* Controles fixos da mesa: voltar ao lobby e tela cheia */
@@ -829,10 +830,10 @@
 
   <div id="controls">
     <div id="sizing-row">
-      <button class="sz-btn" onclick="heroRaise(2)">2x</button>
-      <button class="sz-btn" onclick="heroRaise(3)">3x</button>
-      <button class="sz-btn" onclick="heroRaise(Math.max(2, Math.floor(pot * 0.5)))">1/2 Pote</button>
-      <button class="sz-btn" onclick="heroRaise(Math.max(2, pot))">Pote</button>
+      <button class="sz-btn" onclick="heroRaise(Math.max(currentBet+bigBlind,(currentBet||bigBlind)*2))">2x</button>
+      <button class="sz-btn" onclick="heroRaise(Math.max(currentBet+bigBlind,(currentBet||bigBlind)*3))">3x</button>
+      <button class="sz-btn" onclick="heroRaise(currentBet+Math.max(bigBlind,Math.floor(pot*0.5)))">1/2 Pote</button>
+      <button class="sz-btn" onclick="heroRaise(currentBet+Math.max(bigBlind,pot))">Pote</button>
     </div>
 
     <div id="act-row">
@@ -841,9 +842,13 @@
         <span id="callLabel">Passar</span>
         <span class="btn-sub" id="callSub"></span>
       </button>
-      <button class="act-btn b-raise" id="btnRaise" onclick="heroRaise(currentBet > 0 ? currentBet * 2 : 2)" disabled>
-        <span>Apostar</span>
-        <span class="btn-sub" id="raiseSub">2</span>
+      <button class="act-btn b-raise" id="btnRaise" onclick="heroRaise(Math.max(currentBet+bigBlind,(currentBet||bigBlind)*2))" disabled>
+        <span>Aumentar</span>
+        <span class="btn-sub" id="raiseSub">40</span>
+      </button>
+      <button class="act-btn b-allin" id="btnAllIn" onclick="heroAction('allin')" disabled>
+        <span>ALL-IN</span>
+        <span class="btn-sub" id="allInSub">500</span>
       </button>
     </div>
   </div>
@@ -858,12 +863,12 @@ const SUITS=[
 ];
 const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const players=[
- {id:0,name:'Você',stack:500,cards:[],bet:0,folded:false,hero:true},
- {id:1,name:'KennyRo',stack:500,cards:[],bet:0,folded:false},
- {id:2,name:'Joke!',stack:500,cards:[],bet:0,folded:false},
- {id:3,name:'Faustiken',stack:500,cards:[],bet:0,folded:false},
- {id:4,name:'Loncho777',stack:500,cards:[],bet:0,folded:false},
- {id:5,name:'yannan sb',stack:500,cards:[],bet:0,folded:false}
+ {id:0,name:'Você',stack:500,cards:[],bet:0,handContribution:0,folded:false,hero:true},
+ {id:1,name:'KennyRo',stack:500,cards:[],bet:0,handContribution:0,folded:false},
+ {id:2,name:'Joke!',stack:500,cards:[],bet:0,handContribution:0,folded:false},
+ {id:3,name:'Faustiken',stack:500,cards:[],bet:0,handContribution:0,folded:false},
+ {id:4,name:'Loncho777',stack:500,cards:[],bet:0,handContribution:0,folded:false},
+ {id:5,name:'yannan sb',stack:500,cards:[],bet:0,handContribution:0,folded:false}
 ];
 const betCoords=[
  {bottom:'20%',left:'50%',transform:'translateX(-50%)'},{bottom:'32%',left:'24%'},
@@ -875,7 +880,7 @@ const dealerCoords=[
  {top:'14%',left:'38%'},{top:'28%',right:'16%'},{bottom:'28%',right:'16%'}
 ];
 let deck=[],community=[],pot=0,currentBet=0,dealerIdx=1,timerInt=null,heroResolve=null;
-let handRunning=false,handNumber=0,smallBlind=1,bigBlind=2;
+let handRunning=false,handNumber=0,smallBlind=10,bigBlind=20;
 const fmt=n=>Math.max(0,Math.floor(n)).toLocaleString('en-US');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const $=id=>document.getElementById(id);
@@ -888,7 +893,7 @@ function buildDeck(){
 }
 function cardHTML(c){return '<div class="card '+c.s.cls+'"><div class="card-top"><span class="card-val">'+c.r+'</span><span class="card-suit-sm">'+c.s.sym+'</span></div><div class="card-suit-lg">'+c.s.sym+'</div></div>';}
 function updateUI(){
- players.forEach(p=>{p.stack=Math.min(500,Math.max(0,Math.floor(p.stack)));$('stack-'+p.id).textContent=fmt(p.stack);});
+ players.forEach(p=>{p.stack=Math.max(0,Math.floor(p.stack));$('stack-'+p.id).textContent=fmt(p.stack);});
  $('pot-val').textContent=fmt(pot);
  const pc=$('pot-chips');
  if(pot>0){pc.classList.add('show');$('chips-val').textContent=fmt(pot);}else pc.classList.remove('show');
@@ -928,10 +933,10 @@ function startTimer(id,ms=18000){
  },50);
 }
 function placeBet(p,amt,label,cls){
- p.stack=Math.min(500,Math.max(0,Math.floor(p.stack)));
+ p.stack=Math.max(0,Math.floor(p.stack));
  const real=Math.min(p.stack,Math.max(0,Math.floor(amt)));
  if(!real)return;
- p.stack-=real;p.bet+=real;pot+=real;if(p.bet>currentBet)currentBet=p.bet;
+ p.stack-=real;p.bet+=real;p.handContribution=(p.handContribution||0)+real;pot+=real;if(p.bet>currentBet)currentBet=p.bet;
  setAction(p.id,label,cls);showBet(p.id,p.bet);updateUI();
 }
 async function dealHole(){
@@ -947,15 +952,15 @@ async function dealBoard(count){
  for(let i=0;i<count;i++){const c=deck.pop();community.push(c);$('board').insertAdjacentHTML('beforeend',cardHTML(c));await sleep(180);}
 }
 function enableHero(canCheck,toCall){
- $('btnFold').disabled=false;$('btnCall').disabled=false;$('btnRaise').disabled=false;
+ $('btnFold').disabled=false;$('btnCall').disabled=false;$('btnRaise').disabled=false;$('btnAllIn').disabled=players[0].stack<=0;$('allInSub').textContent=fmt(players[0].stack);
  $('sizing-row').classList.add('enabled');
  $('callLabel').textContent=canCheck?'Passar':'Pagar';
  $('callSub').textContent=canCheck?'':fmt(Math.min(toCall,players[0].stack));
- const minRaise=currentBet>0?currentBet*2:bigBlind*2;
- $('raiseSub').textContent=fmt(Math.min(players[0].stack+players[0].bet,minRaise));
+ const minRaise=currentBet+bigBlind;
+ $('raiseSub').textContent=fmt(Math.min(players[0].stack+players[0].bet,Math.max(minRaise,(currentBet||bigBlind)*2)));
 }
 function disableHero(){
- $('btnFold').disabled=true;$('btnCall').disabled=true;$('btnRaise').disabled=true;
+ $('btnFold').disabled=true;$('btnCall').disabled=true;$('btnRaise').disabled=true;$('btnAllIn').disabled=true;
  $('sizing-row').classList.remove('enabled');
 }
 function heroAction(type){
@@ -1089,11 +1094,15 @@ async function bettingRound(startIdx){
    if(dec.type==='fold'){p.folded=true;setAction(0,'Desistir','folded');}
    else if(dec.type==='call'){
     const amount=Math.min(toCall,p.stack);
-    if(amount===0)setAction(0,'Passar','act-check');else placeBet(p,amount,'Pagar','act-call');
+    if(amount===0)setAction(0,'Passar','act-check');else placeBet(p,amount,amount===p.stack?'ALL-IN':'Pagar','act-call');
    }else if(dec.type==='raise'){
     const target=Math.max(currentBet+bigBlind,Math.floor(dec.amount));
     const add=Math.min(p.stack,Math.max(0,target-p.bet));
-    if(add>0)placeBet(p,add,'Aumentar','act-bet');
+    if(add>0)placeBet(p,add,add===p.stack?'ALL-IN':'Aumentar','act-bet');
+    acted.clear();
+   }else if(dec.type==='allin'){
+    const add=p.stack;
+    if(add>0)placeBet(p,add,'ALL-IN','act-bet');
     acted.clear();
    }
    acted.add(0);
@@ -1104,8 +1113,8 @@ async function bettingRound(startIdx){
    else if(dec.type==='raise'){
     const target=Math.max(currentBet+bigBlind,dec.target);
     const add=Math.min(p.stack,Math.max(0,target-p.bet));
-    if(add>toCall){placeBet(p,add,'Aumentar','act-bet');acted.clear();}
-    else if(toCall>0)placeBet(p,Math.min(toCall,p.stack),'Pagar','act-call');
+    if(add>toCall){placeBet(p,add,add===p.stack?'ALL-IN':'Aumentar','act-bet');acted.clear();}
+    else if(toCall>0){const amount=Math.min(toCall,p.stack);placeBet(p,amount,amount===p.stack?'ALL-IN':'Pagar','act-call');}
     else setAction(p.id,'Passar','act-check');
    }else if(toCall>0)placeBet(p,Math.min(toCall,p.stack),'Pagar','act-call');
    else setAction(p.id,'Passar','act-check');
@@ -1123,16 +1132,23 @@ function revealBots(contenders){
 }
 async function showdown(){
  const contenders=players.filter(p=>!p.folded);revealBots(contenders);await sleep(500);
- let best=null,winners=[];
- contenders.forEach(p=>{const score=evaluate(p.cards.concat(community));const cmp=best?compareRank(score,best):1;
-  if(cmp>0){best=score;winners=[p];}else if(cmp===0)winners.push(p);
- });
- const share=Math.floor(pot/winners.length),remainder=pot-share*winners.length;
- winners.forEach((p,i)=>{const gain=share+(i===0?remainder:0);p.stack=Math.min(500,p.stack+gain);$('seat-'+p.id).classList.add('winner');$('gain-'+p.id).textContent=fmt(gain);});
- const prize=pot;pot=0;updateUI();status(winners.map(p=>p.hero?'VOCÊ venceu':p.name+' venceu').join(' / ')+' · '+fmt(prize));
+ const scores=new Map(contenders.map(p=>[p,evaluate(p.cards.concat(community))]));
+ const levels=[...new Set(players.map(p=>p.handContribution||0).filter(v=>v>0))].sort((a,b)=>a-b);
+ const gains=new Map();let previous=0;
+ for(const level of levels){
+  const contributors=players.filter(p=>(p.handContribution||0)>=level);
+  const amount=(level-previous)*contributors.length;previous=level;
+  const eligible=contributors.filter(p=>!p.folded);if(!amount||!eligible.length)continue;
+  let best=null,winners=[];
+  eligible.forEach(p=>{const score=scores.get(p),cmp=best?compareRank(score,best):1;if(cmp>0){best=score;winners=[p]}else if(cmp===0)winners.push(p)});
+  const share=Math.floor(amount/winners.length),remainder=amount-share*winners.length;
+  winners.forEach((p,i)=>gains.set(p,(gains.get(p)||0)+share+(i===0?remainder:0)));
+ }
+ gains.forEach((gain,p)=>{p.stack+=gain;$('seat-'+p.id).classList.add('winner');$('gain-'+p.id).textContent=fmt(gain)});
+ const prize=pot;pot=0;updateUI();status([...gains.keys()].map(p=>p.hero?'VOCÊ venceu':p.name+' venceu').join(' / ')+' · '+fmt(prize));
 }
 async function finishByFold(winner){
- const prize=pot;winner.stack=Math.min(500,winner.stack+pot);pot=0;updateUI();
+ const prize=pot;winner.stack+=pot;pot=0;updateUI();
  $('seat-'+winner.id).classList.add('winner');$('gain-'+winner.id).textContent=fmt(prize);
  status(winner.hero?'VOCÊ levou o pote':' '+winner.name+' levou o pote');
 }
@@ -1140,7 +1156,7 @@ async function playHand(){
  if(handRunning)return;handRunning=true;handNumber++;
  buildDeck();community=[];$('board').innerHTML='';pot=0;currentBet=0;
  players.forEach(p=>{
-  p.cards=[];p.bet=0;p.folded=false;
+  p.cards=[];p.bet=0;p.handContribution=0;p.folded=false;
   const seat=$('seat-'+p.id);seat.classList.remove('winner','acted','folded','act-check','act-call','act-bet');
   $('cards-'+p.id).innerHTML='';$('gain-'+p.id).textContent='';removeBet(p.id);setAction(p.id,null);
  });
