@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const rank=r=>r==='A'?14:r==='K'?13:r==='Q'?12:r==='J'?11:r==='10'?10:Number(r);
 const labels=['Carta alta','Um par','Dois pares','Trinca','Sequência','Flush','Full house','Quadra','Straight flush'];
-let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null,actionTimer=null,actionDeadline=0;\nconst ACTION_SECONDS=15;\nfunction stopActionTimer(){if(actionTimer)clearInterval(actionTimer);actionTimer=null;actionDeadline=0}\nfunction startActionTimer(i){stopActionTimer();if(done||i<0||!players[i]||!able(players[i]))return;actionDeadline=Date.now()+ACTION_SECONDS*1000;const tick=()=>{if(done||current!==i){stopActionTimer();return}const left=Math.max(0,(actionDeadline-Date.now())/1000),node=document.querySelector('.p-seat.active .turn-timer');if(node){node.textContent=Math.ceil(left);node.style.setProperty('--timer-progress',left/ACTION_SECONDS)}if(left<=0){stopActionTimer();if(current===i&&!done){const p=players[i],action=p.bet<currentBet?'fold':'check';status(i===0?'Tempo esgotado. Ação automática.':players[i].name+' demorou.');perform(i,action)}}};tick();actionTimer=setInterval(tick,100)}
+let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null,actionTimer=null,actionDeadline=0,dealPending=false,cardsRevealed=false,dealingIndex=-1;\nconst ACTION_SECONDS=15;\nfunction stopActionTimer(){if(actionTimer)clearInterval(actionTimer);actionTimer=null;actionDeadline=0}\nfunction startActionTimer(i){stopActionTimer();if(done||i<0||!players[i]||!able(players[i]))return;actionDeadline=Date.now()+ACTION_SECONDS*1000;const tick=()=>{if(done||current!==i){stopActionTimer();return}const left=Math.max(0,(actionDeadline-Date.now())/1000),node=document.querySelector('.p-seat.active .turn-timer');if(node){node.textContent=Math.ceil(left);node.style.setProperty('--timer-progress',left/ACTION_SECONDS)}if(left<=0){stopActionTimer();if(current===i&&!done){const p=players[i],action=p.bet<currentBet?'fold':'check';status(i===0?'Tempo esgotado. Ação automática.':players[i].name+' demorou.');perform(i,action)}}};tick();actionTimer=setInterval(tick,100)}
 const fmt=n=>Math.floor(n).toLocaleString('pt-BR');
 const alive=()=>players.filter(p=>!p.fold);
 const able=p=>p&&!p.fold&&!p.all&&p.chips>0;
@@ -41,9 +41,9 @@ function renderChipStack(amount,kind='pot'){
 function render(){
  $('#pot-value').textContent=fmt(pot);$('#pot-chips').innerHTML=renderChipStack(pot,'pot');$('#street-label').textContent=street.toUpperCase();$('#hand-count').textContent='MÃO '+handNo;
  $('#community-cards').innerHTML=Array.from({length:5},(_,i)=>renderCard(board[i],!board[i])).join('');
- $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+' '+(Date.now()<(p.dealingUntil||0)?'dealing':'')+'">'+(i===current&&!done?'<span class="turn-timer" aria-label="Tempo para agir">15</span>':'')+'<div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small>'+renderChipStack(p.bet,'seat-chips')+'</div>').join('');
+ $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+' '+(Date.now()<(p.dealingUntil||0)?'dealing':'')+(dealingIndex===i?' deal-active':'')+'">'+(i===current&&!done?'<span class="turn-timer" aria-label="Tempo para agir">15</span>':'')+'<div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small>'+renderChipStack(p.bet,'seat-chips')+'</div>').join('');
  $('#my-stack').textContent=fmt(players[0].chips);$('#blind-text').textContent='BLINDS '+fmt(small)+' / '+fmt(big);
- $('#my-hole').innerHTML=players[0].cards.map(c=>renderCard(c)).join('');
+ $('#my-hole').innerHTML=players[0].cards.map(c=>renderCard(c,!cardsRevealed)).join('');
  const maxTotal=players[0].bet+players[0].chips,minTotal=Math.min(maxTotal,currentBet+minRaise);$('#raise-slider').min=minTotal;$('#raise-slider').max=Math.max(minTotal,maxTotal);if(Number($('#raise-slider').value)<minTotal||Number($('#raise-slider').value)>maxTotal)$('#raise-slider').value=minTotal;$('#raise-number').textContent=fmt(Number($('#raise-slider').value));
  const call=Math.max(0,currentBet-players[0].bet);
  $('#check-call').textContent=call?'PAGAR '+fmt(call):'PASSAR';
@@ -55,13 +55,24 @@ function log(s){history.unshift(s);history=history.slice(0,5)}
 function initPlayers(){players=['Você','Rafa','Bia','Caio','Luna','Theo'].map((name,i)=>({name,chips:5000,bet:0,total:0,fold:false,all:false,cards:[],show:false,human:i===0}))}
 function startHand(){
  if(players.filter(p=>p.chips>0).length<2){status('Partida encerrada. Inicie uma nova partida.');return}
- handNo++;if(handNo>1&&handNo%5===1){small*=2;big*=2}
- shuffle();board=[];pot=0;currentBet=0;minRaise=big;acted=Array(6).fill(false);done=false;busy=false;
- players.forEach(p=>{p.bet=0;p.total=0;p.fold=p.chips===0;p.all=false;p.cards=[];p.show=false});
+ stopActionTimer();handNo++;if(handNo>1&&handNo%5===1){small*=2;big*=2}
+ shuffle();board=[];pot=0;currentBet=0;minRaise=big;acted=Array(6).fill(false);done=false;busy=false;dealPending=true;cardsRevealed=false;dealingIndex=-1;
+ players.forEach(p=>{p.bet=0;p.total=0;p.fold=p.chips===0;p.all=false;p.cards=[];p.show=false;p.dealingUntil=0});
  for(let r=0;r<2;r++)for(let k=1;k<=6;k++){const p=players[(dealer+k)%6];if(!p.fold)p.cards.push(draw())}
- players.forEach(p=>{p.dealingUntil=Date.now()+950});
- const sb=next(dealer),bb=next(sb);pay(players[sb],small);pay(players[bb],big);currentBet=Math.max(...players.map(p=>p.bet));current=next(bb);
- street='Pré-flop';$('#next-hand').hidden=true;log('Nova mão · blinds '+fmt(small)+'/'+fmt(big));render();status('Cartas distribuídas. Aguarde sua vez.');progress();
+ street='Pré-flop';$('#next-hand').hidden=false;$('#next-hand').textContent='ABRIR CARTAS  ↗';controls(false);log('Nova mão · aguardando distribuição');render();status('Toque em ABRIR CARTAS para distribuir as cartas na mesa.');
+}
+function animateDeal(){
+ if(!dealPending||done)return;
+ dealPending=false;$('#next-hand').hidden=true;controls(false);status('Distribuindo as cartas…');
+ const order=[];for(let round=0;round<2;round++)for(let k=1;k<=6;k++){const i=(dealer+k)%6;if(!players[i].fold)order.push(i)}
+ let n=0;
+ const step=()=>{
+  if(n<order.length){dealingIndex=order[n++];render();setTimeout(step,185);return}
+  dealingIndex=-1;cardsRevealed=true;players.forEach(p=>{p.dealingUntil=Date.now()+650});render();
+  const sb=next(dealer),bb=next(sb);pay(players[sb],small);pay(players[bb],big);currentBet=Math.max(...players.map(p=>p.bet));current=next(bb);
+  status('Cartas distribuídas. Boa partida!');log('Cartas distribuídas · blinds '+fmt(small)+'/'+fmt(big));progress();
+ };
+ step();
 }
 function roundComplete(){return players.every((p,i)=>p.fold||p.all||(acted[i]&&p.bet===currentBet))}
 function actionable(){return players.filter(able).length}
@@ -128,9 +139,8 @@ function queueNextHand(){
  controls(false);$('#next-hand').hidden=true;
  if(players[0].chips<=0){showGameOver();return}
  if(players.filter(p=>p.chips>0).length<2){status('Você venceu a mesa! Todos os adversários ficaram sem fichas.');return}
- status('Mão encerrada. Próxima mão será distribuída automaticamente…');
- if(nextHandTimer)clearTimeout(nextHandTimer);
- nextHandTimer=setTimeout(()=>{dealer=next(dealer,p=>p.chips>0);if(dealer<0){status('Fim da partida.');return}startHand()},3200);
+ status('Mão encerrada. Quando estiver pronto, abra as cartas da próxima mão.');
+ $('#next-hand').textContent='PRÓXIMA MÃO';$('#next-hand').hidden=false;
 }
 function awardUncontested(){const w=alive()[0],won=pot;w.chips+=pot;pot=0;done=true;players.forEach(p=>p.show=false);render();controls(false);status(w.name+' ganhou '+fmt(won)+' fichas: os demais desistiram.');log(w.name+' levou o pote');queueNextHand()}
 function showdown(){
@@ -153,7 +163,7 @@ $('#raise-button').addEventListener('click',()=>{if(!done&&current===0&&able(pla
 $('#all-in').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'allin')});
 $('#raise-slider').addEventListener('input',()=>{$('#raise-number').textContent=fmt(Number($('#raise-slider').value))});
 $('#new-game').addEventListener('click',newGame);
-$('#next-hand').addEventListener('click',()=>{if(nextHandTimer)clearTimeout(nextHandTimer);dealer=next(dealer,p=>p.chips>0);startHand()});
+$('#next-hand').addEventListener('click',()=>{if(dealPending){animateDeal();return}if(done){if(nextHandTimer)clearTimeout(nextHandTimer);dealer=next(dealer,p=>p.chips>0);startHand()}});
 $('#start-game').addEventListener('click',()=>{$('#game-stage').classList.remove('game-locked');$('#start-overlay').hidden=true;newGame()});
 $('#restart-game').addEventListener('click',newGame);
 
