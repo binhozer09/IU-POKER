@@ -990,7 +990,7 @@ async function finishByFold(winner){
 }
 async function playHand(){
  if(handRunning)return;handRunning=true;handNumber++;
- buildDeck();community=[];pot=0;currentBet=0;
+ buildDeck();community=[];$('board').innerHTML='';pot=0;currentBet=0;
  players.forEach(p=>{
   p.cards=[];p.bet=0;p.folded=false;
   const seat=$('seat-'+p.id);seat.classList.remove('winner','acted','folded','act-check','act-call','act-bet');
