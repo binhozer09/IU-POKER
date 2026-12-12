@@ -64,7 +64,7 @@ function render(){
 }
 function controls(on){document.querySelectorAll('.action-button').forEach(b=>b.disabled=!on);$('#raise-slider').disabled=!on;$('#action-panel').classList.toggle('your-turn',on)}
 function log(s){history.unshift('Mão '+handNo+' · '+s);history=history.slice(0,30)}
-function initPlayers(){players=['Você','Rafa','Bia','Caio','Luna','Theo'].map((name,i)=>({name,chips:5000,bet:0,total:0,fold:false,all:false,cards:[],show:false,human:i===0,stats:{vpip:0,pfr:0,hands:0,raises:0}})) ;playerStats=players.map(p=>p.stats)}
+function initPlayers(){players=['Você','Rafa','Bia','Caio','Luna','Theo'].map((name,i)=>({name,chips:500,bet:0,total:0,fold:false,all:false,cards:[],show:false,human:i===0,stats:{vpip:0,pfr:0,hands:0,raises:0}})) ;playerStats=players.map(p=>p.stats)}
 function startHand(){
  if(players.filter(p=>p.chips>0).length<2){status('Partida encerrada. Inicie uma nova partida.');return}
  stopActionTimer();preAction='';sessionHands++;players.forEach(p=>p.stats.hands++);handNo++;if(handNo>1&&handNo%5===1){small*=2;big*=2}
