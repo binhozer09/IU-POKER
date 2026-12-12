@@ -225,3 +225,40 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
  html.fullscreen-mode .game-bottom{margin:2px 0 0!important}
  html.fullscreen-mode .game-bottom button{font-size:7px!important;padding:3px 6px!important}
 }
+
+/* Acabamento premium de cassino: felt, couro, cartas e controles */
+:root{--gold:#d7b878;--gold-soft:#a98a50}
+.native-game{background:radial-gradient(ellipse at 50% 34%,rgba(29,91,62,.22),transparent 54%),linear-gradient(180deg,#0b1712,#07100c)!important}
+.native-top{background:linear-gradient(90deg,#101f17,#0b1711 48%,#101f17)!important;border-bottom:1px solid #d7b87833!important;padding:15px 22px!important}
+.table-kicker{color:#d5b875!important;letter-spacing:2.5px!important}
+.native-top h3{font-family:'Playfair Display',Georgia,serif!important;font-weight:600!important;color:#f1eadb!important}
+.table-info span{padding:6px 9px;border:1px solid #d7b87830;border-radius:3px;background:#ffffff08;color:#b9c4ba!important}
+.poker-felt{background:linear-gradient(135deg,#d9bd80 0%,#75552e 8%,#241d13 12%,#b08a4e 15%,#33291a 18%,#0a1711 20%,#0a1711 100%)!important;box-shadow:0 28px 42px #0009,0 8px 0 #21190f,0 11px 0 #8d6a38,inset 0 2px 3px #ffefc477,inset 0 -8px 13px #000b!important}
+.poker-felt:before{background:radial-gradient(ellipse at 50% 38%,rgba(37,111,75,.94),rgba(12,69,48,.98) 62%,#073322 100%),repeating-linear-gradient(115deg,#ffffff05 0 1px,transparent 1px 4px)!important;box-shadow:inset 0 0 0 2px #e0c281b8,inset 0 8px 22px #ffffff0b,inset 0 -22px 38px #0006!important}
+.poker-felt:after{border:1px solid #e8cc916b!important;box-shadow:inset 0 0 0 5px #0523181f,0 0 0 1px #0004!important}
+.poker-center{filter:drop-shadow(0 2px 5px #0008)}
+.pot-caption{font-size:8px!important;letter-spacing:2.8px!important;color:#d9c99e!important}
+.poker-center>strong{font-family:'Playfair Display',Georgia,serif!important;font-size:27px!important;color:#fff4d9!important}
+.community-cards .p-card,.my-hole .p-card{border-radius:5px!important;background:linear-gradient(145deg,#fffdf6,#e9e3d5)!important;box-shadow:0 8px 14px #0007,inset 0 0 0 1px #fff!important;border:1px solid #d8d0bd!important}
+.p-seat{background:linear-gradient(145deg,#101f17f7,#050e0af7)!important;border:1px solid #d7b87877!important;border-radius:8px!important;box-shadow:0 9px 18px #0008,inset 0 1px 0 #ffffff17!important;backdrop-filter:blur(8px)}
+.p-seat.active{border:1px solid #e6d29c!important;box-shadow:0 0 0 1px #e1c99147,0 0 20px #c5a56240,0 9px 18px #0008!important}
+.p-avatar{border:1px solid #eed59ee6!important;box-shadow:0 2px 7px #0009,inset 0 1px 3px #fff6!important}
+.p-seat-top b{color:#f2eadb!important;font-size:10px!important}.p-seat-top small{color:#d2b875!important;letter-spacing:1.1px!important}
+.p-seat>strong{color:#f3e8cf!important;font-variant-numeric:tabular-nums}
+.p-hole .p-card{box-shadow:0 3px 7px #0009!important;border:1px solid #e6dfd0!important}
+.player-panel{background:linear-gradient(180deg,#101f17,#09130e)!important;border-top:1px solid #d7b87840!important;padding-top:13px!important}
+.player-summary{background:linear-gradient(110deg,#192b1ff2,#0a160ffb)!important;border:1px solid #d7b8784d!important;border-radius:7px!important;box-shadow:inset 0 1px 0 #ffffff0b,0 5px 14px #0003}
+.player-summary small,.stack-info small{color:#b9aa87!important;letter-spacing:1.8px!important}
+.my-hole .p-card{width:43px!important;height:60px!important;padding:5px 6px!important;font-size:17px!important;border:1px solid #d5cbb7!important;box-shadow:0 7px 13px #0007,inset 0 0 0 1px #fff!important}
+.my-hole .p-card i{font-size:21px!important}
+.stack-info strong{font-family:'Playfair Display',Georgia,serif!important;color:#e2c98f!important;font-size:23px!important}
+.game-status{background:linear-gradient(90deg,#1b2f22f0,#0e1d14f0)!important;border-left:2px solid #c7a96d!important;color:#d9dfd5!important;border-radius:0 4px 4px 0!important}
+.action-button{border:1px solid #d7b8784d!important;border-radius:5px!important;background:linear-gradient(180deg,#263a2c,#14251a)!important;color:#eee7d8!important;box-shadow:0 3px 0 #050b07,0 5px 12px #0004!important;letter-spacing:.8px!important}
+.action-button.primary{background:linear-gradient(180deg,#e5d2a0,#c3a66c)!important;border-color:#f0dfb3!important;color:#172116!important;box-shadow:0 3px 0 #78613a,0 5px 12px #0005!important}
+.action-button.allin{background:linear-gradient(180deg,#704238,#42251f)!important;border-color:#b47a60!important;color:#ffe0ce!important}
+.fullscreen-toggle{border-color:#d7b87880!important;background:linear-gradient(180deg,#263a2c,#14251a)!important;color:#e4d1a1!important}
+.start-dialog{background:linear-gradient(145deg,#112318fa,#050f0afa)!important;border:1px solid #d7b87877!important;box-shadow:0 28px 90px #000c,inset 0 1px 0 #ffffff12!important;border-radius:8px!important}
+.start-kicker{color:#d7b878!important}
+.start-game-button{background:linear-gradient(180deg,#e4d09b,#c3a56a)!important;color:#172116!important;border:1px solid #f0dfb4!important;box-shadow:0 4px 0 #78613a,0 8px 18px #0005!important}
+.game-toolbar,.game-footer{background:linear-gradient(90deg,#0d1a12,#101e16,#0d1a12)!important;border-color:#d7b87829!important}
+@media(max-width:650px){.native-top{padding:12px 14px!important}.table-info span{padding:5px 6px!important;font-size:8px!important}.player-panel{padding:11px 12px!important}.my-hole .p-card{width:37px!important;height:52px!important}.my-hole .p-card i{font-size:18px!important}}
