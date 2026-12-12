@@ -252,14 +252,14 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #app:fullscreen,#app:-webkit-full-screen{width:100%;max-width:none;height:100%;background:#111}
 #app:fullscreen #gameOld,#app:-webkit-full-screen #gameOld{width:100%;height:100%;min-height:100dvh}
 #app:fullscreen .game-top,#app:-webkit-full-screen .game-top{padding-top:max(8px,env(safe-area-inset-top));}
-#fullscreenBtn{font-size:22px;font-weight:800;line-height:1}
+.fullscreen-toggle{font-size:22px;font-weight:800;line-height:1}
 
 </style>
 </head>
 <body>
 <div id="app">
  <div class="scr" id="lobby">
-  <div class="top"><div class="ic">💰 <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1">IU POKER</div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="top"><div class="ic">💰 <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1">IU POKER</div><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="lobby-tabs"><button class="lobby-tab active" onclick="lobbyInfo('game',this)">Lobby do jogo</button><button class="lobby-tab" onclick="lobbyInfo('prize',this)">Premiação principal</button><button class="lobby-tab" onclick="lobbyInfo('gold',this)">Desafio de Ouro Diário</button></div>
   <h2 class="lobby-title">SPIN &amp; GOLD</h2>
   <div class="lobby-grid" id="cards"></div>
@@ -273,7 +273,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  </div>
  <div class='scr' id='game'><div id='stage'><div class='rim'></div><div class='felt'></div><div class='gb' style='left:15px;top:12px;width:70px;height:70px' onclick='lobby()'><b>☰</b></div><div class='gb ib' id='mesa' style='left:95px;top:14px;width:190px;height:66px'></div><div class='gb ib' id='prz' style='left:300px;top:22px;width:170px;height:52px'></div><div class='gb ib' id='balp' style='left:840px;top:22px;width:160px;height:52px;font-size:22px;font-weight:800;color:#ffcf3a'></div><div class='gb ib' style='left:1015px;top:22px;width:170px;height:52px;color:#3ddc5a;font-size:22px;font-weight:800'>📶 32ms</div><div class='gb' style='left:1199px;top:12px;width:66px;height:66px' onclick='setLang()'><b style='font-size:30px'>⚙</b><small class='lg' style='font-size:11px;color:#ffc21a'></small></div><div class='pot2'><span id='potl'></span> <b id='pot'></b></div><div id='chips'></div><div id='board'></div><div class='mg' id='msg'></div><div id='seats'></div><div id='bets'></div><div class='chest' id='chest'></div><div class='gb' style='left:15px;top:608px;width:96px;height:100px' onclick='say()'><b>💬</b><span>Chat</span></div><div class='gb' style='left:128px;top:608px;width:96px;height:100px' onclick='react()'><b>😊</b><span data-i='rea'></span></div><button class='ab rd' id='bf' style='left:320px' onclick='goF()'></button><button class='ab bu' id='bc' style='left:541px' onclick='goC()'></button><button class='ab gr' id='br' style='left:760px' onclick='goR()'></button><div id='pre'></div><div class='gb' style='left:1164px;top:608px;width:96px;height:100px' onclick='lista()'><b>👥</b><span data-i='lst'></span></div><div id='lst'></div><div id='end'><div id='endt'></div><button class='big' onclick='lobby()' data-i='lobby'></button></div></div></div>
  <div class="scr" id="gameOld">
-  <div class="top game-top"><div class="ic" onclick="lobby()" aria-label="Voltar ao lobby">⌂</div><div class="sp1" id="inf" style="font-size:11px;letter-spacing:0"></div><div class="ic" onclick="togglePokerFullscreen()" id="fullscreenBtn" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic">💰 <span class="bl" style="margin-left:4px"></span></div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="top game-top"><div class="ic" onclick="lobby()" aria-label="Voltar ao lobby">⌂</div><div class="sp1" id="inf" style="font-size:11px;letter-spacing:0"></div><div class="ic" onclick="togglePokerFullscreen()" class="fullscreen-toggle" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic">💰 <span class="bl" style="margin-left:4px"></span></div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="hdr"><b id="hb"></b></div><div class="tbl">
    <div class="oval mesa-gg"></div><div class="wm">GOLD SPIN</div>
    <div class="mid"><div class="pz" id="pz"></div><br><span id="hd"></span><br><div class="potp"><span data-i="pot"></span><b id="pot"></b></div></div>
@@ -332,7 +332,7 @@ function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('la
 function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)renderOld()}
 
 function togglePokerFullscreen(){
- const root=document.documentElement;
+ const root=$('app');
  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
  if(active){
   const exit=document.exitFullscreen||document.webkitExitFullscreen;
@@ -347,9 +347,8 @@ function togglePokerFullscreen(){
  }catch(e){try{enter.call(root)}catch(err){alert('Não foi possível ativar a tela cheia neste navegador.');}}
 }
 function syncFullscreenButton(){
- const b=$('fullscreenBtn');if(!b)return;
  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
- b.textContent=active?'⤢':'⛶';b.title=active?'Sair da tela cheia':'Tela cheia';
+ document.querySelectorAll('.fullscreen-toggle').forEach(b=>{b.textContent=active?'⤢':'⛶';b.title=active?'Sair da tela cheia':'Tela cheia';});
 }
 document.addEventListener('fullscreenchange',syncFullscreenButton);
 document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
