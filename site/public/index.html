@@ -2031,7 +2031,7 @@ function selectProfileAvatar(index){
 }
 function profileWalletNotice(type){alert('A área de '+type+' já está no perfil. Será ativada quando a carteira estiver conectada.');}
 
-const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400],[300,600],[500,1000]];
+const LV=[[1,2],[2,4],[3,6],[5,10],[10,20],[15,30],[25,50],[40,80],[60,120],[100,200]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
 const WS=[3,6,3,12,6,3,6,0],WT={3:50,6:49.6666666,12:.3333333,0:.0000001};
 const T={
@@ -2393,7 +2393,7 @@ function showdown(){
   let el=live.filter(k=>S.tot[k]>=l);if(!el.length)el=live;
   const m=Math.max(...el.map(k=>sc[k]||0)),w=el.filter(k=>(sc[k]||0)==m),sh=Math.floor(pot/w.length);
   w.forEach((k,j)=>won[k]+=sh+(j==0?pot-sh*w.length:0))});
- won.forEach((x,k)=>S.st[k]+=x);G.st=[...S.st];
+ won.forEach((x,k)=>S.st[k]=Math.min(500,S.st[k]+x));G.st=[...S.st];
  const ws=won.map((x,k)=>x>0?k:-1).filter(k=>k>=0),tt=won.reduce((a,b)=>a+b,0),hn=live.length>1?catOf(Math.max(...ws.map(k=>sc[k]||0))):-1;
  S.msg=()=>ws.map(k=>k?NM[k]:T[L].you).join(' & ')+' '+T[L].won+' '+tt+(hn>=0?' · '+T[L].hn[hn]:'');
  S.bet=S.bet.map(()=>0);S.ws=ws;S.eq=null;
