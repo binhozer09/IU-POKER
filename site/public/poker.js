@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const rank=r=>r==='A'?14:r==='K'?13:r==='Q'?12:r==='J'?11:r==='10'?10:Number(r);
 const labels=['Carta alta','Um par','Dois pares','Trinca','Sequência','Flush','Full house','Quadra','Straight flush'];
-let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[];
+let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null;
 const fmt=n=>Math.floor(n).toLocaleString('pt-BR');
 const alive=()=>players.filter(p=>!p.fold);
 const able=p=>p&&!p.fold&&!p.all&&p.chips>0;
@@ -108,7 +108,15 @@ function perform(i,action){
  if(alive().length===1){awardUncontested();return}
  current=next(i);controls(false);render();progress();
 }
-function awardUncontested(){const w=alive()[0],won=pot;w.chips+=pot;pot=0;done=true;players.forEach(p=>p.show=false);render();controls(false);status(w.name+' ganhou '+fmt(won)+' fichas: os demais desistiram.');log(w.name+' levou o pote');$('#next-hand').hidden=false}
+function queueNextHand(){
+ controls(false);$('#next-hand').hidden=true;
+ if(players.filter(p=>p.chips>0).length<2){status(players[0].chips>0?'Você venceu a mesa! Todos os adversários ficaram sem fichas.':'Fim de jogo: você ficou sem fichas. Toque em NOVA PARTIDA para recomeçar.');return}
+ if(players[0].chips<=0){status('Você ficou sem fichas. A mesa terminou para você. Toque em NOVA PARTIDA para jogar novamente.');return}
+ status('Mão encerrada. Próxima mão será distribuída automaticamente…');
+ if(nextHandTimer)clearTimeout(nextHandTimer);
+ nextHandTimer=setTimeout(()=>{dealer=next(dealer,p=>p.chips>0);if(dealer<0){status('Fim da partida.');return}startHand()},3200);
+}
+function awardUncontested(){const w=alive()[0],won=pot;w.chips+=pot;pot=0;done=true;players.forEach(p=>p.show=false);render();controls(false);status(w.name+' ganhou '+fmt(won)+' fichas: os demais desistiram.');log(w.name+' levou o pote');queueNextHand()}
 function showdown(){
  if(done)return;const eligible=alive();players.forEach(p=>p.show=!p.fold);
  let levels=[...new Set(players.map(p=>p.total).filter(x=>x>0))].sort((a,b)=>a-b);
@@ -120,15 +128,15 @@ function showdown(){
   winners.forEach((w,j)=>w.chips+=Math.floor(amount/winners.length)+(j<amount%winners.length?1:0));
   results.push(winners.map(w=>w.name).join(' / ')+' · '+fmt(amount));
  }
- pot=0;done=true;render();controls(false);const hero=players[0];let message=results.join(' | ')+' · Sua mão: '+handLabel(hero);status(message);log('Showdown · '+message);$('#next-hand').hidden=false;
+ pot=0;done=true;render();controls(false);const hero=players[0];let message=results.join(' | ')+' · Sua mão: '+handLabel(hero);status(message);log('Showdown · '+message);queueNextHand();
 }
-function newGame(){initPlayers();dealer=5;handNo=0;small=10;big=20;history=[];$('#next-hand').hidden=true;startHand()}
+function newGame(){if(nextHandTimer)clearTimeout(nextHandTimer);initPlayers();dealer=5;handNo=0;small=10;big=20;history=[];$('#next-hand').hidden=true;startHand()}
 $('#fold').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'fold')});
 $('#check-call').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,currentBet>players[0].bet?'call':'check')});
 $('#raise-button').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'raise')});
 $('#all-in').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'allin')});
 $('#raise-slider').addEventListener('input',()=>{$('#raise-number').textContent=fmt(Number($('#raise-slider').value))});
 $('#new-game').addEventListener('click',newGame);
-$('#next-hand').addEventListener('click',()=>{dealer=next(dealer,p=>p.chips>0);startHand()});
+$('#next-hand').addEventListener('click',()=>{if(nextHandTimer)clearTimeout(nextHandTimer);dealer=next(dealer,p=>p.chips>0);startHand()});
 $('#raise-slider').max='5000';newGame();
 })();
