@@ -41,7 +41,7 @@ function renderChipStack(amount,kind='pot'){
 function render(){
  $('#pot-value').textContent=fmt(pot);$('#pot-chips').innerHTML=renderChipStack(pot,'pot');$('#street-label').textContent=street.toUpperCase();$('#hand-count').textContent='MÃO '+handNo;
  $('#community-cards').innerHTML=Array.from({length:5},(_,i)=>renderCard(board[i],!board[i])).join('');
- $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+'">'+(i===current&&!done?'<span class="turn-timer" aria-label="Tempo para agir">15</span>':'')+'<div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small>'+renderChipStack(p.bet,'seat-chips')+'</div>').join('');
+ $('#poker-seats').innerHTML=players.map((p,i)=>'<div class="p-seat '+(i===current&&!done?'active':'')+' '+(p.fold?'out':'')+' '+(i===0?'me':'')+' '+(Date.now()<(p.dealingUntil||0)?'dealing':'')+'">'+(i===current&&!done?'<span class="turn-timer" aria-label="Tempo para agir">15</span>':'')+'<div class="p-seat-top"><span class="p-avatar" style="background-image:url(https://randomuser.me/api/portraits/'+(i===2||i===4?'women':'men')+'/'+([12,32,44,68,21,56][i])+'.jpg)"></span><span><b>'+p.name+'</b><small>'+(p.fold?'FOLD':p.all?'ALL-IN':i===dealer?'DEALER':'')+'</small></span></div><strong>'+fmt(p.chips)+'</strong><div class="p-hole">'+(p.cards.map(c=>renderCard(c,!(p.show||i===0))).join(''))+'</div><small class="p-bet">'+(p.bet?'APOSTA '+fmt(p.bet):'')+'</small>'+renderChipStack(p.bet,'seat-chips')+'</div>').join('');
  $('#my-stack').textContent=fmt(players[0].chips);$('#blind-text').textContent='BLINDS '+fmt(small)+' / '+fmt(big);
  $('#my-hole').innerHTML=players[0].cards.map(c=>renderCard(c)).join('');
  const maxTotal=players[0].bet+players[0].chips,minTotal=Math.min(maxTotal,currentBet+minRaise);$('#raise-slider').min=minTotal;$('#raise-slider').max=Math.max(minTotal,maxTotal);if(Number($('#raise-slider').value)<minTotal||Number($('#raise-slider').value)>maxTotal)$('#raise-slider').value=minTotal;$('#raise-number').textContent=fmt(Number($('#raise-slider').value));
@@ -59,6 +59,7 @@ function startHand(){
  shuffle();board=[];pot=0;currentBet=0;minRaise=big;acted=Array(6).fill(false);done=false;busy=false;
  players.forEach(p=>{p.bet=0;p.total=0;p.fold=p.chips===0;p.all=false;p.cards=[];p.show=false});
  for(let r=0;r<2;r++)for(let k=1;k<=6;k++){const p=players[(dealer+k)%6];if(!p.fold)p.cards.push(draw())}
+ players.forEach(p=>{p.dealingUntil=Date.now()+950});
  const sb=next(dealer),bb=next(sb);pay(players[sb],small);pay(players[bb],big);currentBet=Math.max(...players.map(p=>p.bet));current=next(bb);
  street='Pré-flop';$('#next-hand').hidden=true;log('Nova mão · blinds '+fmt(small)+'/'+fmt(big));render();status('Cartas distribuídas. Aguarde sua vez.');progress();
 }
