@@ -487,6 +487,132 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   font-size: 12px !important;
 }
 
+
+/* =========================================================
+   LAYOUT IDÊNTICO AO PRINT DE REFERÊNCIA (GGPOKER MOBILE)
+   ========================================================= */
+
+/* 1. Mesa ocupando a tela toda com borda escura fosca */
+#gameOld .hdr { display: none !important; }
+
+#gameOld .tbl {
+  background: #121212 !important;
+  padding: 0 !important;
+}
+
+#gameOld .oval {
+  left: 3% !important;
+  right: 3% !important;
+  top: 2% !important;
+  bottom: 9% !important;
+  border-radius: 170px !important;
+  background: radial-gradient(ellipse at 50% 45%, #375e2e 0%, #233f1d 65%, #152811 100%) !important;
+  border: 11px solid #1e1e1e !important;
+  box-shadow: inset 0 0 45px rgba(0, 0, 0, 0.8), 0 0 0 2px #2b2b2b !important;
+}
+
+/* 2. Pote acima do board e apostas da rodada abaixo do board */
+#gameOld .potp {
+  position: absolute !important;
+  top: 33% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  background: rgba(0, 0, 0, 0.45) !important;
+  padding: 3px 12px !important;
+  border-radius: 12px !important;
+  z-index: 6 !important;
+}
+#gameOld #pot { color: #fff !important; font-weight: 800 !important; }
+#gameOld #board, #gameOld .board {
+  position: absolute !important;
+  top: 46% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  display: flex !important;
+  gap: 5px !important;
+  z-index: 10 !important;
+}
+#gameOld #bets { z-index: 7 !important; pointer-events: none !important; }
+#gameOld #bets .bet {
+  z-index: 7 !important;
+  white-space: nowrap !important;
+  font-weight: 800 !important;
+}
+
+/* 3. Cartas fechadas saindo por trás do topo do avatar */
+#gameOld .seat:not(.me) .cards {
+  position: absolute !important;
+  top: -12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 1 !important;
+  gap: 0 !important;
+}
+#gameOld .seat:not(.me) .c.bk {
+  width: 26px !important;
+  height: 34px !important;
+  border-radius: 4px !important;
+  background: repeating-linear-gradient(45deg, #991b1b, #991b1b 3px, #7f1d1d 3px, #7f1d1d 6px) !important;
+  border: 1px solid #d4d4d8 !important;
+}
+#gameOld .seat:not(.me) .c.bk:first-child { transform: rotate(-6deg) translateX(3px) !important; }
+#gameOld .seat:not(.me) .c.bk:last-child { transform: rotate(6deg) translateX(-3px) !important; }
+#gameOld .seat.dm .cards,
+#gameOld .seat.folded .cards,
+#gameOld .seat.dim .cards { display: none !important; }
+
+/* 4. Placa de nome/fichas sobre a base do avatar */
+#gameOld .av {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 50% !important;
+  border: 2px solid #52525b !important;
+  background: #27272a !important;
+  position: relative !important;
+  z-index: 3 !important;
+}
+#gameOld .seat .sp {
+  position: relative !important;
+  margin-top: -16px !important;
+  background: rgba(20, 20, 20, 0.94) !important;
+  border: 1px solid #52525b !important;
+  border-radius: 4px !important;
+  padding: 2px 6px !important;
+  min-width: 78px !important;
+  text-align: center !important;
+  z-index: 5 !important;
+}
+
+/* 5. Seu avatar no canto inferior esquerdo; cartas à direita */
+#gameOld .seat.me {
+  left: 16% !important;
+  top: auto !important;
+  bottom: 13% !important;
+  transform: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+}
+#gameOld .seat.me .av {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  margin: 0 !important;
+}
+#gameOld .seat.me .cards {
+  position: absolute !important;
+  left: 68px !important;
+  top: 4px !important;
+  display: flex !important;
+  gap: 3px !important;
+  z-index: 6 !important;
+}
+
 </style>
 </head>
 <body>
