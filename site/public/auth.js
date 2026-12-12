@@ -204,9 +204,17 @@
     message('Você saiu da sua conta.');
     setBusy(false);
   }
-  document.addEventListener('DOMContentLoaded', () => {
-    $('iu-auth-signup')?.addEventListener('click', signUp);
-    $('iu-auth-login')?.addEventListener('click', signIn);
+  function initializeAuth() {
+    const login = $('iu-auth-login');
+    const signup = $('iu-auth-signup');
+    if (login && !login.dataset.iuBound) {
+      login.dataset.iuBound = '1';
+      login.addEventListener('click', signIn);
+    }
+    if (signup && !signup.dataset.iuBound) {
+      signup.dataset.iuBound = '1';
+      signup.addEventListener('click', signUp);
+    }
     $('iu-auth-logout')?.addEventListener('click', signOut);
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
     $('iu-copy-pix')?.addEventListener('click', async () => {
@@ -217,7 +225,12 @@
     });
     loadSession();
     refreshUI();
-  });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeAuth, { once: true });
+  } else {
+    initializeAuth();
+  }
   window.openDepositForm = openDepositForm;
   window.IUPokerAuth = {
     getAccessToken: () => session?.access_token || null,
