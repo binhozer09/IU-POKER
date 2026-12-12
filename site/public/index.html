@@ -2182,6 +2182,43 @@ async function iuPokerServerRequest(action,payload={}){
  return data;
 }
 let iuPokerRealMatchId=null,iuPokerServerBusy=false;
+const IU_POKER_MATCH_KEY='iuPokerActiveRealMatchId';
+const IU_POKER_POPUP_MODE=new URLSearchParams(location.search).get('iu_table_window')==='1';
+let iuPokerTablePopup=null,iuPokerPopupPoll=null;
+function iuPokerOpenIndependentTable(){
+ if(IU_POKER_POPUP_MODE)return null;
+ try{
+  const url=new URL(location.href);url.searchParams.set('iu_table_window','1');
+  const win=window.open(url.pathname+url.search,'iuPokerIndependentTable','popup=yes,width=480,height=860,resizable=yes,scrollbars=no');
+  if(win){iuPokerTablePopup=win;try{win.focus()}catch(e){}}
+  return win;
+ }catch(e){console.warn('[IU POKER] Não foi possível abrir a janela independente:',e);return null}
+}
+async function iuPokerPopupSync(){
+ if(!IU_POKER_POPUP_MODE||iuPokerServerBusy)return;
+ let matchId='';
+ try{matchId=localStorage.getItem(IU_POKER_MATCH_KEY)||''}catch(e){}
+ if(!matchId){const wait=document.getElementById('iu-table-window-wait');if(wait)wait.hidden=false;return}
+ iuPokerRealMatchId=matchId;
+ try{
+  const result=await iuPokerServerRequest('state',{match_id:matchId});
+  if(result?.state){
+   const wait=document.getElementById('iu-table-window-wait');if(wait)wait.hidden=true;
+   iuPokerApplyServerState(result.state);
+   if(result.state.completed&&iuPokerPopupPoll){clearInterval(iuPokerPopupPoll);iuPokerPopupPoll=null}
+  }
+ }catch(e){console.warn('[IU POKER] Sincronização da janela:',e.message||e)}
+}
+function iuPokerStartPopupMode(){
+ if(!IU_POKER_POPUP_MODE)return;
+ document.title='IU POKER — Mesa ativa';
+ const wait=document.createElement('div');wait.id='iu-table-window-wait';
+ wait.textContent='Aguardando a partida ativa…';
+ wait.style.cssText='position:fixed;inset:0;z-index:20000;display:grid;place-items:center;background:#080a0c;color:#e4c477;font:800 18px system-ui;text-align:center;padding:24px';
+ document.body.appendChild(wait);
+ iuPokerPopupSync();
+ iuPokerPopupPoll=setInterval(iuPokerPopupSync,1800);
+}
 function iuPokerApplyServerState(state){
  if(!state)return;
  N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize||state.prize_amount||0);
@@ -2218,12 +2255,14 @@ async function iuPokerShowRealWheel(state){
 }
 async function iuPokerStartRealMatch(){
  if(iuPokerServerBusy)return;
+ iuPokerOpenIndependentTable();
  if(readRealBalance()<selectedBuy){requestRealDeposit();return}
  iuPokerServerBusy=true;
  try{
   const reserve=await iuPokerServerRequest('reserve',{table_size:selectedMode,buy_in:selectedBuy,idempotency_key:'iu-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))});
   const matchId=reserve.reservation?.match_id;if(!matchId)throw new Error('O servidor não retornou o identificador da partida.');
   iuPokerRealMatchId=matchId;
+  try{localStorage.setItem(IU_POKER_MATCH_KEY,matchId)}catch(e){}
   try{
    const started=await iuPokerServerRequest('start',{match_id:matchId});
    if(!started.state)throw new Error('O servidor não retornou o estado da partida.');
@@ -2498,6 +2537,7 @@ function renderOld(){
 renderProfile();
 updateAccountHeader();
 lobby();
+iuPokerStartPopupMode();
 </script>
 </body>
 </html>
