@@ -2169,6 +2169,25 @@ function iuPokerApplyServerState(state){
   iuPokerServerRequest('settle',{match_id:state.match_id}).then(()=>window.IUPokerAuth?.refresh?.()).catch(e=>console.error('[IU POKER] Liquidação:',e));
  }
 }
+async function iuPokerShowRealWheel(state){
+ const mult=Number(state?.prize_amount)/Number(state?.buy_in||selectedBuy);
+ if(!Number.isFinite(mult)||mult<=0){iuPokerApplyServerState(state);return}
+ buy=Number(state.buy_in);N=Number(state.table_size);mode=N;prize=Number(state.prize_amount);
+ show('wheel');buildWheel();
+ $('wt').textContent=T[L].wait;$('wr').textContent='';$('go').style.display='none';
+ const w=$('wh');w.style.transition='none';w.style.transform='rotate(0deg)';
+ await new Promise(resolve=>setTimeout(resolve,500));
+ $('wt').textContent=T[L].spin;
+ const sector=WS.findIndex(v=>v===mult||(v===0&&mult>=10000));
+ if(sector<0){iuPokerApplyServerState(state);return}
+ void w.getBoundingClientRect();
+ w.style.transition='transform 4.8s cubic-bezier(.15,.7,.1,1)';
+ w.style.transform=`rotate(${360*6-sector*45}deg)`;
+ await new Promise(resolve=>setTimeout(resolve,5100));
+ $('wr').textContent=T[L].prz+' '+fmt$(prize);
+ await new Promise(resolve=>setTimeout(resolve,900));
+ iuPokerApplyServerState(state);
+}
 async function iuPokerStartRealMatch(){
  if(iuPokerServerBusy)return;
  if(readRealBalance()<selectedBuy){requestRealDeposit();return}
@@ -2180,11 +2199,11 @@ async function iuPokerStartRealMatch(){
   try{
    const started=await iuPokerServerRequest('start',{match_id:matchId});
    if(!started.state)throw new Error('O servidor não retornou o estado da partida.');
-   iuPokerApplyServerState(started.state);
+   await iuPokerShowRealWheel(started.state);
    window.IUPokerAuth?.refresh?.();
   }catch(e){
    const recovered=await iuPokerServerRequest('state',{match_id:matchId}).catch(()=>null);
-   if(recovered?.state){iuPokerApplyServerState(recovered.state);return}
+   if(recovered?.state){await iuPokerShowRealWheel(recovered.state);return}
    await iuPokerServerRequest('cancel',{match_id:matchId}).catch(()=>{});
    iuPokerRealMatchId=null;throw e;
   }
