@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const rank=r=>r==='A'?14:r==='K'?13:r==='Q'?12:r==='J'?11:r==='10'?10:Number(r);
 const labels=['Carta alta','Um par','Dois pares','Trinca','Sequência','Flush','Full house','Quadra','Straight flush'];
-let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null,actionTimer=null,actionDeadline=0,dealPending=false,cardsRevealed=false,dealingIndex=-1;
+let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null,actionTimer=null,actionDeadline=0,dealPending=false,cardsRevealed=false,dealingIndex=-1,preAction="",timeBank=30,sitOut=false,layoutMode=0,sessionHands=0,playerStats=[];
 const ACTION_SECONDS=15;
 function stopActionTimer(){if(actionTimer)clearInterval(actionTimer);actionTimer=null;actionDeadline=0}
 function startActionTimer(i){stopActionTimer();if(done||i<0||!players[i]||!able(players[i]))return;actionDeadline=Date.now()+ACTION_SECONDS*1000;const tick=()=>{if(done||current!==i){stopActionTimer();return}const left=Math.max(0,(actionDeadline-Date.now())/1000),node=document.querySelector('.p-seat.active .turn-timer');if(node){node.textContent=Math.ceil(left);node.style.setProperty('--timer-progress',left/ACTION_SECONDS)}if(left<=0){stopActionTimer();if(current===i&&!done){const p=players[i],action=p.bet<currentBet?'fold':'check';status(i===0?'Tempo esgotado. Ação automática.':players[i].name+' demorou.');perform(i,action)}}};tick();actionTimer=setInterval(tick,100)}
@@ -50,15 +50,15 @@ function render(){
  const maxTotal=players[0].bet+players[0].chips,minTotal=Math.min(maxTotal,currentBet+minRaise);$('#raise-slider').min=minTotal;$('#raise-slider').max=Math.max(minTotal,maxTotal);if(Number($('#raise-slider').value)<minTotal||Number($('#raise-slider').value)>maxTotal)$('#raise-slider').value=minTotal;$('#raise-number').textContent=fmt(Number($('#raise-slider').value));
  const call=Math.max(0,currentBet-players[0].bet);
  $('#check-call').textContent=call?'PAGAR '+fmt(call):'PASSAR';
- $('#raise-button').textContent='AUMENTAR';
+ $('#raise-button').textContent=currentBet>players[0].bet?'AUMENTAR':'APOSTAR';
  $('#all-in').textContent='ALL-IN '+fmt(players[0].chips);
 }
 function controls(on){document.querySelectorAll('.action-button').forEach(b=>b.disabled=!on);$('#raise-slider').disabled=!on;$('#action-panel').classList.toggle('your-turn',on)}
 function log(s){history.unshift('Mão '+handNo+' · '+s);history=history.slice(0,30)}
-function initPlayers(){players=['Você','Rafa','Bia','Caio','Luna','Theo'].map((name,i)=>({name,chips:5000,bet:0,total:0,fold:false,all:false,cards:[],show:false,human:i===0}))}
+function initPlayers(){players=['Você','Rafa','Bia','Caio','Luna','Theo'].map((name,i)=>({name,chips:5000,bet:0,total:0,fold:false,all:false,cards:[],show:false,human:i===0,stats:{vpip:0,pfr:0,hands:0,raises:0}})) ;playerStats=players.map(p=>p.stats)}
 function startHand(){
  if(players.filter(p=>p.chips>0).length<2){status('Partida encerrada. Inicie uma nova partida.');return}
- stopActionTimer();handNo++;if(handNo>1&&handNo%5===1){small*=2;big*=2}
+ stopActionTimer();preAction='';sessionHands++;players.forEach(p=>p.stats.hands++);handNo++;if(handNo>1&&handNo%5===1){small*=2;big*=2}
  shuffle();board=[];pot=0;currentBet=0;minRaise=big;acted=Array(6).fill(false);done=false;busy=false;dealPending=true;cardsRevealed=false;dealingIndex=-1;
  players.forEach(p=>{p.bet=0;p.total=0;p.fold=p.chips===0;p.all=false;p.cards=[];p.show=false;p.dealingUntil=0});
  for(let r=0;r<2;r++)for(let k=1;k<=6;k++){const p=players[(dealer+k)%6];if(!p.fold)p.cards.push(draw())}
@@ -96,7 +96,7 @@ function progress(){
   advanceStreet();
   if(actionable()===0){runout();return}
  }
- if(current===0){busy=false;controls(true);render();status('Sua vez. Escolha sua ação.');return}
+ if(current===0){busy=false;controls(true);render();status('Sua vez. Escolha sua ação.');if(preAction){const choice=preAction;preAction='';if(choice==='checkfold'){if(currentBet>players[0].bet)perform(0,'fold');else perform(0,'check');return}if(choice==='check'&&currentBet===players[0].bet){perform(0,'check');return}if(choice==='call'&&currentBet>players[0].bet){perform(0,'call');return}}return}
  controls(false);render();status(players[current].name+' está pensando…');
  if(!busy){busy=true;setTimeout(botAction,650+Math.random()*500)}
 }
@@ -126,7 +126,7 @@ function perform(i,action){
   const target=Math.min(p.bet+p.chips,Math.max(currentBet+minRaise,Number($('#raise-slider').value)||currentBet+minRaise));
   if(target>currentBet){pay(p,target-p.bet);currentBet=p.bet;minRaise=currentBet-old;acted=Array(6).fill(false)}else pay(p,p.chips);
  }
- p.lastAction=action==='fold'?'DESISTIU':action==='check'?'CHECK':action==='call'?'PAGOU '+fmt(p.bet-beforeBet):action==='raise'?'AUMENTOU '+fmt(p.bet-beforeBet):'ALL-IN '+fmt(p.bet-beforeBet);
+ if(i===0&&(action==='call'||action==='raise'||action==='allin'))p.stats.vpip++;if(action==='raise'||action==='allin')p.stats.pfr++;\n p.lastAction=action==='fold'?'DESISTIU':action==='check'?'CHECK':action==='call'?'PAGOU '+fmt(p.bet-beforeBet):action==='raise'?'AUMENTOU '+fmt(p.bet-beforeBet):'ALL-IN '+fmt(p.bet-beforeBet);
  acted[i]=true;
  if(alive().length===1){awardUncontested();return}
  current=next(i);controls(false);render();progress();
@@ -165,7 +165,7 @@ function showdown(){
  }
  pot=0;done=true;render();controls(false);const hero=players[0];let message=results.join(' | ')+' · Sua mão: '+handLabel(hero);status(message);log('Showdown · '+message);queueNextHand();
 }
-function newGame(){stopActionTimer();if(nextHandTimer)clearTimeout(nextHandTimer);$('#game-over-overlay').hidden=true;$('#game-stage').classList.remove('game-locked');initPlayers();dealer=5;handNo=0;small=10;big=20;history=[];$('#next-hand').hidden=true;startHand()}
+function newGame(){stopActionTimer();timeBank=30;preAction='';sitOut=false;$('#sitout-toggle').textContent='SIT OUT';if(nextHandTimer)clearTimeout(nextHandTimer);$('#game-over-overlay').hidden=true;$('#game-stage').classList.remove('game-locked');initPlayers();dealer=5;handNo=0;small=10;big=20;history=[];$('#next-hand').hidden=true;startHand()}
 $('#fold').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'fold')});
 $('#check-call').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,currentBet>players[0].bet?'call':'check')});
 $('#raise-button').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'raise')});
@@ -198,7 +198,66 @@ $('#next-hand').addEventListener('click',()=>{if(dealPending){animateDeal();retu
 $('#start-game').addEventListener('click',()=>{$('#game-stage').classList.remove('game-locked');$('#start-overlay').hidden=true;newGame()});
 $('#restart-game').addEventListener('click',newGame);
 
-const fullscreenButton=$('#fullscreen-toggle');
+
+function showSettings(){
+ openTableModal('CONFIGURAÇÕES',[
+  'Atalhos de teclado: C = check/call · F = fold · A = all-in',
+  'Exibição de fichas em Big Blinds: '+(document.body.classList.contains('bb-view')?'ATIVADA':'DESATIVADA'),
+  'Baralho de alto contraste: disponível nesta mesa',
+  'As preferências são locais nesta sessão.'
+ ]);
+}
+function updatePreaction(){document.querySelectorAll('[data-preaction]').forEach(b=>b.classList.toggle('selected',b.dataset.preaction===preAction))}
+document.querySelectorAll('[data-preaction]').forEach(b=>b.addEventListener('click',()=>{
+ preAction=preAction===b.dataset.preaction?'':b.dataset.preaction;updatePreaction();
+ status(preAction?'Pré-ação armada: '+b.textContent+'. Será cancelada se a situação mudar.':'Pré-ação cancelada.');
+}));
+document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{
+ const p=players[0];if(!p||done)return;
+ const x=b.dataset.size;let target;
+ if(x==='2.5'||x==='3')target=Math.max(currentBet+minRaise,Math.round(big*Number(x)));
+ else if(x==='pot')target=currentBet+Math.max(minRaise,pot+Math.max(0,currentBet-p.bet));
+ else target=currentBet+Math.max(minRaise,Math.round(pot*Number(x)/100));
+ target=Math.min(p.bet+p.chips,target);$('#raise-slider').value=target;$('#raise-number').textContent=fmt(target);
+}));
+$('#timebank-button').addEventListener('click',()=>{
+ if(done||current!==0||timeBank<=0){status('Banco de tempo disponível apenas na sua vez.');return}
+ timeBank=Math.max(0,timeBank-15);actionDeadline+=15000;$('#timebank-value').textContent=timeBank+'s';status('Mais 15 segundos adicionados ao relógio.');
+});
+$('#sitout-toggle').addEventListener('click',()=>{
+ sitOut=!sitOut;$('#sitout-toggle').textContent=sitOut?'VOLTAR À MESA':'SIT OUT';
+ if(sitOut&&current===0&&!done){perform(0,currentBet>players[0].bet?'fold':'check')}
+ status(sitOut?'Você ficará ausente a partir da próxima mão.':'Você voltou à mesa.');
+});
+$('#layout-toggle').addEventListener('click',()=>{
+ layoutMode=(layoutMode+1)%3;document.body.dataset.tableLayout=['normal','compact','wide'][layoutMode];
+ status('Layout da mesa: '+['normal','compacto','amplo'][layoutMode]+'.');
+});
+$('#settings-open').addEventListener('click',showSettings);
+$('#reaction-button').addEventListener('click',()=>{
+ const box=$('#side-reaction');box.textContent='👏  ❤️  😂  😎';box.classList.add('show');
+ setTimeout(()=>box.classList.remove('show'),2400);
+});
+document.addEventListener('click',e=>{
+ const seat=e.target.closest('.p-seat');if(!seat)return;
+ const idx=[...document.querySelectorAll('.p-seat')].indexOf(seat),p=players[idx];if(!p)return;
+ const vpip=p.stats.hands?Math.round(p.stats.vpip/p.stats.hands*100):0,pfr=p.stats.hands?Math.round(p.stats.pfr/p.stats.hands*100):0;
+ openTableModal('SMART HUD · '+p.name,[
+  'VPIP: '+vpip+'%',
+  'PFR: '+pfr+'%',
+  '3-Bet: '+(p.stats.raises>1?'calculando':'0%'),
+  'ATS: '+(p.stats.raises?'ativo':'—'),
+  'Mãos observadas: '+p.stats.hands,
+  'Estatísticas aproximadas desta sessão local.'
+ ]);
+});
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea'))return;
+ if(e.key.toLowerCase()==='c'&&current===0&&!done)$('#check-call').click();
+ if(e.key.toLowerCase()==='f'&&current===0&&!done)$('#fold').click();
+ if(e.key.toLowerCase()==='a'&&current===0&&!done)$('#all-in').click();
+});
+\nconst fullscreenButton=$('#fullscreen-toggle');
 function updateFullscreenButton(){
  const active=!!document.fullscreenElement;
  document.documentElement.classList.toggle('fullscreen-mode',active);
