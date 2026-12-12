@@ -752,12 +752,39 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 
 #gameOld .av{overflow:hidden !important;padding:0 !important}
 #gameOld .av svg{width:100% !important;height:100% !important;display:block !important}
+
+/* Meu Perfil fixo e acessível em todas as telas */
+.profile-open{height:34px;min-width:54px;padding:0 9px;border:1px solid #277b6b;border-radius:8px;background:#104e42;color:#eafff8;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer}
+.profile-open .profile-mini{width:20px;height:20px;border-radius:50%;overflow:hidden;border:1px solid #f3d27a;display:block}
+.profile-open .profile-mini svg{width:100%;height:100%;display:block}
+#profile-modal{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+#profile-modal.active{display:flex}
+.profile-shell{width:100%;max-width:430px;max-height:92%;overflow:auto;background:#09362e;border:1px solid #1fa896;border-radius:16px;padding:12px;box-sizing:border-box;color:#fff}
+.profile-card{background:#104e42;border-radius:14px;padding:18px;position:relative;box-shadow:0 4px 15px #0005}
+.profile-head{display:flex;align-items:center;gap:13px;margin-bottom:16px;padding-right:28px}
+.profile-avatar{width:76px;height:76px;flex:none;border-radius:50%;overflow:hidden;border:2px solid #1fa896;background:#1e293b}
+.profile-avatar svg{width:100%;height:100%;display:block}
+.profile-info{min-width:0;display:flex;flex-direction:column;gap:6px}
+.profile-name{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.profile-id{font-size:12px;color:#d1fae5}
+.profile-wallet{margin-top:3px;color:#facc15;font-size:13px;font-weight:700}
+.profile-close{position:absolute;right:12px;top:8px;border:0;background:transparent;color:white;font-size:26px;cursor:pointer}
+.profile-section-title{font-size:13px;font-weight:800;color:#f3d27a;margin:16px 0 9px}
+.profile-avatar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.profile-avatar-option{border:2px solid transparent;background:#09362e;color:white;border-radius:10px;padding:8px 4px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.profile-avatar-option.selected{border-color:#f3d27a;background:#155b4d}
+.profile-avatar-option svg{width:54px;height:54px;display:block;border-radius:50%}
+.profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}
+.profile-action{border:0;border-radius:9px;padding:12px 8px;font-size:14px;font-weight:800;color:white;background:#14a89b;cursor:pointer}
+.profile-action.deposit{background:#b88b28}
+.profile-note{font-size:11px;color:#c7e8dc;line-height:1.4;margin:10px 0 0}
+
 </style>
 </head>
 <body>
 <div id="app">
  <div class="scr" id="lobby">
-  <div class="top"><div class="ic">💰 <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1">IU POKER</div><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="top"><div class="ic">💰 <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1">IU POKER</div><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="lobby-tabs"><button class="lobby-tab active" onclick="lobbyInfo('game',this)">Lobby do jogo</button><button class="lobby-tab" onclick="lobbyInfo('prize',this)">Premiação principal</button><button class="lobby-tab" onclick="lobbyInfo('gold',this)">Desafio de Ouro Diário</button></div>
   <h2 class="lobby-title">SPIN &amp; GOLD</h2>
   <div class="lobby-grid" id="cards"></div>
@@ -771,7 +798,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  </div>
  <div class='scr' id='game'><div id='stage'><div class='rim'></div><div class='felt'></div><div class='gb' style='left:15px;top:12px;width:70px;height:70px' onclick='lobby()'><b>☰</b></div><div class='gb ib' id='mesa' style='left:95px;top:14px;width:190px;height:66px'></div><div class='gb ib' id='prz' style='left:300px;top:22px;width:170px;height:52px'></div><div class='gb ib' id='balp' style='left:840px;top:22px;width:160px;height:52px;font-size:22px;font-weight:800;color:#ffcf3a'></div><div class='gb ib' style='left:1015px;top:22px;width:170px;height:52px;color:#3ddc5a;font-size:22px;font-weight:800'>📶 32ms</div><div class='gb' style='left:1199px;top:12px;width:66px;height:66px' onclick='setLang()'><b style='font-size:30px'>⚙</b><small class='lg' style='font-size:11px;color:#ffc21a'></small></div><div class='pot2'><span id='potl'></span> <b id='pot'></b></div><div id='chips'></div><div id='board'></div><div class='mg' id='msg'></div><div id='seats'></div><div id='bets'></div><div class='chest' id='chest'></div><div class='gb' style='left:15px;top:608px;width:96px;height:100px' onclick='say()'><b>💬</b><span>Chat</span></div><div class='gb' style='left:128px;top:608px;width:96px;height:100px' onclick='react()'><b>😊</b><span data-i='rea'></span></div><button class='ab rd' id='bf' style='left:320px' onclick='goF()'></button><button class='ab bu' id='bc' style='left:541px' onclick='goC()'></button><button class='ab gr' id='br' style='left:760px' onclick='goR()'></button><div id='pre'></div><div class='gb' style='left:1164px;top:608px;width:96px;height:100px' onclick='lista()'><b>👥</b><span data-i='lst'></span></div><div id='lst'></div><div id='end'><div id='endt'></div><button class='big' onclick='lobby()' data-i='lobby'></button></div></div></div>
  <div class="scr" id="gameOld">
-  <div class="top game-top"><div class="ic" onclick="lobby()" aria-label="Voltar ao lobby">⌂</div><div class="sp1" id="inf" style="font-size:11px;letter-spacing:0"></div><div class="ic fullscreen-toggle" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic">💰 <span class="bl" style="margin-left:4px"></span></div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="top game-top"><div class="ic" onclick="lobby()" aria-label="Voltar ao lobby">⌂</div><div class="sp1" id="inf" style="font-size:11px;letter-spacing:0"></div><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="table-profile-mini"></span> Perfil</button><div class="ic fullscreen-toggle" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic">💰 <span class="bl" style="margin-left:4px"></span></div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="hdr"><b id="hb"></b></div><div class="tbl">
    <div class="oval mesa-gg"></div><div class="wm">GOLD SPIN</div>
    <div class="mid"><div class="pz" id="pz"></div><br><span id="hd"></span><br><div class="potp"><span data-i="pot"></span><b id="pot"></b></div></div>
@@ -780,6 +807,25 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   </div>
   <div class="ctl"><div class="l"><button id="bf" onclick="go('f')"></button><button id="bc" onclick="go('c')"></button></div><div class="r" id="rs"></div></div>
   <div id="end"><div id="endt"></div><button class="big" onclick="lobby()" data-i="lobby"></button></div>
+ </div>
+</div>
+
+<div id="profile-modal" onclick="if(event.target===this)closeProfile()">
+ <div class="profile-shell">
+  <div class="profile-card">
+   <button class="profile-close" onclick="closeProfile()" aria-label="Fechar">&times;</button>
+   <div class="profile-head">
+    <div class="profile-avatar" id="profile-current-avatar"></div>
+    <div class="profile-info"><div class="profile-name">Meu Perfil</div><div class="profile-id">ID: <span id="profile-user-id">Aguardando conta</span></div><div class="profile-wallet">Carteira: não conectada</div></div>
+   </div>
+   <div class="profile-section-title">Escolha seu avatar</div>
+   <div class="profile-avatar-grid" id="profile-avatar-grid"></div>
+   <div class="profile-actions">
+    <button class="profile-action" onclick="profileWalletNotice('saque')">Saques</button>
+    <button class="profile-action deposit" onclick="profileWalletNotice('depósito')">Depósito</button>
+   </div>
+   <p class="profile-note">A seleção do avatar fica salva neste dispositivo. Depósitos e saques serão ativados quando a carteira estiver conectada.</p>
+  </div>
  </div>
 </div>
 <script>
@@ -796,6 +842,28 @@ const AVATARES_SVG = [
 function getAvatarSVG(index) {
  return AVATARES_SVG[((index % AVATARES_SVG.length) + AVATARES_SVG.length) % AVATARES_SVG.length];
 }
+
+const PROFILE_AVATAR_NAMES=['Guerreira','Pirata','Super-Herói','Coringa','Caubói','Ninja'];
+let profileAvatarIndex=0;
+try{const savedProfileAvatar=localStorage.getItem('iuPokerProfileAvatar');if(savedProfileAvatar!==null&&Number.isInteger(+savedProfileAvatar)&&+savedProfileAvatar>=0&&+savedProfileAvatar<AVATARES_SVG.length)profileAvatarIndex=+savedProfileAvatar}catch(e){}
+function getProfileAvatarSVG(){return getAvatarSVG(profileAvatarIndex)}
+function renderProfile(){
+ const svg=getProfileAvatarSVG();
+ ['lobby-profile-mini','table-profile-mini','profile-current-avatar'].forEach(id=>{const el=$(id);if(el)el.innerHTML=svg});
+ const grid=$('profile-avatar-grid');
+ if(grid)grid.innerHTML=AVATARES_SVG.map((avatar,i)=>'<button type="button" class="profile-avatar-option '+(i===profileAvatarIndex?'selected':'')+'" onclick="selectProfileAvatar('+i+')">'+avatar+'<span>'+PROFILE_AVATAR_NAMES[i]+'</span></button>').join('');
+}
+function openProfile(){renderProfile();$('profile-modal').classList.add('active')}
+function closeProfile(){$('profile-modal').classList.remove('active')}
+function selectProfileAvatar(index){
+ if(!Number.isInteger(index)||index<0||index>=AVATARES_SVG.length)return;
+ profileAvatarIndex=index;
+ try{localStorage.setItem('iuPokerProfileAvatar',String(index))}catch(e){}
+ renderProfile();
+ if(S&&cur==='game')renderOld();
+}
+function profileWalletNotice(type){alert('A área de '+type+' já está no perfil. Será ativada quando a carteira estiver conectada.');}
+
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400],[300,600],[500,1000]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
 const WS=[2,3,2,5,3,25,10,0],WT={2:50,3:28,5:13,10:6,25:2.9999,0:.0001};
@@ -1076,7 +1144,7 @@ function renderOld(){
  old$(' seats '.trim()).innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out;
   const cards=out||fd?'':(i==0||S.show?S.h[i].map(c=>desenharCartaIgualVideo(c,false,true)).join(''):desenharCartaIgualVideo(null,false,true)+desenharCartaIgualVideo(null,false,true));
-  return `<div class="seat ${i?'':'me'} ${p[1]<=30?'seat-top':p[1]>=75?'seat-bottom':'seat-side'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${getAvatarSVG(i)}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
+  return `<div class="seat ${i?'':'me'} ${p[1]<=30?'seat-top':p[1]>=75?'seat-bottom':'seat-side'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${i===0?getProfileAvatarSVG():getAvatarSVG(i)}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
  old$(' bets '.trim()).innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
  const bf=old$(' bf '.trim()),bc=old$(' bc '.trim());
  bf.textContent=call>0?t.fold:t.cf;bc.textContent=call>0?t.call+' '+Math.min(call,S.st[0]):t.chk;
@@ -1084,6 +1152,7 @@ function renderOld(){
  old$(' rs '.trim()).innerHTML=o.list.map((x,i)=>`<button class="${my&&o.b.can?'on':''} ${x.all?'all':''}" onclick="go('r',${i})"><span class="a"><span>${x.l}</span><span>${call>0?t.raise:t.bet}</span></span><b>${x.all?t.all+' ':''}${x.to}</b></button>`).join('');
  syncTimebank();
 }
+renderProfile();
 lobby();
 </script>
 </body>
