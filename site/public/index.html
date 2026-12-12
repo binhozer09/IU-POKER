@@ -407,6 +407,86 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .seat:not(.me) .c .naipe-pequeno{font-size:11px!important}
 #gameOld .seat:not(.me) .c .naipe-gigante{font-size:27px!important}
 
+
+/* =========================================================
+   AJUSTE EXATO DE PROPORÇÃO DA MESA E AVATARES (IGUAL VÍDEO)
+   ========================================================= */
+
+/* 1. Faz a mesa ocupar quase toda a tela vertical */
+#gameOld .tbl {
+  position: relative !important;
+  flex: 1 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+}
+
+#gameOld .oval {
+  left: 2.5% !important;
+  right: 2.5% !important;
+  top: 1.5% !important;
+  bottom: 12% !important;
+  border-radius: 195px !important;
+  border-width: 10px !important;
+}
+
+/* 2. Cartas fechadas dos oponentes: pequenas e sobrepostas no avatar */
+#gameOld .seat:not(.me) .cards {
+  position: absolute !important;
+  top: 14px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  min-height: auto !important;
+  gap: 0 !important;
+  z-index: 6 !important;
+}
+
+#gameOld .seat:not(.me) .c.bk {
+  width: 24px !important;
+  height: 33px !important;
+  border-radius: 3px !important;
+  border: 1.5px solid #e5e7eb !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.8) !important;
+}
+
+#gameOld .seat:not(.me) .c.bk:first-child {
+  transform: rotate(-7deg) translateX(4px) !important;
+}
+
+#gameOld .seat:not(.me) .c.bk:last-child {
+  transform: rotate(7deg) translateX(-4px) !important;
+}
+
+/* 3. Centraliza o avatar do Herói (Você) com a placa abaixo */
+#gameOld .seat.me {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  bottom: 11% !important;
+}
+
+#gameOld .seat.me .av {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  margin: 0 auto !important;
+}
+
+/* 4. Compacta os botões de ação no rodapé para não espremer a mesa */
+#gameOld .ab {
+  top: auto !important;
+  bottom: 10px !important;
+  height: 48px !important;
+  font-size: 14px !important;
+  border-radius: 8px !important;
+}
+
+#gameOld .ab small {
+  font-size: 12px !important;
+}
+
 </style>
 </head>
 <body>
