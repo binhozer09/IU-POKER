@@ -382,6 +382,31 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .board .c.new { animation: slideBoard 0.25s cubic-bezier(0.2,0.8,0.2,1) forwards !important; }
 #gameOld .seat.showdown .c { animation: flipShowdown 0.32s ease-out forwards !important; }
 
+
+/* CARTAS IDÊNTICAS AO VÍDEO — ESTÁTICAS, SEM PISCAR */
+#gameOld .c, #gameOld .carta-gg {
+ width:50px!important;height:70px!important;border-radius:5px!important;
+ background:linear-gradient(145deg,#fff 0%,#f3f4f6 65%,#e5e7eb 100%)!important;
+ box-shadow:0 3px 6px rgba(0,0,0,.65),inset 0 0 0 1px #fff!important;
+ position:relative!important;overflow:hidden!important;
+ font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif!important;
+ font-weight:900!important;opacity:1!important;animation:none!important;transition:none!important;
+}
+#gameOld .c.vermelha,#gameOld .c.r{color:#d91c1c!important}
+#gameOld .c.preta,#gameOld .c:not(.vermelha):not(.r):not(.bk){color:#111!important}
+#gameOld .c.bk{
+ background:repeating-linear-gradient(45deg,#991b1b,#991b1b 4px,#7f1d1d 4px,#7f1d1d 8px)!important;
+ border:1.5px solid #e5e7eb!important;
+}
+#gameOld .c .canto{position:absolute!important;top:3px!important;left:4px!important;display:flex!important;flex-direction:column!important;align-items:center!important;line-height:.92!important}
+#gameOld .c .valor{font-size:17px!important;letter-spacing:-.8px!important}
+#gameOld .c .naipe-pequeno{font-size:13px!important;margin-top:1px!important}
+#gameOld .c .naipe-gigante{position:absolute!important;bottom:-2px!important;right:3px!important;font-size:36px!important;line-height:1!important}
+#gameOld .seat:not(.me) .c{width:40px!important;height:56px!important}
+#gameOld .seat:not(.me) .c .valor{font-size:14px!important}
+#gameOld .seat:not(.me) .c .naipe-pequeno{font-size:11px!important}
+#gameOld .seat:not(.me) .c .naipe-gigante{font-size:27px!important}
+
 </style>
 </head>
 <body>
@@ -621,20 +646,22 @@ function go(t,i){
  if(t=='f')act(0,call>0?'f':'c');else if(t=='c')act(0,'c');
  else{const o=opts();if(o.b.can)act(0,'r',o.list[i].to)}
 }
-function cardHTMLVideo(c,isNew,isHoleCard=false){
- const animClass=(isHoleCard&&S&&!S.dealt)?'dealing':(isNew?'new':'');
- if(!c)return `<div class="c bk ${animClass}"></div>`;
- const ranks={11:'J',12:'Q',13:'K',14:'A'};
- const suits=['♠','♥','♦','♣'];
- const r=ranks[c.r]||c.r;
- const s=suits[c.s];
- const isRed=(c.s===1||c.s===2);
- return `<div class="c carta-gg ${isRed?'vermelha':'preta'} ${animClass}">
-  <div class="canto"><span class="valor">${r}</span><span class="naipe-pequeno">${s}</span></div>
-  <div class="naipe-gigante">${s}</div>
+function desenharCartaIgualVideo(c) {
+ if (!c) return '<div class="c bk"></div>';
+ const valores = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+ const naipes = ['♠', '♥', '♦', '♣'];
+ const valor = valores[c.r] || c.r;
+ const naipe = naipes[c.s];
+ const cor = (c.s === 1 || c.s === 2) ? 'vermelha' : 'preta';
+ return `<div class="c carta-gg ${cor}">
+  <div class="canto">
+   <span class="valor">${valor}</span>
+   <span class="naipe-pequeno">${naipe}</span>
+  </div>
+  <div class="naipe-gigante">${naipe}</div>
  </div>`;
 }
-const cardH=c=>cardHTMLVideo(c,false);
+const cardH=c=>desenharCartaIgualVideo(c,false);
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
 const SP6=[[505,505,'r',655,478],[83,322,'r',138,402],[222,138,'r',276,188],[540,65,'r',612,124],[988,138,'r',1040,188],[1199,325,'l',1150,402]],SP3=[SP6[0],[222,150,'r',276,200],[988,150,'r',1040,200]];
 const fmtc=n=>n.toLocaleString('de-DE');
@@ -685,11 +712,11 @@ function renderOld(){
  old$(' hd '.trim()).textContent=`Hold’em · ${t.buyin} ${fmt$(buy)} · ${N}-Max`;
  old$(' inf '.trim()).textContent=`${t.blinds} ${S.sb}/${S.bb} · ${t.left} ${G.st.filter(x=>x>0).length}/${N}`;
  old$(' pot '.trim()).textContent=sumTot();old$(' pz '.trim()).textContent='🏆 '+t.first+': '+fmt$(prize);old$(' hb '.trim()).textContent=fmt$(prize)+' '+t.first.toUpperCase();updBal();
- const bn=S.pn||0;old$(' board '.trim()).innerHTML=S.board.map((c,i)=>cardHTMLVideo(c,i>=bn)).join('');S.pn=S.board.length;
+ const bn=S.pn||0;old$(' board '.trim()).innerHTML=S.board.map((c,i)=>desenharCartaIgualVideo(c,i>=bn)).join('');S.pn=S.board.length;
  old$(' msg '.trim()).innerHTML=S.msg&&S.over?`<span>${S.msg()}</span>`:'';
  old$(' seats '.trim()).innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out;
-  const cards=out||fd?'':(i==0||S.show?S.h[i].map(c=>cardHTMLVideo(c,false,true)).join(''):cardHTMLVideo(null,false,true)+cardHTMLVideo(null,false,true));
+  const cards=out||fd?'':(i==0||S.show?S.h[i].map(c=>desenharCartaIgualVideo(c,false,true)).join(''):desenharCartaIgualVideo(null,false,true)+desenharCartaIgualVideo(null,false,true));
   return `<div class="seat ${i?'':'me'} ${p[1]<=30?'seat-top':p[1]>=75?'seat-bottom':'seat-side'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
  old$(' bets '.trim()).innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
  const bf=old$(' bf '.trim()),bc=old$(' bc '.trim());
