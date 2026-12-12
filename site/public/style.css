@@ -132,3 +132,32 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
  html.fullscreen-mode .action-panel{gap:5px}
  html.fullscreen-mode .action-button{min-height:29px;padding:5px 7px}
 }
+
+
+/* Landscape fullscreen: mesa larga e assentos realmente separados */
+@media (orientation:landscape) and (max-height:650px){
+ html.fullscreen-mode .native-game{overflow:hidden!important}
+ html.fullscreen-mode .poker-felt{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:min(94vw,1100px)!important;
+  height:auto!important;
+  aspect-ratio:3.35 / 1!important;
+  min-height:0!important;
+  max-width:none!important;
+  margin:5px auto!important;
+  padding:8px!important;
+  border-radius:50% / 43%!important;
+ }
+ html.fullscreen-mode .poker-felt:before{inset:7px!important;border-radius:50% / 43%!important}
+ html.fullscreen-mode .poker-felt:after{inset:15px!important;border-radius:50% / 43%!important}
+ html.fullscreen-mode .poker-seats{position:absolute!important;inset:0!important}
+ html.fullscreen-mode .p-seat{position:absolute!important;width:clamp(88px,12vw,116px)!important;min-height:58px!important;padding:5px 7px!important}
+ html.fullscreen-mode .poker-seats>.p-seat:nth-child(1){left:50%!important;right:auto!important;top:-14px!important;bottom:auto!important;transform:translateX(-50%)!important}
+ html.fullscreen-mode .poker-seats>.p-seat:nth-child(2){left:auto!important;right:7%!important;top:12%!important;bottom:auto!important;transform:none!important}
+ html.fullscreen-mode .poker-seats>.p-seat:nth-child(3){left:auto!important;right:7%!important;top:auto!important;bottom:12%!important;transform:none!important}
+ html.fullscreen-mode .poker-seats>.p-seat:nth-child(4){left:50%!important;right:auto!important;top:auto!important;bottom:-14px!important;transform:translateX(-50%)!important}
+ html.fullscreen-mode .poker-seats>.p-seat:nth-child(5){left:7%!important;right:auto!important;top:auto!important;bottom:12%!important;transform:none!important}
+ html.fullscreen-mode .poker-seats>.p-seat:nth-child(6){left:7%!important;right:auto!important;top:12%!important;bottom:auto!important;transform:none!important}
+ html.fullscreen-mode .player-panel{flex:0 0 auto!important}
+}
