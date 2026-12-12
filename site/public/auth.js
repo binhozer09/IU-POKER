@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const SUPABASE_URL = 'https://qbwsaahlkovrejwliefv.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_kIKgnU2sbrowHop7LTGQeQ_OXQ5y55Q';
+  const SUPABASE_KEY = 'sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK';
   const SESSION_KEY = 'iuPokerAuthSession';
   const $ = (id) => document.getElementById(id);
   let session = null;
