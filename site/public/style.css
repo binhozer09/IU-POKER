@@ -360,3 +360,19 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
 .p-seat.active .turn-timer{animation:timer-pulse 1s infinite alternate}
 @keyframes timer-pulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
 @media(max-width:650px){.turn-timer{width:23px;height:23px;right:4px;top:4px;font-size:9px}}
+
+/* GGPOKER-inspired action bar */
+.gg-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px!important;align-items:stretch}
+.gg-actions .action-button{min-height:46px;padding:10px 7px;font-size:11px;font-weight:900;letter-spacing:.35px}
+.gg-actions .gg-pass{background:linear-gradient(180deg,#d9f1b0,#a5d36b);color:#14200d;border:1px solid #efffd0;box-shadow:0 3px 0 #5d8036}
+.gg-actions .gg-fold{background:linear-gradient(180deg,#53615a,#29352e);border-color:#78867c;color:#fff}
+.gg-actions .gg-bet{background:linear-gradient(180deg,#3475a7,#17476f);border-color:#75b5e7;color:#fff}
+.gg-actions .gg-raise{background:linear-gradient(180deg,#d6a64e,#93601e);border-color:#f3d28c;color:#201707}
+.gg-actions .gg-custom{grid-column:span 2;display:grid;grid-template-columns:1fr;gap:5px;padding:7px 10px;border:1px solid #b89b5b55;border-radius:8px;background:#091910}
+.gg-actions .gg-custom label{font-size:9px;letter-spacing:.5px;color:#e4d3aa;display:flex;justify-content:space-between;gap:6px}
+.gg-actions .gg-custom label b{color:#fff;font-size:11px}
+.gg-actions .gg-custom input{width:100%;accent-color:#d8b66b}
+.gg-actions .gg-custom-button{min-height:34px!important;padding:6px!important;background:linear-gradient(180deg,#d6a64e,#93601e)!important;color:#201707!important;border-color:#f3d28c!important}
+.gg-actions .allin{grid-column:span 2;background:linear-gradient(180deg,#a33d37,#5d1d1b)!important;border-color:#e58c7e!important;color:#fff!important}
+.gg-actions:not(.your-turn) .action-button{filter:saturate(.55);opacity:.62}
+@media(max-width:650px){.gg-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}.gg-actions .action-button{min-height:42px;padding:7px 3px;font-size:9px;letter-spacing:0}.gg-actions .gg-custom{grid-column:span 2;padding:6px}.gg-actions .gg-custom label{font-size:8px}.gg-actions .allin{grid-column:span 2}}
