@@ -799,60 +799,35 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 
 
 
-/* Tela obrigatória de autenticação na abertura */
-#profile-modal.auth-gate{display:flex!important;position:fixed;inset:0;z-index:99999;padding:20px 14px;align-items:center;justify-content:center;background:rgba(0,0,0,.16)}
-#profile-modal.auth-gate .profile-shell{width:100%;max-width:430px;max-height:90%;overflow:auto;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+/* IU POKER — autenticação clube de pôquer */
+#profile-modal.auth-gate{display:flex!important;position:fixed;inset:0;z-index:99999;padding:18px 14px;align-items:center;justify-content:center;background:rgba(0,0,0,.24)}
+#profile-modal.auth-gate .profile-shell{width:100%;max-width:410px;max-height:92%;overflow:auto;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
 #profile-modal.auth-gate .profile-card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
 #profile-modal.auth-gate .profile-close,#profile-modal.auth-gate .profile-head,#profile-modal.auth-gate .profile-section-title,#profile-modal.auth-gate .profile-avatar-grid,#profile-modal.auth-gate .profile-actions,#profile-modal.auth-gate .profile-note{display:none!important}
-#profile-modal.auth-gate .iu-auth-box{
-  position:relative;margin:0;padding:28px 22px 22px;overflow:hidden;
-  background:radial-gradient(ellipse at 50% -15%,#28664a 0%,#123b2c 42%,#081c16 100%);
-  border:1px solid #c9a45b;border-radius:18px;
-  box-shadow:0 22px 65px #000d,inset 0 0 0 4px #c9a45b18,inset 0 1px 0 #fff2;
-}
-#profile-modal.auth-gate .iu-auth-box:before{
-  content:"♠  IU POKER  ♠";display:block;text-align:center;margin:0 0 7px;
-  color:#f0d18a;font:900 23px/1.2 Georgia,serif;letter-spacing:3px;
-  text-shadow:0 2px 8px #000b;
-}
-#profile-modal.auth-gate .iu-auth-box:after{
-  content:"";display:block;width:76px;height:2px;margin:0 auto 19px;
-  background:linear-gradient(90deg,transparent,#d8b66a,transparent);
-}
-#profile-modal.auth-gate .iu-auth-box>.iu-auth-title{display:none}
-#profile-modal.auth-gate .iu-auth-title{
-  font:700 17px/1.3 Georgia,serif;text-align:center;color:#f1d99f;
-  letter-spacing:.5px;margin:0 0 17px;
-}
-#profile-modal.auth-gate .iu-auth-fields{gap:11px}
-#profile-modal.auth-gate .iu-auth-fields input{
-  padding:14px 15px;font-size:14px;border:1px solid #6c795d;
-  border-radius:9px;background:linear-gradient(180deg,#06150f,#0b2118);
-  color:#fff;box-shadow:inset 0 2px 5px #0008;
-}
-#profile-modal.auth-gate .iu-auth-fields input::placeholder{color:#9eaa9d}
-#profile-modal.auth-gate .iu-auth-fields input:focus{
-  border-color:#e0bd70;box-shadow:0 0 0 2px #d5ad5930,inset 0 2px 5px #0008;
-}
+#profile-modal.auth-gate .iu-auth-box{position:relative;margin:0;padding:22px 22px 20px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#59352d 0%,transparent 42%),repeating-linear-gradient(135deg,#171411 0px,#171411 7px,#1c1915 8px,#1c1915 14px),#15120f;border:1px solid #b99a60;border-radius:16px;box-shadow:0 24px 70px #000e,inset 0 0 0 4px #b99a6018,inset 0 1px 0 #fff2}
+#profile-modal.auth-gate .iu-auth-box:before,#profile-modal.auth-gate .iu-auth-box:after{content:none}
+#profile-modal.auth-gate .iu-auth-brand{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 15px;padding:2px 0 16px;border-bottom:1px solid #b99a6055}
+#profile-modal.auth-gate .iu-auth-brand-name{font:900 25px/1 Georgia,serif;letter-spacing:2.5px;color:#f2dfb2;text-shadow:0 3px 12px #000;white-space:nowrap}
+#profile-modal.auth-gate .iu-auth-brand-name small{display:block;margin-top:6px;text-align:center;font:700 8px/1.2 system-ui,sans-serif;letter-spacing:3px;color:#c1a875}
+#profile-modal.auth-gate .iu-auth-playing-card{width:43px;height:59px;display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;box-sizing:border-box;border-radius:4px;background:linear-gradient(145deg,#fff,#e8e2d7);color:#171411;box-shadow:0 5px 12px #000b;border:1px solid #d8d0c2;font:900 15px/1 Georgia,serif}
+#profile-modal.auth-gate .iu-auth-playing-card span:last-child{align-self:flex-end;font-size:20px;line-height:.8}
+#profile-modal.auth-gate .iu-auth-playing-card.red{color:#a3212b;transform:rotate(-10deg) translateY(3px)}
+#profile-modal.auth-gate .iu-auth-playing-card.black{transform:rotate(9deg) translateY(3px)}
+#profile-modal.auth-gate .iu-auth-title{font:700 16px/1.3 Georgia,serif;text-align:center;color:#e8d3a6;letter-spacing:.4px;margin:0 0 14px}
+#profile-modal.auth-gate .iu-auth-fields{gap:10px}
+#profile-modal.auth-gate .iu-auth-fields input{padding:13px 14px;font-size:14px;border:1px solid #655747;border-radius:7px;background:linear-gradient(180deg,#0d0c0b,#211b17);color:#fff;box-shadow:inset 0 2px 6px #0009}
+#profile-modal.auth-gate .iu-auth-fields input::placeholder{color:#a99d8e}
+#profile-modal.auth-gate .iu-auth-fields input:focus{border-color:#d0b477;box-shadow:0 0 0 2px #d0b47730,inset 0 2px 6px #0009}
 #profile-modal.auth-gate .iu-auth-buttons{grid-template-columns:1fr;gap:9px;margin-top:15px}
-#profile-modal.auth-gate .iu-auth-buttons button{
-  min-height:47px;padding:13px 10px;font-size:13px;font-weight:900;
-  letter-spacing:1px;text-transform:uppercase;border-radius:9px;
-  background:linear-gradient(180deg,#e2c477,#ad7d32);color:#241807;
-  border:1px solid #f4df9c;box-shadow:0 4px 0 #68491f,0 7px 14px #0006;
-}
-#profile-modal.auth-gate .iu-auth-buttons button.secondary{
-  background:linear-gradient(180deg,#173e30,#0c261c);color:#e9d29b;
-  border:1px solid #8b7549;box-shadow:0 3px 0 #06140e;
-}
-#profile-modal.auth-gate .iu-auth-buttons button:active{transform:translateY(2px);box-shadow:0 2px 0 #68491f}
-#profile-modal.auth-gate .iu-auth-remember{justify-content:center;color:#d7dfd3;margin:14px 0 2px}
-#profile-modal.auth-gate .iu-auth-remember input{accent-color:#d2ad62}
-#profile-modal.auth-gate .iu-auth-message{text-align:center;margin-top:14px;color:#cde6d1}
-#profile-modal.auth-gate .iu-auth-signed{text-align:center;line-height:1.7}
-#profile-modal.auth-gate .iu-auth-logout{width:100%;min-height:45px;border:1px solid #b78a53;border-radius:9px;background:linear-gradient(#7d2926,#541a19);font-weight:900}
-@media(max-width:380px){#profile-modal.auth-gate .iu-auth-box{padding:23px 17px 19px}#profile-modal.auth-gate .iu-auth-box:before{font-size:20px}}
-
+#profile-modal.auth-gate .iu-auth-buttons button{min-height:46px;padding:12px 10px;font-size:13px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;border-radius:7px;background:linear-gradient(180deg,#d8bd7c,#a78343);color:#21180d;border:1px solid #f0dca8;box-shadow:0 4px 0 #594326,0 7px 14px #0007}
+#profile-modal.auth-gate .iu-auth-buttons button.secondary{background:linear-gradient(180deg,#28231e,#171411);color:#e8d3a6;border:1px solid #786346;box-shadow:0 3px 0 #080706}
+#profile-modal.auth-gate .iu-auth-buttons button:active{transform:translateY(2px);box-shadow:0 2px 0 #594326}
+#profile-modal.auth-gate .iu-auth-remember{justify-content:center;color:#d5c8b3;margin:13px 0 2px;font-size:11px}
+#profile-modal.auth-gate .iu-auth-remember input{accent-color:#c7a86b}
+#profile-modal.auth-gate .iu-auth-message{text-align:center;margin-top:13px;color:#e4d5b9;font-size:12px}
+#profile-modal.auth-gate .iu-auth-signed{text-align:center;line-height:1.7;color:#f0e4cc}
+#profile-modal.auth-gate .iu-auth-logout{width:100%;min-height:45px;border:1px solid #b99a60;border-radius:7px;background:linear-gradient(#7d2926,#541a19);font-weight:900}
+@media(max-width:380px){#profile-modal.auth-gate .iu-auth-box{padding:18px 16px 17px}#profile-modal.auth-gate .iu-auth-brand-name{font-size:22px}#profile-modal.auth-gate .iu-auth-playing-card{width:38px;height:53px}}
 </style>
 </head>
 <body>
@@ -894,6 +869,11 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
    </div>
    <div class="profile-section-title">Escolha seu avatar</div>
    <div class="iu-auth-box">
+    <div class="iu-auth-brand" aria-label="IU POKER">
+     <div class="iu-auth-playing-card red"><span>A</span><span>♥</span></div>
+     <div class="iu-auth-brand-name">IU POKER<small>CLUBE DE PÔQUER</small></div>
+     <div class="iu-auth-playing-card black"><span>K</span><span>♠</span></div>
+    </div>
     <div class="iu-auth-title">Conta IU POKER</div>
     <div id="iu-auth-form">
      <div id="iu-auth-choice">
