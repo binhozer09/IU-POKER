@@ -352,3 +352,11 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
 .p-seat .seat-chips .casino-chip:first-child{margin-left:0}
 .p-seat .p-bet{margin-left:57px!important;display:block!important;min-height:10px}
 @media(max-width:650px){#pot-chips{height:22px;margin:0 auto}.chip-stack{height:21px;transform:scale(.82)}.p-seat .seat-chips{left:3px;bottom:4px;transform:scale(.65);transform-origin:left bottom}.p-seat .p-bet{margin-left:39px!important;font-size:6px!important}}
+
+/* GGPOKER-style action countdown */
+.turn-timer{--timer-progress:1;position:absolute;right:7px;top:7px;z-index:9;width:27px;height:27px;display:grid;place-items:center;border-radius:50%;font:900 11px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;color:#fff8df;background:conic-gradient(#e8bd62 calc(var(--timer-progress)*1turn),#ffffff22 0);box-shadow:0 2px 8px #000b,inset 0 0 0 1px #f9e6b755}
+.turn-timer:before{content:"";position:absolute;inset:3px;border-radius:50%;background:#17251b;border:1px solid #f1d28b88}
+.turn-timer{isolation:isolate}.turn-timer{ z-index:9 }.turn-timer{ }
+.p-seat.active .turn-timer{animation:timer-pulse 1s infinite alternate}
+@keyframes timer-pulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+@media(max-width:650px){.turn-timer{width:23px;height:23px;right:4px;top:4px;font-size:9px}}
