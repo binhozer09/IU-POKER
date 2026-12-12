@@ -3,7 +3,10 @@
 const $=s=>document.querySelector(s), suits=['♠','♥','♦','♣'], ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const rank=r=>r==='A'?14:r==='K'?13:r==='Q'?12:r==='J'?11:r==='10'?10:Number(r);
 const labels=['Carta alta','Um par','Dois pares','Trinca','Sequência','Flush','Full house','Quadra','Straight flush'];
-let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null,actionTimer=null,actionDeadline=0,dealPending=false,cardsRevealed=false,dealingIndex=-1;\nconst ACTION_SECONDS=15;\nfunction stopActionTimer(){if(actionTimer)clearInterval(actionTimer);actionTimer=null;actionDeadline=0}\nfunction startActionTimer(i){stopActionTimer();if(done||i<0||!players[i]||!able(players[i]))return;actionDeadline=Date.now()+ACTION_SECONDS*1000;const tick=()=>{if(done||current!==i){stopActionTimer();return}const left=Math.max(0,(actionDeadline-Date.now())/1000),node=document.querySelector('.p-seat.active .turn-timer');if(node){node.textContent=Math.ceil(left);node.style.setProperty('--timer-progress',left/ACTION_SECONDS)}if(left<=0){stopActionTimer();if(current===i&&!done){const p=players[i],action=p.bet<currentBet?'fold':'check';status(i===0?'Tempo esgotado. Ação automática.':players[i].name+' demorou.');perform(i,action)}}};tick();actionTimer=setInterval(tick,100)}
+let players=[],deck=[],board=[],pot=0,street='Pré-flop',dealer=5,current=0,currentBet=0,minRaise=20,small=10,big=20,handNo=0,acted=[],done=true,busy=false,history=[],nextHandTimer=null,actionTimer=null,actionDeadline=0,dealPending=false,cardsRevealed=false,dealingIndex=-1;
+const ACTION_SECONDS=15;
+function stopActionTimer(){if(actionTimer)clearInterval(actionTimer);actionTimer=null;actionDeadline=0}
+function startActionTimer(i){stopActionTimer();if(done||i<0||!players[i]||!able(players[i]))return;actionDeadline=Date.now()+ACTION_SECONDS*1000;const tick=()=>{if(done||current!==i){stopActionTimer();return}const left=Math.max(0,(actionDeadline-Date.now())/1000),node=document.querySelector('.p-seat.active .turn-timer');if(node){node.textContent=Math.ceil(left);node.style.setProperty('--timer-progress',left/ACTION_SECONDS)}if(left<=0){stopActionTimer();if(current===i&&!done){const p=players[i],action=p.bet<currentBet?'fold':'check';status(i===0?'Tempo esgotado. Ação automática.':players[i].name+' demorou.');perform(i,action)}}};tick();actionTimer=setInterval(tick,100)}
 const fmt=n=>Math.floor(n).toLocaleString('pt-BR');
 const alive=()=>players.filter(p=>!p.fold);
 const able=p=>p&&!p.fold&&!p.all&&p.chips>0;
@@ -191,6 +194,9 @@ fullscreenButton.addEventListener('click',async()=>{
  updateFullscreenButton();
 });
 document.addEventListener('fullscreenchange',updateFullscreenButton);
-function quickRaise(amount){if(done||current!==0||!able(players[0]))return;const p=players[0],maxTotal=p.bet+p.chips,target=Math.min(maxTotal,Math.max(currentBet+minRaise,currentBet+amount));$('#raise-slider').value=target;perform(0,'raise')}\n$('#bet-10').addEventListener('click',()=>quickRaise(10));\n$('#bet-40').addEventListener('click',()=>quickRaise(40));\n$('#bet-100').addEventListener('click',()=>quickRaise(100));
+function quickRaise(amount){if(done||current!==0||!able(players[0]))return;const p=players[0],maxTotal=p.bet+p.chips,target=Math.min(maxTotal,Math.max(currentBet+minRaise,currentBet+amount));$('#raise-slider').value=target;perform(0,'raise')}
+$('#bet-10').addEventListener('click',()=>quickRaise(10));
+$('#bet-40').addEventListener('click',()=>quickRaise(40));
+$('#bet-100').addEventListener('click',()=>quickRaise(100));
 
 })();
