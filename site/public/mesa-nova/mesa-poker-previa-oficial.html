@@ -998,7 +998,7 @@ async function playHand(){
   const seat=$('seat-'+p.id);seat.classList.remove('winner','acted','folded','act-check','act-call','act-bet');
   $('cards-'+p.id).innerHTML='';$('gain-'+p.id).textContent='';removeBet(p.id);setAction(p.id,null);
  });
- if(players[0].stack<=0)players[0].stack=10000;
+ if(players[0].stack<=0){handRunning=false;status('SEM FICHAS · AGUARDANDO RECARGA');updateUI();return;}
  dealerIdx=(dealerIdx+1)%players.length;Object.assign($('dealer-btn').style,dealerCoords[dealerIdx]);
  const sb=(dealerIdx+1)%players.length,bb=(dealerIdx+2)%players.length;
  placeBet(players[sb],smallBlind,'Small blind','act-bet');placeBet(players[bb],bigBlind,'Big blind','act-bet');
@@ -1019,7 +1019,13 @@ async function playHand(){
    else await finishByFold(players.find(p=>!p.folded));
   }else await finishByFold(players.find(p=>!p.folded));
  }
- collectBets();handRunning=false;status('NOVA MÃO · TOQUE PARA JOGAR');
+ collectBets();handRunning=false;
+ if(players[0].stack>0){
+  status('PRÓXIMA MÃO EM 3s');
+  setTimeout(()=>{if(!handRunning&&players[0].stack>0)playHand();},3000);
+ }else{
+  status('SEM FICHAS · AGUARDANDO RECARGA');
+ }
 }
 function startNextHand(){if(handRunning)return;status('NOVA MÃO');playHand();}
 window.onload=()=>{
