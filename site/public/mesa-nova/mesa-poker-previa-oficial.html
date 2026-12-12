@@ -830,7 +830,7 @@
 
   <div id="controls">
     <div id="sizing-row">
-      <button class="sz-btn" onclick="heroRaise(Math.max(currentBet+bigBlind,(currentBet||bigBlind)*2))">2x</button>
+      <button class="sz-btn" onclick="heroRaise(currentBet+50)">2x</button>
       <button class="sz-btn" onclick="heroRaise(Math.max(currentBet+bigBlind,(currentBet||bigBlind)*3))">3x</button>
       <button class="sz-btn" onclick="heroRaise(currentBet+Math.max(bigBlind,Math.floor(pot*0.5)))">1/2 Pote</button>
       <button class="sz-btn" onclick="heroRaise(currentBet+Math.max(bigBlind,pot))">Pote</button>
@@ -842,9 +842,9 @@
         <span id="callLabel">Passar</span>
         <span class="btn-sub" id="callSub"></span>
       </button>
-      <button class="act-btn b-raise" id="btnRaise" onclick="heroRaise(Math.max(currentBet+bigBlind,(currentBet||bigBlind)*2))" disabled>
+      <button class="act-btn b-raise" id="btnRaise" onclick="heroRaise(currentBet+50)" disabled>
         <span>Aumentar</span>
-        <span class="btn-sub" id="raiseSub">40</span>
+        <span class="btn-sub" id="raiseSub">50</span>
       </button>
       <button class="act-btn b-allin" id="btnAllIn" onclick="heroAction('allin')" disabled>
         <span>ALL-IN</span>
@@ -954,10 +954,9 @@ async function dealBoard(count){
 function enableHero(canCheck,toCall){
  $('btnFold').disabled=false;$('btnCall').disabled=false;$('btnRaise').disabled=false;$('btnAllIn').disabled=players[0].stack<=0;$('allInSub').textContent=fmt(players[0].stack);
  $('sizing-row').classList.add('enabled');
- $('callLabel').textContent=canCheck?'Passar':'Pagar';
- $('callSub').textContent=canCheck?'':fmt(Math.min(toCall,players[0].stack));
- const minRaise=currentBet+bigBlind;
- $('raiseSub').textContent=fmt(Math.min(players[0].stack+players[0].bet,Math.max(minRaise,(currentBet||bigBlind)*2)));
+ $('callLabel').textContent=canCheck?'APOSTAR':'Pagar';
+ $('callSub').textContent=canCheck?'10':fmt(Math.min(toCall,players[0].stack));
+ $('raiseSub').textContent='50';
 }
 function disableHero(){
  $('btnFold').disabled=true;$('btnCall').disabled=true;$('btnRaise').disabled=true;$('btnAllIn').disabled=true;
@@ -1089,14 +1088,14 @@ async function bettingRound(startIdx){
   if(p.folded||p.stack===0)continue;
   const toCall=Math.max(0,currentBet-p.bet);
   if(p.hero){
-   status('SUA VEZ');startTimer(0,25000);enableHero(toCall===0,toCall);
+   status('SUA VEZ');startTimer(0,25000);enableHero(currentBet===0,toCall);
    const dec=await new Promise(resolve=>{heroResolve=resolve;});
    if(dec.type==='fold'){p.folded=true;setAction(0,'Desistir','folded');}
    else if(dec.type==='call'){
-    const amount=Math.min(toCall,p.stack);
-    if(amount===0)setAction(0,'Passar','act-check');else placeBet(p,amount,amount===p.stack?'ALL-IN':'Pagar','act-call');
+    if(toCall===0&&currentBet===0){const amount=Math.min(10,p.stack);placeBet(p,amount,amount===p.stack?'ALL-IN':'Apostar','act-bet');}
+    else {const amount=Math.min(toCall,p.stack);if(amount===0)setAction(0,'Passar','act-check');else placeBet(p,amount,amount===p.stack?'ALL-IN':'Pagar','act-call');}
    }else if(dec.type==='raise'){
-    const target=Math.max(currentBet+bigBlind,Math.floor(dec.amount));
+    const target=Math.max(currentBet+50,Math.floor(dec.amount));
     const add=Math.min(p.stack,Math.max(0,target-p.bet));
     if(add>0)placeBet(p,add,add===p.stack?'ALL-IN':'Aumentar','act-bet');
     acted.clear();
