@@ -789,6 +789,11 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .iu-auth-message{min-height:16px;margin:8px 0 0;font-size:11px;line-height:1.4;color:#b8f3d2}
 .iu-auth-signed{font-size:12px;color:#d1fae5;overflow-wrap:anywhere}
 .iu-auth-logout{margin-top:8px;background:#7f1d1d}
+.iu-deposit-panel{margin-top:12px;padding:12px;background:#082b25;border:1px solid #b88b28;border-radius:10px}
+.iu-deposit-submit{width:100%;margin-top:9px;padding:11px;border:0;border-radius:7px;background:#b88b28;color:#fff;font-size:13px;font-weight:800;cursor:pointer;opacity:1}
+.iu-pix-qr{display:block;width:min(220px,100%);height:auto;margin:12px auto;background:#fff;padding:8px;border-radius:8px}
+#iu-pix-payload{width:100%;box-sizing:border-box;margin-top:8px;padding:9px;border-radius:7px;border:1px solid #367d6e;background:#071e1a;color:#fff;font-size:11px;user-select:text}
+
 
 
 </style>
@@ -851,10 +856,24 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     </div>
     <p id="iu-auth-message" class="iu-auth-message" aria-live="polite"></p>
    </div>
+   <div id="iu-deposit-panel" class="iu-deposit-panel" hidden>
+    <div class="iu-auth-title">Depositar com Pix</div>
+    <div class="iu-auth-fields">
+     <input id="iu-deposit-amount" type="number" inputmode="decimal" min="5" max="5000" step="0.01" placeholder="Valor em reais (R$ 5 a R$ 5.000)">
+     <input id="iu-deposit-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="CPF do titular">
+    </div>
+    <button type="button" id="iu-create-pix" class="iu-deposit-submit" data-iu-auth-submit>Gerar Pix</button>
+    <div id="iu-pix-result" hidden>
+     <img id="iu-pix-qr" alt="QR Code Pix" class="iu-pix-qr">
+     <textarea id="iu-pix-payload" readonly rows="4" aria-label="Pix copia e cola"></textarea>
+     <button type="button" id="iu-copy-pix" class="iu-deposit-submit">Copiar Pix</button>
+     <p id="iu-pix-expiry" class="profile-note"></p>
+    </div>
+   </div>
    <div class="profile-avatar-grid" id="profile-avatar-grid"></div>
    <div class="profile-actions">
-    <button class="profile-action" onclick="profileWalletNotice('saque')">Saques</button>
-    <button class="profile-action deposit" onclick="profileWalletNotice('depósito')">Depósito</button>
+    <button class="profile-action" onclick="profileWalletNotice('saque')">Saques (em breve)</button>
+    <button class="profile-action deposit" onclick="openDepositForm()">Depósito Pix</button>
    </div>
    <p class="profile-note">Seu perfil e sua carteira serão vinculados à sua conta autenticada. Depósitos e saques serão liberados após a conexão segura com o Asaas.</p>
   </div>
