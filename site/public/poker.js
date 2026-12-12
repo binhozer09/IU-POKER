@@ -46,7 +46,7 @@ function render(){
  $('#my-hole').innerHTML=players[0].cards.map(c=>renderCard(c)).join('');
  const maxTotal=players[0].bet+players[0].chips,minTotal=Math.min(maxTotal,currentBet+minRaise);$('#raise-slider').min=minTotal;$('#raise-slider').max=Math.max(minTotal,maxTotal);if(Number($('#raise-slider').value)<minTotal||Number($('#raise-slider').value)>maxTotal)$('#raise-slider').value=minTotal;$('#raise-number').textContent=fmt(Number($('#raise-slider').value));
  const call=Math.max(0,currentBet-players[0].bet);
- $('#check-call').textContent=call?'PAGAR '+fmt(call):'CHECK';
+ $('#check-call').textContent=call?'PAGAR '+fmt(call):'PASSAR';
  $('#raise-button').textContent='AUMENTAR';
  $('#all-in').textContent='ALL-IN '+fmt(players[0].chips);
 }
