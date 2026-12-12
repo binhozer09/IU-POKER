@@ -33,6 +33,15 @@ function compare(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[
 function evaluate(cards){let best=null;for(const c of combinations(cards,5)){const s=evaluateFive(c);if(!best||compare(s,best)>0)best=s}return best}
 function handLabel(p){return labels[evaluate([...p.cards,...board])[0]]}
 function status(s){$('#game-status').textContent=s}
+// Início da partida: listener delegado e registrado antes dos controles secundários.
+document.addEventListener('click',e=>{
+ const button=e.target.closest('#start-game');if(!button)return;
+ e.preventDefault();
+ const overlay=$('#start-overlay'),stage=$('#game-stage');
+ if(overlay)overlay.hidden=true;
+ if(stage)stage.classList.remove('game-locked');
+ try{newGame()}catch(error){status('Erro ao iniciar a mesa. Atualize a página e tente novamente.');console.error('IU POKER start error:',error)}
+},true);
 function renderCard(c,back=false){if(back||!c)return '<span class="p-card back"><b>IU</b><i>♠</i></span>';return '<span class="p-card '+('♥♦'.includes(c.s)?'red':'')+'"><b>'+c.r+'</b><i>'+c.s+'</i></span>'}
 function renderChipStack(amount,kind='pot'){
  if(!amount)return '';
@@ -126,7 +135,8 @@ function perform(i,action){
   const target=Math.min(p.bet+p.chips,Math.max(currentBet+minRaise,Number($('#raise-slider').value)||currentBet+minRaise));
   if(target>currentBet){pay(p,target-p.bet);currentBet=p.bet;minRaise=currentBet-old;acted=Array(6).fill(false)}else pay(p,p.chips);
  }
- if(i===0&&(action==='call'||action==='raise'||action==='allin'))p.stats.vpip++;if(action==='raise'||action==='allin')p.stats.pfr++;\n p.lastAction=action==='fold'?'DESISTIU':action==='check'?'CHECK':action==='call'?'PAGOU '+fmt(p.bet-beforeBet):action==='raise'?'AUMENTOU '+fmt(p.bet-beforeBet):'ALL-IN '+fmt(p.bet-beforeBet);
+ if(i===0&&(action==='call'||action==='raise'||action==='allin'))p.stats.vpip++;if(action==='raise'||action==='allin')p.stats.pfr++;
+ p.lastAction=action==='fold'?'DESISTIU':action==='check'?'CHECK':action==='call'?'PAGOU '+fmt(p.bet-beforeBet):action==='raise'?'AUMENTOU '+fmt(p.bet-beforeBet):'ALL-IN '+fmt(p.bet-beforeBet);
  acted[i]=true;
  if(alive().length===1){awardUncontested();return}
  current=next(i);controls(false);render();progress();
@@ -195,7 +205,6 @@ $('#table-menu-open').addEventListener('click',()=>openTableModal('MENU DA MESA'
 $('#table-modal').addEventListener('click',e=>{if(e.target.id==='table-modal'||e.target.closest('[data-modal-close]'))$('#table-modal').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#table-modal').hidden=true});
 $('#next-hand').addEventListener('click',()=>{if(dealPending){animateDeal();return}if(done){if(nextHandTimer)clearTimeout(nextHandTimer);dealer=next(dealer,p=>p.chips>0);startHand()}});
-$('#start-game').addEventListener('click',()=>{$('#game-stage').classList.remove('game-locked');$('#start-overlay').hidden=true;newGame()});
 $('#restart-game').addEventListener('click',newGame);
 
 
@@ -257,7 +266,8 @@ document.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='f'&&current===0&&!done)$('#fold').click();
  if(e.key.toLowerCase()==='a'&&current===0&&!done)$('#all-in').click();
 });
-\nconst fullscreenButton=$('#fullscreen-toggle');
+
+const fullscreenButton=$('#fullscreen-toggle');
 function updateFullscreenButton(){
  const active=!!document.fullscreenElement;
  document.documentElement.classList.toggle('fullscreen-mode',active);
