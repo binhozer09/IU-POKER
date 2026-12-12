@@ -1,77 +1,32 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07120f">
-  <meta name="description" content="IU POKER — Texas Hold'em">
-  <title>IU POKER</title>
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body class="game-only">
-  <header class="game-brand-header"><span class="game-brand-mark">IU</span><span class="game-brand-name">POKER</span></header>
-  <main id="jogar" class="game-only-main">
-    <div class="game-shell">
-      <div class="game-toolbar"><span class="live-dot"></span><span>IU POKER <b>/ MESA PRINCIPAL</b></span><span class="toolbar-right">TEXAS HOLD'EM</span><div class="toolbar-actions">
-            <button id="sitout-toggle" class="toolbar-tool" type="button">SIT OUT</button>
-            <button id="layout-toggle" class="toolbar-tool" type="button">▦ LAYOUT</button>
-            <button id="history-open" class="toolbar-tool" type="button">HISTÓRICO</button>
-            <button id="settings-open" class="toolbar-tool" type="button">⚙ AJUSTES</button>
-            <button id="table-menu-open" class="toolbar-tool" type="button">MENU ☰</button>
-            <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" aria-label="Ativar tela cheia e modo paisagem">⛶ TELA CHEIA</button>
-          </div></div>
-      <div class="native-game game-locked" id="game-stage">
-        <div class="native-top">
-          <div><span class="table-kicker">IU POKER · TEXAS HOLD'EM</span><h3>Mesa principal</h3></div>
-          <div class="table-info"><span id="hand-count">MÃO 1</span><span id="street-label">PRÉ-FLOP</span><span id="blind-text">BLINDS 10 / 20</span></div>
-        </div>
-        <div class="poker-felt">
-          <div class="poker-center"><div class="pot-caption">POTE</div><strong id="pot-value">0</strong><div id="pot-chips" aria-live="polite"></div><div id="community-cards" class="community-cards"></div></div>
-          <div id="poker-seats" class="poker-seats"></div>
-        </div>
-        <div class="player-panel">
-          <div class="player-summary"><div><small>SUA MÃO</small><div id="my-hole" class="my-hole"></div></div><div class="stack-info"><small>SUAS FICHAS</small><strong id="my-stack">5.000</strong></div></div>
-          <div id="game-status" class="game-status" role="status">Distribuindo cartas…</div>
-          <div id="preaction-row" class="preaction-row">
-            <span>PRÉ-AÇÃO</span>
-            <button type="button" data-preaction="checkfold">CHECK/FOLD</button>
-            <button type="button" data-preaction="check">CHECK</button>
-            <button type="button" data-preaction="call">CALL</button>
-          </div>
-          <div id="sizing-row" class="sizing-row">
-            <span>ATALHOS</span>
-            <button type="button" data-size="2.5">2.5×</button><button type="button" data-size="3">3×</button>
-            <button type="button" data-size="33">33%</button><button type="button" data-size="50">50%</button>
-            <button type="button" data-size="75">75%</button><button type="button" data-size="pot">POT</button>
-          </div>
-          <div class="action-utility-row">
-            <button id="timebank-button" type="button">◷ BANCO DE TEMPO <b id="timebank-value">30s</b></button>
-            <button id="reaction-button" type="button">☺ REAÇÃO</button>
-          </div>
-          <div id="action-panel" class="action-panel gg-actions">
-            <button id="check-call" class="action-button gg-pass">PASSAR</button>
-            <button id="fold" class="action-button gg-fold">DESISTIR</button>
-            <button id="bet-10" class="action-button gg-bet" data-raise="10">APOSTAR 10</button>
-            <button id="bet-40" class="action-button gg-bet" data-raise="40">APOSTAR 40</button>
-            <button id="bet-100" class="action-button gg-raise" data-raise="100">AUMENTAR 100</button>
-            <div class="raise-control gg-custom"><label for="raise-slider">APOSTA · SELECIONAR VALOR <b id="raise-number">40</b></label><input id="raise-slider" type="range" min="20" max="5000" step="10" value="40"><button id="raise-button" class="action-button gg-custom-button">CONFIRMAR APOSTA</button></div>
-            <button id="all-in" class="action-button allin">ALL-IN</button>
-          </div>
-          <div class="game-bottom"><div class="game-buttons"><button id="new-game" class="text-button">NOVA PARTIDA</button><button id="next-hand" class="next-button" hidden>PRÓXIMA MÃO →</button></div></div>
-        </div>
-        <div class="start-overlay" id="start-overlay"><div class="start-dialog"><span class="start-kicker">IU POKER · TEXAS HOLD\’EM</span><h2>Pronto para jogar?</h2><p>Sua mesa está esperando. Comece uma nova partida para entrar no jogo.</p><button id="start-game" class="start-game-button">COMEÇAR NOVA PARTIDA <span>→</span></button></div></div>
-        <div class="start-overlay" id="game-over-overlay" hidden><div class="start-dialog"><span class="start-kicker">IU POKER · FIM DE PARTIDA</span><h2>Suas fichas acabaram!</h2><p>Você ficou sem fichas. Inicie uma nova partida para voltar à mesa.</p><button id="restart-game" class="start-game-button">INICIAR NOVA PARTIDA <span>→</span></button></div></div>
-      </div>
-      <div class="table-modal" id="table-modal" hidden>
-        <div class="table-modal-card">
-          <div class="table-modal-head"><strong id="table-modal-title">HISTÓRICO DE MÃOS</strong><button type="button" class="modal-close" data-modal-close>✕</button></div>
-          <div id="table-modal-content" class="table-modal-content"></div>
-        </div>
-      </div>
-      <div id="side-reaction" class="side-reaction" aria-live="polite"></div>
-      <div class="game-footer"><span>Jogo local · Sem dinheiro real</span><span>IU POKER</span></div>
-    </div>
-  </main>
-  <script src="/poker.js?v=c7f12b6"></script>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d10"><title>IU POKER — Mesa de teste</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,Roboto,Arial,sans-serif;user-select:none}body{background:#0b0d10;color:#fff;min-height:100dvh;display:grid;place-items:center;overflow:hidden}.table-container{position:relative;width:min(100vw,1100px);height:min(100dvh,720px);min-height:560px;background:radial-gradient(circle at 50% 45%,#1d2229,#0d1014 75%);border:2px solid #2b323c;border-radius:16px;box-shadow:0 25px 60px #000d;overflow:hidden}.top-bar{position:absolute;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;z-index:20}.top-group{display:flex;gap:8px}.top-btn{background:#262c34e6;color:#cfd8dc;border:1px solid #3f4854;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer}.poker-felt{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);width:min(76%,800px);height:min(55%,390px);min-height:250px;background:radial-gradient(ellipse at center,#235940,#133324);border:16px solid #261d18;border-radius:200px;box-shadow:inset 0 0 35px #000c,0 12px 30px #000b;display:flex;flex-direction:column;justify-content:center;align-items:center}.pot-display{background:#000a;padding:6px 18px;border-radius:20px;font-size:14px;font-weight:bold;color:#ffd54f;margin-bottom:14px;border:1px solid #ffd54f59}.community-cards{display:flex;gap:8px;min-height:84px;justify-content:center;align-items:center}.card{width:52px;height:74px;background:#fff;border-radius:6px;box-shadow:0 4px 10px #0009;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;font-weight:800;font-size:18px;color:#181818}.card.spades{color:#181818}.card.hearts{color:#d32f2f}.card.diamonds{color:#1565c0}.card.clubs{color:#2e7d32}.card-suit-center{font-size:26px;align-self:center;line-height:1}.card-back{width:32px;height:46px;background:repeating-linear-gradient(45deg,#9f111b,#9f111b 4px,#690009 4px,#690009 8px);border:2px solid white;border-radius:4px;box-shadow:0 2px 6px #0009}.opponent-seat{position:absolute;display:flex;flex-direction:column;align-items:center;z-index:5}.opp-top-left{top:82px;left:23%}.opp-top-right{top:82px;right:23%}.opp-mid-left{top:42%;left:3%}.opp-mid-right{top:42%;right:3%}.opp-cards{display:flex;gap:2px;margin-bottom:-8px}.opp-cards .card-back:first-child{transform:rotate(-6deg)}.opp-cards .card-back:last-child{transform:rotate(6deg)}.player-plate{background:#191e24;border:1px solid #454f5e;border-radius:8px;padding:6px 14px;text-align:center;min-width:116px;position:relative;box-shadow:0 4px 10px #0008}.hud-badge{position:absolute;top:-10px;right:-8px;background:#0277bd;color:white;font-size:10px;font-weight:bold;padding:2px 5px;border-radius:4px;border:1px solid #4fc3f7}.dealer-btn{position:absolute;bottom:-8px;right:-12px;width:22px;height:22px;background:white;color:#111;font-weight:900;font-size:12px;border-radius:50%;display:grid;place-items:center;border:2px solid #d4af37;box-shadow:0 2px 5px #0009}.player-name{font-size:11px;color:#b0bec5}.player-stack{font-size:14px;font-weight:bold}.table-bet{margin-top:5px;background:#0009;padding:3px 8px;border-radius:10px;font-size:11px;color:#ffd54f;font-weight:bold;min-height:20px}.hero-seat{position:absolute;bottom:125px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:6}.hero-seat .player-plate{border:2px solid #d4af37;min-width:150px}.hole-cards{display:flex;gap:4px;margin-bottom:-12px;z-index:2}.hole-cards .card{width:48px;height:68px}.hole-cards .card:first-child{transform:rotate(-5deg)}.hole-cards .card:last-child{transform:rotate(5deg)}.side-controls-left{position:absolute;bottom:18px;left:18px;display:flex;gap:8px}.social-btn{width:40px;height:40px;border-radius:50%;background:#242a32;border:1px solid #3f4854;color:white;cursor:pointer;font-size:16px}.action-panel{position:absolute;bottom:16px;right:18px;width:min(370px,48%);display:flex;flex-direction:column;gap:7px;z-index:15}.sizing-row,.main-actions{display:flex;gap:6px}.size-btn{flex:1;background:#28303a;color:#e0e6ed;border:1px solid #434d5b;border-radius:4px;padding:6px 0;font-size:12px;font-weight:bold;cursor:pointer}.slider-row{display:flex;align-items:center;gap:8px;background:#14181ef2;padding:6px 9px;border-radius:6px;border:1px solid #323a45}.slider-row input{flex:1;min-width:40px;accent-color:#ef6c00}.bet-input{width:75px;background:#101317;border:1px solid #454f5e;color:#ffd54f;font-weight:bold;text-align:center;padding:5px;border-radius:4px}.main-actions{height:52px}.act-btn{flex:1;border:0;border-radius:6px;color:white;font-weight:bold;font-size:13px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 4px 0 #0007}.btn-fold{background:linear-gradient(#c62828,#8e0000)}.btn-call{background:linear-gradient(#2e7d32,#1b5e20)}.btn-raise{background:linear-gradient(#ef6c00,#bf360c)}.btn-subtext{font-size:10px;font-weight:400}.status-toast{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:#000d;color:#ffd54f;padding:7px 16px;border-radius:20px;font-size:12px;border:1px solid #ffd54f;display:none;z-index:30;white-space:nowrap}.dealer-label{font-size:10px;color:#ffd54f;margin-top:3px}
+@media(max-width:700px){body{display:block}.table-container{width:100vw;height:100dvh;min-height:0;border:0;border-radius:0}.top-bar{top:max(8px,env(safe-area-inset-top));left:8px;right:8px}.top-btn{padding:7px 8px;font-size:10px}.poker-felt{top:42%;width:94%;height:43%;min-height:210px;border-width:11px;border-radius:150px}.community-cards{gap:3px}.card{width:clamp(33px,8vw,48px);height:clamp(49px,12vw,68px);font-size:14px;padding:3px}.card-suit-center{font-size:20px}.opp-top-left{top:90px;left:10%}.opp-top-right{top:90px;right:10%}.opp-mid-left{top:39%;left:1%}.opp-mid-right{top:39%;right:1%}.player-plate{min-width:88px;padding:5px 8px}.player-name{font-size:10px}.player-stack{font-size:12px}.hud-badge{font-size:9px}.card-back{width:25px;height:36px}.hero-seat{bottom:142px}.hole-cards .card{width:42px;height:60px}.side-controls-left{bottom:12px;left:10px;gap:5px}.social-btn{width:34px;height:34px}.action-panel{bottom:10px;right:8px;width:58%;gap:5px}.size-btn{font-size:10px;padding:5px 0}.main-actions{height:44px;gap:4px}.act-btn{font-size:11px}.btn-subtext{font-size:9px}.slider-row{padding:4px 6px;gap:4px}.bet-input{width:65px;font-size:11px}.pot-display{font-size:12px;margin-bottom:8px}.table-bet{font-size:9px}.status-toast{top:52px;max-width:90%;white-space:normal;text-align:center}}
+@media(max-width:380px){.opp-mid-left{left:0}.opp-mid-right{right:0}.player-plate{min-width:78px;padding:4px}.action-panel{width:61%}.side-controls-left{bottom:67px}.hero-seat{bottom:150px}}
+</style></head><body>
+<div class="table-container"><div id="toast" class="status-toast"></div>
+<div class="top-bar"><div class="top-group"><button class="top-btn" onclick="showToast('Sit Out: demonstração visual')">Sit Out</button><button class="top-btn" onclick="showToast('PokerCraft: histórico demonstrativo')">PokerCraft</button></div><div class="top-group"><button class="top-btn" onclick="dealNewHand()">↻ Nova Mão</button><button class="top-btn" onclick="showToast('Atalhos: F Fold · C Call · R Raise')">⚙ Hotkeys</button></div></div>
+<div class="opponent-seat opp-top-left"><div class="opp-cards"><div class="card-back"></div><div class="card-back"></div></div><div class="player-plate"><span class="hud-badge">VPIP 41</span><div class="player-name">Vilão 1</div><div class="player-stack">88.5 BB</div><span class="dealer-btn">D</span></div><div class="table-bet" id="bet1">—</div></div>
+<div class="opponent-seat opp-top-right"><div class="opp-cards"><div class="card-back"></div><div class="card-back"></div></div><div class="player-plate"><span class="hud-badge">VPIP 18</span><div class="player-name">Vilão 2</div><div class="player-stack">142.0 BB</div></div><div class="table-bet" id="bet2">—</div></div>
+<div class="opponent-seat opp-mid-left"><div class="opp-cards"><div class="card-back"></div><div class="card-back"></div></div><div class="player-plate"><span class="hud-badge">VPIP 30</span><div class="player-name">Vilão 3</div><div class="player-stack">100.0 BB</div></div><div class="table-bet" id="bet3">—</div></div>
+<div class="opponent-seat opp-mid-right"><div class="opp-cards"><div class="card-back"></div><div class="card-back"></div></div><div class="player-plate"><div class="player-name">Vilão 4</div><div class="player-stack">64.0 BB</div></div><div class="table-bet" id="bet4">2.0 BB</div></div>
+<div class="poker-felt"><div class="pot-display" id="potDisplay">Pote: 15.0 BB</div><div class="community-cards" id="boardCards"></div></div>
+<div class="hero-seat"><div class="hole-cards" id="heroCards"></div><div class="player-plate"><div class="player-name">Você (Hero)</div><div class="player-stack" id="stackDisplay">100.0 BB</div></div></div>
+<div class="side-controls-left"><button class="social-btn" onclick="showToast('Reação 😀')">😀</button><button class="social-btn" onclick="showToast('Câmera: prévia visual')">📹</button><button class="social-btn" onclick="showToast('Banco de tempo: demonstração')">⏱️</button></div>
+<div class="action-panel"><div class="sizing-row"><button class="size-btn" onclick="setBetSize(.33)">33%</button><button class="size-btn" onclick="setBetSize(.5)">50%</button><button class="size-btn" onclick="setBetSize(.75)">75%</button><button class="size-btn" onclick="setBetSize(1)">Pot</button><button class="size-btn" onclick="setAllIn()">All-in</button></div>
+<div class="slider-row"><input id="betSlider" type="range" min="2" max="100" step=".5" value="5" oninput="syncInput(this.value)"><input id="betAmount" class="bet-input" value="5.0 BB" readonly></div>
+<div class="main-actions"><button class="act-btn btn-fold" onclick="playerAction('Fold')">Fold<span class="btn-subtext">[F]</span></button><button class="act-btn btn-call" onclick="playerAction('Call')">Call<span class="btn-subtext">2.0 BB [C]</span></button><button class="act-btn btn-raise" onclick="playerAction('Raise')">Raise para<span class="btn-subtext" id="raiseBtnLabel">5.0 BB [R]</span></button></div></div>
+</div>
+<script>
+let potSize=15.0,heroStack=100.0;const suits=[{name:'spades',symbol:'♠'},{name:'hearts',symbol:'♥'},{name:'diamonds',symbol:'♦'},{name:'clubs',symbol:'♣'}],ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+function showToast(msg){const toast=document.getElementById('toast');toast.innerText=msg;toast.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>toast.style.display='none',2500)}
+function createCardHTML(rank,suit){return '<div class="card '+suit.name+'"><span>'+rank+'</span><span class="card-suit-center">'+suit.symbol+'</span></div>'}
+function dealNewHand(){const deck=[];for(const s of suits)for(const r of ranks)deck.push({rank:r,suit:s});for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}document.getElementById('heroCards').innerHTML=createCardHTML(deck[0].rank,deck[0].suit)+createCardHTML(deck[1].rank,deck[1].suit);let board='';for(let i=2;i<7;i++)board+=createCardHTML(deck[i].rank,deck[i].suit);document.getElementById('boardCards').innerHTML=board;potSize=15;heroStack=100;document.getElementById('bet1').innerText='—';document.getElementById('bet2').innerText='—';document.getElementById('bet3').innerText='—';document.getElementById('bet4').innerText='2.0 BB';updateTable();showToast('Nova mão distribuída! (simulação visual)')}
+function syncInput(val){const n=Math.max(0,Math.min(heroStack,parseFloat(val)||0));const formatted=n.toFixed(1)+' BB';document.getElementById('betAmount').value=formatted;document.getElementById('raiseBtnLabel').innerText=formatted+' [R]'}
+function setBetSize(multiplier){let calc=multiplier===1?potSize:potSize*multiplier;calc=Math.min(heroStack,Math.max(2,calc));document.getElementById('betSlider').value=calc;syncInput(calc)}
+function setAllIn(){document.getElementById('betSlider').value=heroStack;syncInput(heroStack)}
+function playerAction(action){const amount=Math.min(heroStack,Math.max(2,parseFloat(document.getElementById('betSlider').value)||2));if(action==='Fold'){showToast('Você deu Fold. Clique em Nova Mão para continuar.');return}else if(action==='Call'){if(heroStack>=2){heroStack-=2;potSize+=2;updateTable();showToast('Você pagou (Call) 2.0 BB')}else showToast('Fichas insuficientes')}else if(action==='Raise'){if(heroStack>=amount){heroStack-=amount;potSize+=amount;updateTable();showToast('Raise visual para '+amount.toFixed(1)+' BB')}else showToast('Fichas insuficientes')}}
+function updateTable(){document.getElementById('stackDisplay').innerText=heroStack.toFixed(1)+' BB';document.getElementById('potDisplay').innerText='Pote: '+potSize.toFixed(1)+' BB';const slider=document.getElementById('betSlider');slider.max=Math.max(2,heroStack);if(+slider.value>heroStack)slider.value=heroStack;syncInput(slider.value)}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='f')playerAction('Fold');if(k==='c')playerAction('Call');if(k==='r')playerAction('Raise')});dealNewHand();
+</script></body></html>
