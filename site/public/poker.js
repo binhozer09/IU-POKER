@@ -54,7 +54,7 @@ function render(){
  $('#all-in').textContent='ALL-IN '+fmt(players[0].chips);
 }
 function controls(on){document.querySelectorAll('.action-button').forEach(b=>b.disabled=!on);$('#raise-slider').disabled=!on;$('#action-panel').classList.toggle('your-turn',on)}
-function log(s){history.unshift(s);history=history.slice(0,5)}
+function log(s){history.unshift('Mão '+handNo+' · '+s);history=history.slice(0,30)}
 function initPlayers(){players=['Você','Rafa','Bia','Caio','Luna','Theo'].map((name,i)=>({name,chips:5000,bet:0,total:0,fold:false,all:false,cards:[],show:false,human:i===0}))}
 function startHand(){
  if(players.filter(p=>p.chips>0).length<2){status('Partida encerrada. Inicie uma nova partida.');return}
@@ -166,6 +166,28 @@ $('#raise-button').addEventListener('click',()=>{if(!done&&current===0&&able(pla
 $('#all-in').addEventListener('click',()=>{if(!done&&current===0&&able(players[0]))perform(0,'allin')});
 $('#raise-slider').addEventListener('input',()=>{$('#raise-number').textContent=fmt(Number($('#raise-slider').value))});
 $('#new-game').addEventListener('click',newGame);
+function openTableModal(title,content){
+ $('#table-modal-title').textContent=title;
+ const node=$('#table-modal-content');node.innerHTML='';
+ if(Array.isArray(content)){
+  if(!content.length){node.textContent='Ainda não há jogadas registradas nesta partida.';return}
+  const list=document.createElement('ol');list.className='history-list';
+  content.forEach(item=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li)});node.appendChild(list);
+ }else node.textContent=content;
+ $('#table-modal').hidden=false;
+}
+$('#history-open').addEventListener('click',()=>openTableModal('HISTÓRICO DE MÃOS',history));
+$('#table-menu-open').addEventListener('click',()=>openTableModal('MENU DA MESA',[
+ 'IU POKER · TEXAS HOLD’EM',
+ '6 lugares · 1 jogador e 5 adversários automáticos',
+ 'Blinds atuais: '+fmt(small)+' / '+fmt(big),
+ 'Temporizador de ação: '+ACTION_SECONDS+' segundos',
+ 'As fichas são virtuais. Não há apostas com dinheiro real.',
+ 'Use HISTÓRICO para consultar as últimas ações.',
+ 'Use TELA CHEIA para ampliar a mesa.'
+]));
+$('#table-modal').addEventListener('click',e=>{if(e.target.id==='table-modal'||e.target.closest('[data-modal-close]'))$('#table-modal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#table-modal').hidden=true});
 $('#next-hand').addEventListener('click',()=>{if(dealPending){animateDeal();return}if(done){if(nextHandTimer)clearTimeout(nextHandTimer);dealer=next(dealer,p=>p.chips>0);startHand()}});
 $('#start-game').addEventListener('click',()=>{$('#game-stage').classList.remove('game-locked');$('#start-overlay').hidden=true;newGame()});
 $('#restart-game').addEventListener('click',newGame);
