@@ -238,6 +238,7 @@
       const wallet = document.querySelector('.profile-wallet');
       if (wallet) wallet.textContent = 'Saldo: ' + balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
+      if (typeof window.updateAccountHeader === 'function') window.updateAccountHeader();
     } catch (_) {
       const wallet = document.querySelector('.profile-wallet');
       if (wallet) wallet.textContent = 'Carteira: conectada';
