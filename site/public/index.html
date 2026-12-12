@@ -57,6 +57,9 @@ h2{margin:14px 0 4px;text-align:center;color:var(--gold);font-size:22px;letter-s
 .seat.me .av{position:absolute;left:-54px;top:26px;margin:0}
 .eq{font-size:11px;font-weight:800;color:#ffe9a8;background:#000a;padding:0 6px;border-radius:6px}.ai{font-size:10px;font-weight:800;color:#ff4d4d}.win{font-size:11px;font-weight:900;color:#fff;background:#18a94a;padding:1px 8px;border-radius:6px;box-shadow:0 0 8px #18a94a}
 .c.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(-26px) scale(.5);opacity:0}}
+@keyframes dealHoleCard{0%{opacity:0;transform:translateY(90px) scale(.25) rotate(16deg)}65%{opacity:1;transform:translateY(-4px) scale(1.06) rotate(-2deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+#gameOld .c.dealing{animation:dealHoleCard .5s cubic-bezier(.22,1,.36,1) both}
+@media(prefers-reduced-motion:reduce){#gameOld .c.dealing{animation:none!important}}
 .chest{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.2);opacity:0;transition:.5s;z-index:5;text-align:center;pointer-events:none}.chest.show{transform:translate(-50%,-50%) scale(1);opacity:1}
 .bx2{width:120px;height:72px;margin:auto;border-radius:8px;background:linear-gradient(#5a6b3f,#2f3b22);border:3px solid #1b2314;box-shadow:0 8px 20px #000a;position:relative}.bx2:after{content:'';position:absolute;left:44%;top:18%;width:12%;height:50%;background:#aab;border-radius:3px}
 .chest.gold .bx2{background:linear-gradient(#ffe38a,#c58a1c);border-color:#7a5200;box-shadow:0 0 40px 12px #ffc83daa}.chest.gold:before{content:'';position:absolute;left:50%;top:30%;width:260px;height:260px;margin:-130px;background:radial-gradient(#ffe9a8aa,#0000 65%);animation:pulse 1s infinite alternate}
@@ -543,16 +546,17 @@ function go(t,i){
  if(t=='f')act(0,call>0?'f':'c');else if(t=='c')act(0,'c');
  else{const o=opts();if(o.b.can)act(0,'r',o.list[i].to)}
 }
-function cardHTMLVideo(c,isNew){
- if(!c)return '<div class="c bk"></div>';
+function cardHTMLVideo(c,isNew,isHoleCard=false){
+ const animClass=(isHoleCard&&S&&!S.dealt)?'dealing':(isNew?'new':'');
+ if(!c)return `<div class="c bk ${animClass}"></div>`;
  const ranks={11:'J',12:'Q',13:'K',14:'A'};
  const suits=['♠','♥','♦','♣'];
- const valor=ranks[c.r]||c.r;
- const naipe=suits[c.s];
+ const r=ranks[c.r]||c.r;
+ const s=suits[c.s];
  const isRed=(c.s===1||c.s===2);
- return `<div class="c carta-gg ${isRed?'vermelha':'preta'} ${isNew?'new':''}">
-  <div class="canto"><span class="valor">${valor}</span><span class="naipe-pequeno">${naipe}</span></div>
-  <div class="naipe-gigante">${naipe}</div>
+ return `<div class="c carta-gg ${isRed?'vermelha':'preta'} ${animClass}">
+  <div class="canto"><span class="valor">${r}</span><span class="naipe-pequeno">${s}</span></div>
+  <div class="naipe-gigante">${s}</div>
  </div>`;
 }
 const cardH=c=>cardHTMLVideo(c,false);
@@ -610,7 +614,7 @@ function renderOld(){
  old$(' msg '.trim()).innerHTML=S.msg&&S.over?`<span>${S.msg()}</span>`:'';
  old$(' seats '.trim()).innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out;
-  const cards=out||fd?'':(i==0||S.show?S.h[i].map(c=>cardHTMLVideo(c,false)).join(''):'<div class="c back"></div><div class="c back"></div>');
+  const cards=out||fd?'':(i==0||S.show?S.h[i].map(c=>cardHTMLVideo(c,false,true)).join(''):cardHTMLVideo(null,false,true)+cardHTMLVideo(null,false,true));
   return `<div class="seat ${i?'':'me'} ${p[1]<=30?'seat-top':p[1]>=75?'seat-bottom':'seat-side'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
  old$(' bets '.trim()).innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
  const bf=old$(' bf '.trim()),bc=old$(' bc '.trim());
