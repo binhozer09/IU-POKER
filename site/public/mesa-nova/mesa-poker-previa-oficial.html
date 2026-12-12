@@ -1175,7 +1175,7 @@ async function playHand(){
 function startNextHand(){if(handRunning)return;status('NOVA MÃO');playHand();}
 
 function goToLobby(){
- window.location.href='/';
+ try{window.parent.postMessage({type:'IU_POKER_MINIMIZE_TABLE'},'*')}catch(err){console.warn('Não foi possível minimizar a mesa:',err)}
 }
 async function toggleTableFullscreen(){
  try{
