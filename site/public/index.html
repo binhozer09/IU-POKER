@@ -13,7 +13,7 @@
   <main id="jogar" class="game-only-main">
     <div class="game-shell">
       <div class="game-toolbar"><span class="live-dot"></span><span>IU POKER <b>/ MESA PRINCIPAL</b></span><span class="toolbar-right">TEXAS HOLD'EM</span></div>
-      <div class="native-game" id="game-stage">
+      <div class="native-game game-locked" id="game-stage">
         <div class="native-top">
           <div><span class="table-kicker">IU POKER · TEXAS HOLD'EM</span><h3>Mesa principal</h3></div>
           <div class="table-info"><span id="hand-count">MÃO 1</span><span id="street-label">PRÉ-FLOP</span><span id="blind-text">BLINDS 10 / 20</span></div>
@@ -33,6 +33,7 @@
           </div>
           <div class="game-bottom"><div id="action-log" class="action-log"></div><div class="game-buttons"><button id="new-game" class="text-button">NOVA PARTIDA</button><button id="next-hand" class="next-button" hidden>PRÓXIMA MÃO →</button></div></div>
         </div>
+        <div class="start-overlay" id="start-overlay"><div class="start-dialog"><span class="start-kicker">IU POKER · TEXAS HOLD\’EM</span><h2>Pronto para jogar?</h2><p>Sua mesa está esperando. Comece uma nova partida para entrar no jogo.</p><button id="start-game" class="start-game-button">COMEÇAR NOVA PARTIDA <span>→</span></button></div></div>
       </div>
       <div class="game-footer"><span>Jogo local · Sem dinheiro real</span><span>IU POKER</span></div>
     </div>
