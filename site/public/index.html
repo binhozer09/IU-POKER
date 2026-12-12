@@ -2116,6 +2116,7 @@ function lobby(){
 }
 let accountMode='demo';
 try{accountMode=localStorage.getItem('iuPokerAccountMode')==='real'?'real':'demo'}catch(e){}
+document.addEventListener('iuPokerAccountAuthenticated',()=>{accountMode='real';try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}updateAccountHeader();if(cur==='lobby')lobby()});
 function readRealBalance(){
  const el=document.querySelector('.profile-wallet');if(!el)return 0;
  const raw=(el.textContent||'').replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:,|$))/g,'').replace(',','.');
