@@ -131,6 +131,29 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .bub{position:absolute;left:470px;top:395px;background:#fff;color:#111;font-weight:800;font-size:26px;padding:8px 16px;border-radius:14px;animation:fl 1.8s forwards;z-index:9}@keyframes fl{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 #lst{position:absolute;inset:100px 380px;background:#0d0d10f0;border:2px solid #d6a93c;border-radius:16px;display:none;padding:18px;color:#fff;font-size:26px;z-index:8;flex-direction:column;gap:10px}
 #end{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9;text-align:center;padding:20px;font-size:22px;font-weight:800;color:var(--gold)}
+
+/* Mesa vertical e acabamento de cartas no estilo solicitado */
+#gameOld .tbl{display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(#171717,#080808 78%);min-height:0}
+#gameOld .oval.mesa-gg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:370px;height:76%;min-height:440px;max-height:680px;margin:0;background:radial-gradient(ellipse at 50% 45%,#3b6331 0%,#26421f 65%,#172b13 100%);border:11px solid #1e1e1e;border-radius:175px;box-shadow:inset 0 0 45px rgba(0,0,0,.75),0 0 0 2px #2b2b2b}
+#gameOld .wm{color:#ffffff12;font-size:32px;top:27%}
+#gameOld .c.carta-gg{width:50px;height:70px;border-radius:5px;background:linear-gradient(145deg,#fff 0%,#f3f4f6 65%,#e5e7eb 100%);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 0 0 1px #fff;position:relative;overflow:hidden;font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;font-weight:900;color:#111}
+#gameOld .c.carta-gg.r{color:#d91c1c}
+#gameOld .c.carta-gg b{position:absolute;top:3px;left:4px;font-size:17px;letter-spacing:-.8px;line-height:.92}
+#gameOld .c.carta-gg i{position:absolute;top:22px;left:4px;font-size:13px;font-style:normal;line-height:1}
+#gameOld .c.carta-gg .naipe-gigante{position:absolute;bottom:-2px;right:3px;font-size:36px;line-height:1}
+#gameOld .seat .cards{min-height:72px;gap:2px}
+#gameOld .seat .c.carta-gg{width:42px;height:59px;font-size:17px;margin:0}
+#gameOld .seat.me .cards{min-height:82px}
+#gameOld .seat.me .c.carta-gg{width:50px;height:70px;font-size:19px}
+#gameOld .av.avatar-gg{width:56px;height:56px;border:2px solid #52525b;background:#27272a;font-size:30px;box-shadow:0 3px 8px #000a}
+#gameOld .av.avatar-gg.act{border-color:#facc15;box-shadow:0 0 0 2px #facc1566}
+#gameOld .win{position:absolute;z-index:25;font-size:25px;font-weight:900;color:#fde047;background:transparent;padding:0;border-radius:0;box-shadow:none;text-shadow:0 2px 0 #78350f,0 4px 10px #000}
+#gameOld .efeito-win{position:absolute;inset:-25px;background:radial-gradient(circle,rgba(250,204,21,.65) 0%,rgba(234,88,12,.25) 50%,transparent 72%);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:24;animation:brilhoWin .8s ease-out infinite alternate}
+@keyframes brilhoWin{from{transform:scale(.95)}to{transform:scale(1.08)}}
+#gameOld .seat .sp{position:relative;background:#000d;border:1px solid #ffffff22}
+#gameOld .seat .sp .badge-acao{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:10px;font-size:10px;font-weight:800;color:#fff;white-space:nowrap;z-index:20}
+@media(max-height:650px){#gameOld .oval.mesa-gg{height:72%;min-height:360px}#gameOld .seat .c.carta-gg{width:36px;height:50px}}
+
 </style>
 </head>
 <body>
@@ -152,7 +175,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  <div class="scr" id="gameOld">
   <div class="top"><div class="ic" onclick="lobby()">⌂</div><div class="sp1" id="inf" style="font-size:11px;letter-spacing:0"></div><div class="ic">💰 <span class="bl" style="margin-left:4px"></span></div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="hdr"><b id="hb"></b></div><div class="tbl">
-   <div class="oval"></div><div class="wm">GOLD SPIN</div>
+   <div class="oval mesa-gg"></div><div class="wm">GOLD SPIN</div>
    <div class="mid"><div class="pz" id="pz"></div><br><span id="hd"></span><br><div class="potp"><span data-i="pot"></span><b id="pot"></b></div></div>
    <div class="board" id="board"></div><div class="msg" id="msg"></div>
    <div id="seats"></div><div id="bets"></div><div class="chest" id="chest"></div>
@@ -341,7 +364,7 @@ function go(t,i){
  if(t=='f')act(0,call>0?'f':'c');else if(t=='c')act(0,'c');
  else{const o=opts();if(o.b.can)act(0,'r',o.list[i].to)}
 }
-const cardH=c=>`<div class="c ${c.s==1||c.s==2?'r':''}"><b>${rn(c.r)}</b><i>${SU[c.s]}</i></div>`;
+const cardH=c=>`<div class="c carta-gg ${c.s==1||c.s==2?'r vermelha':'preta'}"><b>${rn(c.r)}</b><i>${SU[c.s]}</i><span class="naipe-gigante">${SU[c.s]}</span></div>`;
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
 const SP6=[[505,505,'r',655,478],[83,322,'r',138,402],[222,138,'r',276,188],[540,65,'r',612,124],[988,138,'r',1040,188],[1199,325,'l',1150,402]],SP3=[SP6[0],[222,150,'r',276,200],[988,150,'r',1040,200]];
 const fmtc=n=>n.toLocaleString('de-DE');
@@ -397,7 +420,7 @@ function renderOld(){
  old$(' seats '.trim()).innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out;
   const cards=out||fd?'':(i==0||S.show?S.h[i].map(cardH).join(''):'<div class="c back"></div><div class="c back"></div>');
-  return `<div class="seat ${i?'':'me'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="win">WIN</div>':''}</div>`}).join('');
+  return `<div class="seat ${i?'':'me'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="win">WIN</div>':''}</div>`}).join('');
  old$(' bets '.trim()).innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
  const bf=old$(' bf '.trim()),bc=old$(' bc '.trim());
  bf.textContent=call>0?t.fold:t.cf;bc.textContent=call>0?t.call+' '+Math.min(call,S.st[0]):t.chk;
