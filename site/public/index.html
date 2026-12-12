@@ -2255,8 +2255,8 @@ async function iuPokerShowRealWheel(state){
 }
 async function iuPokerStartRealMatch(){
  if(iuPokerServerBusy)return;
- iuPokerOpenIndependentTable();
  if(readRealBalance()<selectedBuy){requestRealDeposit();return}
+ iuPokerOpenIndependentTable();
  iuPokerServerBusy=true;
  try{
   const reserve=await iuPokerServerRequest('reserve',{table_size:selectedMode,buy_in:selectedBuy,idempotency_key:'iu-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))});
