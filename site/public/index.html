@@ -338,7 +338,11 @@ function render(){
  $('seats').innerHTML=P.map((p,i)=>{
   const[ax,ay,sd,cx,cy]=p,out=!S.h[i].length,fd=S.fold[i]&&!out,me=i==0,px=sd=='r'?ax+38:ax-228,py=me?ay+8:ay-18;
   const animate=!S.dealt&&!out&&!fd;
-  const cd=out||fd?'':(me||S.show?S.h[i].map(c=>fc(c)).join('').replace(/class='cf /g,animate?"class='cf deal-in ":"class='cf '):'<div class="cb '+(animate?'deal-in':'')+'"></div><div class="cb '+(animate?'deal-in':'')+'"></div>');
+  let cd='';
+  if(!out&&!fd){
+   if(me||S.show){cd=S.h[i].map(c=>fc(c)).join('');if(animate)cd=cd.replace(/class='cf /g,"class='cf deal-in ")}
+   else{const anim=animate?' deal-in':'';cd='<div class="cb'+anim+'"></div><div class="cb'+anim+'"></div>'}
+  }
   const tags=(!out&&!fd&&S.eq&&S.eq[i]?`<span class='eq'>${S.eq[i]}%</span>`:'')+(!out&&!fd&&S.st[i]==0&&!S.over?'<span class="ai">All-In</span>':'')+(S.over&&S.ws&&S.ws.includes(i)?'<span class="win">WIN</span>':'');
   return `<div class='pl ${out||fd?'dm':''}'><div class='cs ${me?'me':''}' style='left:${cx-(me?75:40)}px;top:${cy-(me?60:38)}px'>${cd}</div><div class='ava ${S.turn==i?'act':''}' style='left:${ax-55}px;top:${ay-55}px'>${AV2[i]}</div><div class='plate' style='left:${px}px;top:${py}px;padding:6px ${sd=='r'?'12px 0 30px':'30px 0 12px'}'><b>${me?t.you:NM[i]}</b><span><i class='chp'></i>${fmtc(S.st[i])}</span><div class='tb ${S.turn==i&&!S.over?'active':''}' id='tb-${i}'><div class='tb-fill' id='tb-fill-${i}'></div></div></div>${G.btn==i&&!out?`<div class='dl' style='left:${ax+(sd=='r'?40:-70)}px;top:${ay+42}px'>D</div>`:''}<div class='tg' style='left:${px}px;top:${py+88}px'>${tags}</div></div>`}).join('');
  S.dealt=true;
