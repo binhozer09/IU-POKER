@@ -51,3 +51,12 @@
 .game-status{border-left:2px solid #d8b66b;background:linear-gradient(90deg,#1b3526,#102219);border-radius:0 6px 6px 0}
 .action-button{border-radius:7px;background:linear-gradient(180deg,#254331,#10251a);border:1px solid #55765d;box-shadow:0 3px 0 #06110b,0 5px 10px #0005;transition:transform .12s,filter .12s}.action-button:active{transform:translateY(2px);box-shadow:0 1px 0 #06110b}.action-button.primary{background:linear-gradient(180deg,#d8f5a4,#a5d65f);border-color:#e3f8bd;box-shadow:0 3px 0 #557b2d,0 5px 12px #0006}.action-button.allin{background:linear-gradient(180deg,#673d32,#321c19);border-color:#bd765e;color:#ffd0bc}
 @media(max-width:650px){.poker-felt{width:calc(100% - 22px);min-height:350px;margin:24px auto 20px;padding:10px;border-width:0}.poker-felt:before{inset:7px}.poker-felt:after{inset:15px}.p-seat{width:102px;min-height:76px;padding:6px 7px;border-radius:9px}.p-seat:nth-child(1){top:-18px}.p-seat:nth-child(4){bottom:-18px}.p-avatar{width:25px;height:25px;font-size:9px}.p-seat-top b{font-size:9px}.p-seat>strong{font-size:11px;margin-left:29px}.p-hole .p-card{width:22px;height:32px;font-size:9px;padding:3px}.p-hole .p-card i{font-size:10px}.p-card{width:35px;height:50px;font-size:13px;padding:4px}.p-card i{font-size:16px}.community-cards{gap:4px;min-height:58px}.my-hole .p-card{width:37px;height:52px}.poker-center>strong{font-size:20px}}
+
+
+/* Ações dos jogadores diretamente na mesa, sem histórico inferior */
+.game-bottom .action-log{display:none!important}
+.p-seat{overflow:visible}
+.p-action-bubble{position:absolute;left:50%;bottom:-25px;transform:translateX(-50%);z-index:8;white-space:nowrap;padding:5px 9px;border-radius:14px;background:linear-gradient(180deg,#f4d58f,#c69b4f);border:1px solid #fff0bd;color:#24190a;font-size:8px;font-weight:1000;letter-spacing:.45px;box-shadow:0 3px 9px #000b;text-shadow:0 1px #fff5;pointer-events:none}
+.p-seat.active .p-action-bubble{background:linear-gradient(180deg,#d9f6a5,#9dc957);border-color:#efffd0;color:#17230d}
+.p-seat.out .p-action-bubble{background:linear-gradient(180deg,#c9c9c9,#858585);border-color:#eee;color:#222}
+@media(max-width:650px){.p-action-bubble{bottom:-23px;padding:4px 6px;font-size:7px;letter-spacing:0}}
