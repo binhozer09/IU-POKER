@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IU POKER - Mesa Oficial</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0d0e10;
+    color: #fff;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #phone {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    max-height: 920px;
+    background: radial-gradient(circle at 50% 42%, #1d1f23 0%, #0b0c0e 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  #top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    z-index: 20;
+  }
+
+  .top-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e5e7eb;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #arena {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #table-rail {
+    position: relative;
+    width: 84%;
+    height: 86%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3c3f44 0%, #1d1f22 45%, #0c0d0f 100%);
+    padding: 14px;
+    box-shadow:
+      0 22px 50px rgba(0, 0, 0, 0.95),
+      0 0 0 1.5px #44474d,
+      inset 0 2px 3px rgba(255, 255, 255, 0.22),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #table-cushion {
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #17181b 0%, #2a2d32 100%);
+    padding: 7px;
+    box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #felt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+    background-color: #266a31;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='felt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23felt)' opacity='0.14'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 45%, #348742 0%, #23632e 55%, #123b19 100%);
+    background-blend-mode: overlay, normal;
+    box-shadow:
+      inset 0 0 42px rgba(0, 0, 0, 0.85),
+      inset 0 0 10px rgba(0, 0, 0, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #felt::after {
+    content: "";
+    position: absolute;
+    inset: 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+  }
+
+  #watermark {
+    position: absolute;
+    top: 49%;
+    transform: translateY(-50%);
+    text-align: center;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  #watermark .wm-title {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+  }
+
+  #watermark .wm-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  #center-hud {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  #blinds-info {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 500;
+  }
+
+  #pot-badge {
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 3px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  #board {
+    display: flex;
+    gap: 4px;
+    height: 66px;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    margin: 4px 0;
+  }
+
+  #pot-chips {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 4px 12px 3px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 2px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    z-index: 6;
+  }
+
+  #pot-chips.show {
+    opacity: 1;
+  }
+
+  .chips-pile {
+    width: 18px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #ffe98a, #e0a92a);
+    box-shadow: 0 2px 0 #9a6f12, 0 4px 0 #f2c14a, 0 6px 0 #9a6f12, 0 8px 4px rgba(0, 0, 0, 0.75);
+    margin-bottom: 7px;
+  }
+
+  .card {
+    width: 44px;
+    height: 62px;
+    background: linear-gradient(155deg, #ffffff 0%, #f1f3f5 70%, #e2e6ea 100%);
+    border-radius: 5px;
+    box-shadow: 0 3px 7px rgba(0, 0, 0, 0.75), inset 0 0 0 1px #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3px 4px;
+    position: relative;
+    font-weight: 900;
+    animation: dealCard 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  .card-top {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 0.95;
+  }
+
+  .card-val {
+    font-size: 15px;
+    letter-spacing: -0.6px;
+  }
+
+  .card-suit-sm {
+    font-size: 11px;
+  }
+
+  .card-suit-lg {
+    font-size: 24px;
+    align-self: flex-end;
+    line-height: 0.88;
+  }
+
+  .s-spade { color: #16181c; }
+  .s-heart { color: #d6202a; }
+  .s-diamond { color: #1d63dc; }
+  .s-club { color: #1e823b; }
+
+  @keyframes dealCard {
+    0% { opacity: 0; transform: translateY(-22px) scale(0.65); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .seat {
+    position: absolute;
+    width: 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+  }
+
+  .seat-0 { bottom: -16px; left: 50%; transform: translateX(-50%); }
+  .seat-1 { bottom: 22%; left: -24px; }
+  .seat-2 { top: 21%; left: -24px; }
+  .seat-3 { top: -20px; left: 50%; transform: translateX(-50%); }
+  .seat-4 { top: 21%; right: -24px; }
+  .seat-5 { bottom: 22%; right: -24px; }
+
+  .hole {
+    display: flex;
+    justify-content: center;
+    height: 36px;
+    margin-bottom: -14px;
+    z-index: 1;
+  }
+
+  .mini-back {
+    width: 26px;
+    height: 36px;
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 5px),
+      radial-gradient(circle at 35% 30%, #9b2226, #5c1114);
+    border: 1.5px solid #e5e7eb;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+    animation: dealCard 0.25s ease-out forwards;
+  }
+
+  .mini-back:first-child { transform: rotate(-9deg) translateX(4px); }
+  .mini-back:last-child { transform: rotate(9deg) translateX(-4px); }
+
+  .seat-0 .hole {
+    height: 56px;
+    margin-bottom: -12px;
+  }
+
+  .seat-0 .hole .card {
+    width: 42px;
+    height: 58px;
+  }
+
+  .seat-0 .hole .card:first-child { transform: rotate(-6deg) translateX(5px); }
+  .seat-0 .hole .card:last-child { transform: rotate(6deg) translateX(-5px); }
+
+  .av {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3f3f46, #18181b 80%);
+    border: 2px solid #71717a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 26px;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
+  }
+
+  .vpip {
+    position: absolute;
+    top: -2px;
+    left: -6px;
+    background: #14161a;
+    border: 1px solid #666;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 6px;
+    z-index: 4;
+  }
+
+  .flag {
+    position: absolute;
+    bottom: 1px;
+    right: -4px;
+    font-size: 12px;
+    z-index: 4;
+    filter: drop-shadow(0 1px 2px #000);
+  }
+
+  .plate {
+    position: relative;
+    width: 92px;
+    background: linear-gradient(180deg, rgba(34, 36, 40, 0.97) 0%, rgba(12, 13, 15, 0.99) 100%);
+    border: 1px solid #4b5563;
+    border-radius: 7px;
+    padding: 4px 5px;
+    text-align: center;
+    margin-top: -6px;
+    z-index: 3;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+  }
+
+  .p-name {
+    font-size: 11px;
+    color: #d1d5db;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p-act {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    display: none;
+  }
+
+  .p-stack {
+    font-size: 12px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 1px;
+  }
+
+  .timer-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.12);
+    display: none;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #2ecc71, #a3e635);
+    transition: width 0.08s linear, background-color 0.25s;
+  }
+
+  .seat.turn .plate {
+    border-color: #2ecc71;
+    box-shadow: 0 0 12px rgba(46, 204, 113, 0.55);
+  }
+
+  .seat.turn .timer-bar { display: block; }
+  .seat.acted .p-name { display: none; }
+  .seat.acted .p-act { display: block; }
+
+  .seat.folded .plate,
+  .seat.folded .av { opacity: 0.45; }
+  .seat.folded .hole { opacity: 0; }
+  .seat.act-check .plate { border-color: #2ecc71; }
+  .seat.act-call .plate { border-color: #3b82f6; }
+  .seat.act-bet .plate { border-color: #f59e0b; }
+
+  .win-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2.5px solid transparent;
+    border-top-color: #ffe08a;
+    border-right-color: #ffb33a;
+    filter: drop-shadow(0 0 6px #ffb33a);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .win-text {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #fff6d6;
+    text-shadow: 0 2px 0 #5c3409, 0 0 10px #ffae3a, 0 0 20px #ff7b00;
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .win-gain {
+    position: absolute;
+    bottom: -20px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffd700;
+    text-shadow: 0 1px 4px #000;
+    opacity: 0;
+    z-index: 15;
+  }
+
+  .seat.winner .av {
+    border: 2.5px solid #ffd700;
+    box-shadow: 0 0 24px #ffd700, 0 0 42px rgba(255, 174, 0, 0.85);
+  }
+
+  .seat.winner .win-ring {
+    opacity: 1;
+    animation: spinRing 1.3s linear infinite;
+  }
+
+  .seat.winner .win-text {
+    animation: popWin 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+
+  .seat.winner .win-gain {
+    animation: floatGain 1.8s ease-out forwards;
+  }
+
+  @keyframes spinRing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes popWin {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+    70% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  @keyframes floatGain {
+    0% { opacity: 0; transform: translateY(5px); }
+    20% { opacity: 1; transform: translateY(0); }
+    85% { opacity: 1; transform: translateY(-3px); }
+    100% { opacity: 0; transform: translateY(-8px); }
+  }
+
+  #dealer-btn {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffe36a, #e6b21f 70%, #a87a0a);
+    color: #4a3200;
+    font-size: 11px;
+    font-weight: 900;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+    z-index: 12;
+    transition: all 0.45s ease;
+  }
+
+  .bet-chip {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.58);
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    z-index: 9;
+  }
+
+  .chip-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #a678ff, #6a2fd6 70%);
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+  }
+
+  #controls {
+    padding: 10px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 20;
+    background: linear-gradient(0deg, rgba(9, 10, 12, 0.98) 60%, transparent 100%);
+  }
+
+  #sizing-row {
+    display: flex;
+    gap: 6px;
+    opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  #sizing-row.enabled {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sz-btn {
+    flex: 1;
+    background: #1e2229;
+    border: 1px solid #374151;
+    color: #e5e7eb;
+    padding: 6px 0;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #act-row {
+    display: flex;
+    gap: 8px;
+    height: 46px;
+  }
+
+  .act-btn {
+    flex: 1;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  }
+
+  .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .b-fold { background: linear-gradient(180deg, #8e2424 0%, #631515 100%); border: 1px solid #b33939; }
+  .b-call { background: linear-gradient(180deg, #21783c 0%, #165429 100%); border: 1px solid #2ecc71; }
+  .b-raise { background: linear-gradient(180deg, #b86b14 0%, #874c0a 100%); border: 1px solid #e67e22; }
+  .btn-sub { font-size: 11px; font-weight: 600; opacity: 0.9; }
+</style>
+</head>
+<body>
+
+<div id="phone">
+  <div id="top-bar">
+    <div class="top-pill">Aguardar</div>
+    <div class="top-pill">Hold'em 200 / 500</div>
+    <div class="top-pill">♠ IU POKER</div>
+  </div>
+
+  <div id="arena">
+    <div id="table-rail">
+      <div id="table-cushion">
+        <div id="felt">
+
+          <div id="watermark">
+            <div class="wm-title">IU POKER</div>
+            <div class="wm-sub">Mesa de Dinheiro Fictício</div>
+          </div>
+
+          <div id="center-hud">
+            <div id="blinds-info">Hold'em 200 / 500</div>
+            <div id="pot-badge">Pote total <span id="pot-val">0</span></div>
+          </div>
+
+          <div id="board"></div>
+
+          <div id="pot-chips">
+            <div class="chips-pile"></div>
+            <span id="chips-val">0</span>
+          </div>
+
+          <div id="dealer-btn" style="bottom: 28%; left: 16%;">D</div>
+
+          <div class="seat seat-0" id="seat-0">
+            <div class="hole" id="cards-0"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🧝‍♀️
+              <span class="vpip">0</span>
+              <span class="flag">🇧🇷</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-0"></div>
+            <div class="plate">
+              <div class="p-name">SnazzyEldorado</div>
+              <div class="p-act" id="act-0"></div>
+              <div class="p-stack" id="stack-0">10,000</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-0"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-1" id="seat-1">
+            <div class="hole" id="cards-1"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🧔
+              <span class="vpip">72</span>
+              <span class="flag">🇷🇺</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-1"></div>
+            <div class="plate">
+              <div class="p-name">KennyRo</div>
+              <div class="p-act" id="act-1"></div>
+              <div class="p-stack" id="stack-1">175,504</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-1"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-2" id="seat-2">
+            <div class="hole" id="cards-2"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🤡
+              <span class="vpip">75</span>
+              <span class="flag">🇬🇧</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-2"></div>
+            <div class="plate">
+              <div class="p-name">Joke!</div>
+              <div class="p-act" id="act-2"></div>
+              <div class="p-stack" id="stack-2">16,211</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-2"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-3" id="seat-3">
+            <div class="hole" id="cards-3"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              😎
+              <span class="vpip">0</span>
+              <span class="flag">🇹🇷</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-3"></div>
+            <div class="plate">
+              <div class="p-name">Faustiken</div>
+              <div class="p-act" id="act-3"></div>
+              <div class="p-stack" id="stack-3">50,000</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-3"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-4" id="seat-4">
+            <div class="hole" id="cards-4"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🤠
+              <span class="vpip">43</span>
+              <span class="flag">🇨🇦</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-4"></div>
+            <div class="plate">
+              <div class="p-name">Loncho777</div>
+              <div class="p-act" id="act-4"></div>
+              <div class="p-stack" id="stack-4">44,575</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-4"></div></div>
+            </div>
+          </div>
+
+          <div class="seat seat-5" id="seat-5">
+            <div class="hole" id="cards-5"></div>
+            <div class="av">
+              <div class="win-ring"></div>
+              🦊
+              <span class="vpip">31</span>
+              <span class="flag">🇬🇧</span>
+              <div class="win-text">WIN</div>
+            </div>
+            <div class="win-gain" id="gain-5"></div>
+            <div class="plate">
+              <div class="p-name">yannan sb</div>
+              <div class="p-act" id="act-5"></div>
+              <div class="p-stack" id="stack-5">190,156</div>
+              <div class="timer-bar"><div class="timer-fill" id="timer-5"></div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div id="sizing-row">
+      <button class="sz-btn" onclick="heroRaise(1000)">2x</button>
+      <button class="sz-btn" onclick="heroRaise(1500)">3x</button>
+      <button class="sz-btn" onclick="heroRaise(Math.max(1000, Math.floor(pot * 0.5)))">1/2 Pote</button>
+      <button class="sz-btn" onclick="heroRaise(Math.max(1000, pot))">Pote</button>
+    </div>
+
+    <div id="act-row">
+      <button class="act-btn b-fold" id="btnFold" onclick="heroAction('fold')" disabled>Desistir</button>
+      <button class="act-btn b-call" id="btnCall" onclick="heroAction('call')" disabled>
+        <span id="callLabel">Passar</span>
+        <span class="btn-sub" id="callSub"></span>
+      </button>
+      <button class="act-btn b-raise" id="btnRaise" onclick="heroRaise(currentBet > 0 ? currentBet * 2 : 1000)" disabled>
+        <span>Apostar</span>
+        <span class="btn-sub" id="raiseSub">1,000</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUITS = [
+  { code: 's', sym: '♠', cls: 's-spade' },
+  { code: 'h', sym: '♥', cls: 's-heart' },
+  { code: 'd', sym: '♦', cls: 's-diamond' },
+  { code: 'c', sym: '♣', cls: 's-club' }
+];
+const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+
+const players = [
+  { id: 0, name: 'SnazzyEldorado', stack: 10000, cards: [], bet: 0, folded: false, hero: true },
+  { id: 1, name: 'KennyRo', stack: 175504, cards: [], bet: 0, folded: false },
+  { id: 2, name: 'Joke!', stack: 16211, cards: [], bet: 0, folded: false },
+  { id: 3, name: 'Faustiken', stack: 50000, cards: [], bet: 0, folded: false },
+  { id: 4, name: 'Loncho777', stack: 44575, cards: [], bet: 0, folded: false },
+  { id: 5, name: 'yannan sb', stack: 190156, cards: [], bet: 0, folded: false }
+];
+
+const betCoords = [
+  { bottom: '20%', left: '50%', transform: 'translateX(-50%)' },
+  { bottom: '32%', left: '24%' },
+  { top: '32%', left: '24%' },
+  { top: '20%', left: '50%', transform: 'translateX(-50%)' },
+  { top: '32%', right: '24%' },
+  { bottom: '32%', right: '24%' }
+];
+
+const dealerCoords = [
+  { bottom: '14%', left: '62%' },
+  { bottom: '28%', left: '16%' },
+  { top: '28%', left: '16%' },
+  { top: '14%', left: '38%' },
+  { top: '28%', right: '16%' },
+  { bottom: '28%', right: '16%' }
+];
+
+let deck = [];
+let community = [];
+let pot = 0;
+let currentBet = 0;
+let dealerIdx = 1;
+let timerInt = null;
+let heroResolve = null;
+
+const fmt = n => n.toLocaleString('en-US');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function buildDeck() {
+  deck = [];
+  for (let s of SUITS) {
+    for (let r of RANKS) {
+      deck.push({ r, s });
+    }
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+}
+
+function cardHTML(c) {
+  return `<div class="card ${c.s.cls}"><div class="card-top"><span class="card-val">${c.r}</span><span class="card-suit-sm">${c.s.sym}</span></div><div class="card-suit-lg">${c.s.sym}</div></div>`;
+}
+
+function updateUI() {
+  players.forEach(p => {
+    document.getElementById(`stack-${p.id}`).textContent = fmt(p.stack);
+  });
+  document.getElementById('pot-val').textContent = fmt(pot);
+  const pc = document.getElementById('pot-chips');
+  if (pot > 0) {
+    pc.classList.add('show');
+    document.getElementById('chips-val').textContent = fmt(pot);
+  } else {
+    pc.classList.remove('show');
+  }
+}
+
+function setAction(id, label, cls) {
+  const seat = document.getElementById(`seat-${id}`);
+  const act = document.getElementById(`act-${id}`);
+  seat.classList.remove('acted', 'folded', 'act-check', 'act-call', 'act-bet');
+  if (label) {
+    act.textContent = label;
+    seat.classList.add('acted');
+    if (cls) seat.classList.add(cls);
+  }
+}
+
+function showBet(id, amt) {
+  removeBet(id);
+  if (amt <= 0) return;
+  const felt = document.getElementById('felt');
+  const el = document.createElement('div');
+  el.className = 'bet-chip';
+  el.id = `bet-${id}`;
+  Object.assign(el.style, betCoords[id]);
+  el.innerHTML = `<span class="chip-dot"></span><span>${fmt(amt)}</span>`;
+  felt.appendChild(el);
+}
+
+function removeBet(id) {
+  const el = document.getElementById(`bet-${id}`);
+  if (el) el.remove();
+}
+
+function collectBets() {
+  players.forEach(p => {
+    p.bet = 0;
+    removeBet(p.id);
+    if (!p.folded) setAction(p.id, null);
+  });
+  currentBet = 0;
+  updateUI();
+}
+
+function startTimer(id, ms = 4500) {
+  stopTimers();
+  const seat = document.getElementById(`seat-${id}`);
+  const fill = document.getElementById(`timer-${id}`);
+  seat.classList.add('turn');
+  fill.style.width = '100%';
+  fill.style.background = 'linear-gradient(90deg, #2ecc71, #a3e635)';
+
+  const t0 = Date.now();
+  timerInt = setInterval(() => {
+    const pct = Math.max(0, 100 - ((Date.now() - t0) / ms) * 100);
+    fill.style.width = pct + '%';
+    if (pct < 30) fill.style.background = '#e74c3c';
+    else if (pct < 60) fill.style.background = '#f1c40f';
+
+    if (pct <= 0) {
+      clearInterval(timerInt);
+      if (id === 0 && heroResolve) {
+        heroAction(currentBet > players[0].bet ? 'fold' : 'call');
+      }
+    }
+  }, 50);
+}
+
+function stopTimers() {
+  if (timerInt) clearInterval(timerInt);
+  players.forEach(p => document.getElementById(`seat-${p.id}`).classList.remove('turn'));
+}
+
+function placeBet(p, amt, label, cls) {
+  const real = Math.min(p.stack, amt);
+  p.stack -= real;
+  p.bet += real;
+  pot += real;
+  if (p.bet > currentBet) currentBet = p.bet;
+  setAction(p.id, label, cls);
+  showBet(p.id, p.bet);
+  updateUI();
+}
+
+async function dealHole() {
+  for (let round = 0; round < 2; round++) {
+    for (let i = 0; i < players.length; i++) {
+      const idx = (dealerIdx + 1 + i) % players.length;
+      const p = players[idx];
+      const c = deck.pop();
+      p.cards.push(c);
+      const box = document.getElementById(`cards-${p.id}`);
+      if (p.hero) box.insertAdjacentHTML('beforeend', cardHTML(c));
+      else box.insertAdjacentHTML('beforeend', `<div class="mini-back"></div>`);
+      await sleep(85);
+    }
+  }
+}
+
+async function dealBoard(count) {
+  const board = document.getElementById('board');
+  for (let i = 0; i < count; i++) {
+    const c = deck.pop();
+    community.push(c);
+    board.insertAdjacentHTML('beforeend', cardHTML(c));
+    await sleep(160);
+  }
+}
+
+function enableHero(canCheck, toCall) {
+  document.getElementById('btnFold').disabled = false;
+  document.getElementById('btnCall').disabled = false;
+  document.getElementById('btnRaise').disabled = false;
+  document.getElementById('sizing-row').classList.add('enabled');
+  document.getElementById('callLabel').textContent = canCheck ? 'Passar' : 'Fazer call';
+  document.getElementById('callSub').textContent = canCheck ? '' : fmt(toCall);
+  const minR = currentBet > 0 ? currentBet * 2 : 1000;
+  document.getElementById('raiseSub').textContent = fmt(minR);
+}
+
+function disableHero() {
+  document.getElementById('btnFold').disabled = true;
+  document.getElementById('btnCall').disabled = true;
+  document.getElementById('btnRaise').disabled = true;
+  document.getElementById('sizing-row').classList.remove('enabled');
+}
+
+function heroAction(type) {
+  if (!heroResolve) return;
+  const res = heroResolve;
+  heroResolve = null;
+  disableHero();
+  stopTimers();
+  res({ type });
+}
+
+function heroRaise(amount) {
+  if (!heroResolve) return;
+  const res = heroResolve;
+  heroResolve = null;
+  disableHero();
+  stopTimers();
+  res({ type: 'raise', amount });
+}
+
+async function bettingRound(startIdx) {
+  let acted = new Set();
+  let idx = startIdx;
+
+  while (true) {
+    const alive = players.filter(p => !p.folded);
+    if (alive.length <= 1) break;
+    if (alive.every(p => acted.has(p.id) && p.bet === currentBet)) break;
+
+    const p = players[idx];
+    idx = (idx + 1) % players.length;
+    if (p.folded || p.stack === 0) continue;
+
+    const toCall = currentBet - p.bet;
+
+    if (p.hero) {
+      startTimer(0, 8000);
+      enableHero(toCall === 0, toCall);
+      const dec = await new Promise(r => { heroResolve = r; });
+
+      if (dec.type === 'fold') {
+        p.folded = true;
+        setAction(0, 'Desistir', 'folded');
+      } else if (dec.type === 'call') {
+        if (toCall === 0) setAction(0, 'Passar', 'act-check');
+        else placeBet(p, toCall, 'Fazer call', 'act-call');
+      } else if (dec.type === 'raise') {
+        const add = Math.max(toCall + 500, dec.amount - p.bet);
+        placeBet(p, add, 'Aposta', 'act-bet');
+        acted.clear();
+      }
+      acted.add(0);
+    } else {
+      startTimer(p.id, 1700);
+      await sleep(750 + Math.random() * 500);
+      stopTimers();
+
+      const rnd = Math.random();
+      if (toCall > 0 && rnd < 0.28) {
+        p.folded = true;
+        setAction(p.id, 'Desistir', 'folded');
+      } else if (rnd > 0.84 && currentBet < 3000) {
+        placeBet(p, toCall + 500, 'Aposta', 'act-bet');
+        acted.clear();
+      } else {
+        if (toCall === 0) setAction(p.id, 'Passar', 'act-check');
+        else placeBet(p, toCall, 'Fazer call', 'act-call');
+      }
+      acted.add(p.id);
+    }
+    await sleep(220);
+  }
+}
+
+async function playHand() {
+  buildDeck();
+  community = [];
+  pot = 0;
+  currentBet = 0;
+  if (players[0].stack < 1000) players[0].stack = 10000;
+
+  document.getElementById('board').innerHTML = '';
+  players.forEach(p => {
+    p.cards = [];
+    p.bet = 0;
+    p.folded = false;
+    const s = document.getElementById(`seat-${p.id}`);
+    s.classList.remove('winner', 'acted', 'folded', 'act-check', 'act-call', 'act-bet');
+    document.getElementById(`cards-${p.id}`).innerHTML = '';
+    document.getElementById(`gain-${p.id}`).textContent = '';
+    removeBet(p.id);
+  });
+
+  dealerIdx = (dealerIdx + 1) % players.length;
+  Object.assign(document.getElementById('dealer-btn').style, dealerCoords[dealerIdx]);
+
+  const sb = (dealerIdx + 1) % players.length;
+  const bb = (dealerIdx + 2) % players.length;
+
+  placeBet(players[sb], 200, 'Post Blind(s)', 'act-bet');
+  placeBet(players[bb], 500, 'Post Blind(s)', 'act-bet');
+
+  await dealHole();
+  await sleep(300);
+
+  await bettingRound((bb + 1) % players.length);
+  collectBets();
+
+  if (players.filter(p => !p.folded).length > 1) {
+    await dealBoard(3);
+    await bettingRound(sb);
+    collectBets();
+  }
+
+  if (players.filter(p => !p.folded).length > 1) {
+    await dealBoard(1);
+    await bettingRound(sb);
+    collectBets();
+  }
+
+  if (players.filter(p => !p.folded).length > 1) {
+    await dealBoard(1);
+    await bettingRound(sb);
+    collectBets();
+  }
+
+  const contenders = players.filter(p => !p.folded);
+  contenders.forEach(p => {
+    if (!p.hero) {
+      const cEl = document.getElementById(`cards-${p.id}`);
+      cEl.innerHTML = cardHTML(p.cards[0]) + cardHTML(p.cards[1]);
+      cEl.querySelectorAll('.card').forEach(el => {
+        el.style.width = '36px';
+        el.style.height = '50px';
+      });
+    }
+  });
+
+  await sleep(450);
+  const winPlayer = contenders[Math.floor(Math.random() * contenders.length)];
+  winPlayer.stack += pot;
+  const prize = pot;
+  pot = 0;
+  updateUI();
+
+  document.getElementById(`seat-${winPlayer.id}`).classList.add('winner');
+  document.getElementById(`gain-${winPlayer.id}`).textContent = fmt(prize);
+
+  await sleep(3200);
+  playHand();
+}
+
+window.onload = () => {
+  updateUI();
+  playHand();
+};
+</script>
+</body>
+</html>
