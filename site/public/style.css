@@ -69,3 +69,35 @@
  .poker-seats>.p-seat.me{left:50%!important;right:auto!important;top:auto!important;bottom:-18px!important;transform:translateX(-50%)!important}
  .poker-seats>.p-seat:nth-child(4){left:50%!important;right:auto!important;top:-18px!important;bottom:auto!important;transform:translateX(-50%)!important}
 }
+
+.fullscreen-toggle{margin-left:12px;flex-shrink:0;border:1px solid #b9ed7780;border-radius:5px;background:#142b1e;color:#c9f29b;padding:8px 11px;font:800 9px 'DM Sans',sans-serif;letter-spacing:.7px;cursor:pointer}
+.fullscreen-toggle:hover{background:#b9ed77;color:#102014}
+html.fullscreen-mode,html.fullscreen-mode body{width:100%;height:100%;overflow:hidden;background:#06130d}
+html.fullscreen-mode body>.game-brand-header{display:none!important}
+html.fullscreen-mode .game-only-main{width:100vw;height:100dvh;margin:0;padding:0}
+html.fullscreen-mode .game-shell{width:100%;height:100%;max-width:none;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;overflow:auto}
+html.fullscreen-mode .game-toolbar{flex:0 0 38px;height:38px}
+html.fullscreen-mode .native-game{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+html.fullscreen-mode .native-top{padding:8px 16px;flex-shrink:0}
+html.fullscreen-mode .poker-felt{flex:1;min-height:190px;width:min(94vw,1100px);max-width:none;margin:8px auto;border-width:9px}
+html.fullscreen-mode .player-panel{flex-shrink:0;padding:8px 16px}
+html.fullscreen-mode .game-status{margin:7px 0;padding:7px 10px;min-height:0}
+html.fullscreen-mode .game-bottom{margin-top:6px}
+html.fullscreen-mode .game-footer{display:none}
+html.fullscreen-mode .p-seat{width:116px;min-height:70px}
+html.fullscreen-mode .p-seat:nth-child(2),html.fullscreen-mode .p-seat:nth-child(3){right:2%}
+html.fullscreen-mode .p-seat:nth-child(5),html.fullscreen-mode .p-seat:nth-child(6){left:2%}
+html.fullscreen-mode .p-seat.me{bottom:-12px!important}
+html.fullscreen-mode .p-seat:nth-child(4){top:-12px!important}
+html.fullscreen-mode .fullscreen-toggle{margin-left:auto}
+@media(orientation:landscape) and (max-height:520px){
+html.fullscreen-mode .native-top{padding:5px 12px;flex-direction:row;align-items:center}
+html.fullscreen-mode .native-top h3{font-size:14px}
+html.fullscreen-mode .poker-felt{min-height:145px;margin:4px auto}
+html.fullscreen-mode .player-panel{padding:5px 12px}
+html.fullscreen-mode .my-hole{margin-top:3px}
+html.fullscreen-mode .my-hole .p-card{width:27px;height:37px}
+html.fullscreen-mode .game-status{font-size:9px}
+html.fullscreen-mode .action-button{min-height:32px;padding:7px}
+}
+@media(max-width:650px){.fullscreen-toggle{padding:7px 8px;font-size:8px;margin-left:auto}.game-toolbar{gap:6px;padding:0 10px;font-size:8px}}
