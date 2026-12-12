@@ -1772,6 +1772,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
        * { id: 3, name: "Jogador", stack: 10000, vpip: 24, flag: "🇧🇷", avatar: "🧝‍♀️", status: "active", cards: ["A♠", "K♦"], showCards: true }
        */
       function renderPlayers(playersList) {
+        playersList = (Array.isArray(playersList) ? playersList : []).map(p => ({...p, stack: Math.max(0, Math.min(500, Math.floor(Number(p.stack) || 0)))}));
         const container = document.getElementById("seatsContainer");
         container.innerHTML = "";
 
@@ -1828,6 +1829,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
       }
 
       function updateStack(seatId, newStack) {
+        newStack = Math.max(0, Math.min(500, Math.floor(Number(newStack) || 0)));
         const el = document.getElementById(`stack-${seatId}`);
         if (el) el.textContent = formatNumber(newStack);
       }
@@ -2221,6 +2223,9 @@ function iuPokerStartPopupMode(){
 }
 function iuPokerApplyServerState(state){
  if(!state)return;
+ const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
+ if(state.G?.st)state.G.st=state.G.st.map(cap500);
+ if(state.S?.st)state.S.st=state.S.st.map(cap500);
  N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize||state.prize_amount||0);
  G=state.G;S=state.S;bal=readRealBalance();
  if(S){S.rt=null;S.msg=()=>{const r=S.result;if(!r)return '';const rank=r.hand_rank>=0?' · '+(T[L].hn[r.hand_rank]||''):'';return (r.winner_seats||[]).map(i=>i===0?T[L].you:NM[i]).join(' & ')+' '+T[L].won+' '+(r.total||0)+rank;};}
@@ -2345,6 +2350,7 @@ const nxt=(i,f)=>{for(let k=1;k<=N;k++){const j=(i+k)%N;if(f(j))return j}return 
 const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
 function startTour(){G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};show('game');newHand()}
 function newHand(){
+ if(G?.st)G.st=G.st.map(v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0))));
  resetTimebank();
  const al=G.st.map((s,i)=>s>0?i:-1).filter(i=>i>=0);
  if(G.st[0]<=0)return finish(false);
@@ -2456,6 +2462,9 @@ function react(){const e=document.createElement('div');e.className='bub';e.style
 function lista(){const e=$('lst');e.style.display=e.style.display=='flex'?'none':'flex';e.innerHTML=G.st.map((s,i)=>`<div>${AV2[i]} ${i?NM[i]:T[L].you} — <b style='color:#ffcf3a'>${fmtc(s)}</b></div>`).join('')}
 function render(){return renderOld();}
 function renderWide(){
+ const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
+ if(G?.st)G.st=G.st.map(cap500);
+ if(S?.st)S.st=S.st.map(cap500);
  const t=T[L],P=N==3?SP3:SP6,my=S.turn==0&&!S.over,call=S.cur-S.bet[0],b=bounds(0),pot=sumTot();
  $('mesa').innerHTML=`<b style='font-size:24px'>Mesa #${G.tn}</b><span style='color:#ffc21a;font-size:18px;font-weight:700'>${t.blinds}: ${S.sb} / ${S.bb}</span>`;
  $('prz').innerHTML=`<b style='font-size:24px;color:#ffd24a'>🏆 ${fmt$(prize)}</b><span style='font-size:13px'>${t.left} ${G.st.filter(x=>x>0).length}/${N}</span>`;
@@ -2492,6 +2501,9 @@ function mpCard(c,back,deal){
  return '<div class="card '+(red?'red':'blk')+(deal?' deal':'')+'"><span class="r">'+rank+'<br>'+suit+'</span><span class="s">'+suit+'</span></div>';
 }
 function renderOld(){
+ const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
+ if(G?.st)G.st=G.st.map(cap500);
+ if(S?.st)S.st=S.st.map(cap500);
  const t=T[L],P=N==3?P3:P6,my=S.turn==0&&!S.over,call=S.cur-S.bet[0],o=opts();
  document.querySelectorAll('#game [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
