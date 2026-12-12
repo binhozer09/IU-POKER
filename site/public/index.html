@@ -778,6 +778,18 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .profile-action{border:0;border-radius:9px;padding:12px 8px;font-size:14px;font-weight:800;color:white;background:#14a89b;cursor:pointer}
 .profile-action.deposit{background:#b88b28}
 .profile-note{font-size:11px;color:#c7e8dc;line-height:1.4;margin:10px 0 0}
+.iu-auth-box{margin-top:14px;padding:12px;background:#082b25;border:1px solid #277b6b;border-radius:10px}
+.iu-auth-title{font-size:13px;font-weight:800;color:#f3d27a;margin-bottom:9px}
+.iu-auth-fields{display:grid;gap:8px}
+.iu-auth-fields input{width:100%;box-sizing:border-box;border:1px solid #367d6e;border-radius:7px;background:#071e1a;color:#fff;padding:11px;font-size:14px;outline:none}
+.iu-auth-fields input:focus{border-color:#f3d27a}
+.iu-auth-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.iu-auth-buttons button,.iu-auth-logout{border:0;border-radius:7px;padding:10px 6px;background:#14a89b;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.iu-auth-buttons button.secondary{background:#b88b28}
+.iu-auth-message{min-height:16px;margin:8px 0 0;font-size:11px;line-height:1.4;color:#b8f3d2}
+.iu-auth-signed{font-size:12px;color:#d1fae5;overflow-wrap:anywhere}
+.iu-auth-logout{margin-top:8px;background:#7f1d1d}
+
 
 </style>
 </head>
@@ -819,15 +831,36 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div class="profile-info"><div class="profile-name">Meu Perfil</div><div class="profile-id">ID: <span id="profile-user-id">Aguardando conta</span></div><div class="profile-wallet">Carteira: não conectada</div></div>
    </div>
    <div class="profile-section-title">Escolha seu avatar</div>
+   <div class="iu-auth-box">
+    <div class="iu-auth-title">Conta IU POKER</div>
+    <div id="iu-auth-form">
+     <div class="iu-auth-fields">
+      <input id="iu-auth-name" type="text" autocomplete="name" placeholder="Nome completo">
+      <input id="iu-auth-phone" type="tel" autocomplete="tel" placeholder="Telefone (opcional)">
+      <input id="iu-auth-email" type="email" autocomplete="email" placeholder="E-mail">
+      <input id="iu-auth-password" type="password" autocomplete="current-password" placeholder="Senha (mínimo 8 caracteres)">
+     </div>
+     <div class="iu-auth-buttons">
+      <button type="button" id="iu-auth-signup" data-iu-auth-submit>Criar conta</button>
+      <button type="button" id="iu-auth-login" class="secondary" data-iu-auth-submit>Entrar</button>
+     </div>
+    </div>
+    <div id="iu-auth-signed" hidden>
+     <div class="iu-auth-signed">Conectado como <strong id="iu-auth-user"></strong></div>
+     <button type="button" id="iu-auth-logout" class="iu-auth-logout" data-iu-auth-submit>Sair da conta</button>
+    </div>
+    <p id="iu-auth-message" class="iu-auth-message" aria-live="polite"></p>
+   </div>
    <div class="profile-avatar-grid" id="profile-avatar-grid"></div>
    <div class="profile-actions">
     <button class="profile-action" onclick="profileWalletNotice('saque')">Saques</button>
     <button class="profile-action deposit" onclick="profileWalletNotice('depósito')">Depósito</button>
    </div>
-   <p class="profile-note">A seleção do avatar fica salva neste dispositivo. Depósitos e saques serão ativados quando a carteira estiver conectada.</p>
+   <p class="profile-note">Seu perfil e sua carteira serão vinculados à sua conta autenticada. Depósitos e saques serão liberados após a conexão segura com o Asaas.</p>
   </div>
  </div>
 </div>
+<script src="./auth.js"></script>
 <script>
 const $=id=>document.getElementById(id),old$=id=>document.querySelector('#gameOld #'+id);
 const SU=['♠','♥','♦','♣'],RN={11:'J',12:'Q',13:'K',14:'A'},rn=r=>RN[r]||r,NM=['','MarcosRJ','CarolPoker','RafaelBR','ThiagoTop','Juliana88'],AV=['😎','🐯','🐵','🦉','🦊','🐻'];
