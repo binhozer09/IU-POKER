@@ -840,16 +840,16 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .iu-demo{border-color:#718c54}.iu-demo strong{color:#c8e7a5}
 .iu-real{border-color:#8b5149}.iu-real .lobby-play{background:linear-gradient(#51403d,#302522);border:1px solid #79534c;color:#c9b5ad}
 @media(max-height:680px){.iu-mode-card{padding:7px}.iu-mode-card .lobby-play{padding:8px 4px}}
-</style>
+\n.iu-account-switch{display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap;border:1px solid #9b7b3e!important;color:#f3d48e!important;background:linear-gradient(#2a2114,#17110b)!important}.iu-switch-mark{display:inline-flex;align-items:center;justify-content:center;margin-left:5px;width:17px;height:17px;border-radius:50%;background:#8b6b32;color:#fff;font-size:12px;font-weight:900}.iu-account-switch:active{transform:scale(.97)}\n</style>
 </head>
 <body>
 <div id="app">
  <div class="scr" id="lobby">
-  <div class="top"><div class="ic" style="font-size:11px;font-weight:800">DEMO <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1 iu-header-brand"><span class="iu-header-spade" aria-hidden="true">♠</span><span class="iu-header-wordmark"><span class="iu-header-line"></span><strong>IU POKER</strong><span class="iu-header-line"></span></span></div><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="top"><button type="button" class="ic iu-account-switch" id="iu-account-switch" onclick="toggleAccountMode()" aria-label="Alternar entre conta demo e real"><span id="iu-account-label">DEMO</span><span id="account-balance" style="margin-left:4px"></span><span class="iu-switch-mark" aria-hidden="true">⇄</span></button><div class="sp1 iu-header-brand"><span class="iu-header-spade" aria-hidden="true">♠</span><span class="iu-header-wordmark"><span class="iu-header-line"></span><strong>IU POKER</strong><span class="iu-header-line"></span></span></div><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="lobby-tabs"><button class="lobby-tab active" onclick="lobbyInfo('game',this)">Lobby do jogo</button><button class="lobby-tab" onclick="lobbyInfo('prize',this)">Premiação principal</button><button class="lobby-tab" onclick="lobbyInfo('gold',this)">Desafio de Ouro Diário</button></div>
   <h2 class="lobby-title">SPIN &amp; GOLD</h2>
   <div class="lobby-grid" id="cards"></div>
-  <div class="lobby-bottom"><div class="iu-play-modes"><section class="iu-mode-card iu-demo"><div><strong>JOGAR CONTA DEMO</strong><small>Fichas virtuais · sem dinheiro real</small></div><button class="lobby-play primary" onclick="startDemo()">JOGAR GRÁTIS</button></section><section class="iu-mode-card iu-real"><div><strong>JOGAR COM DINHEIRO REAL</strong><small>Entre somente com saldo real confirmado</small></div><button class="lobby-play secondary" onclick="openRealMode()">INDISPONÍVEL</button></section></div><div class="lobby-help"><span onclick="lobbyInfo('about')">O que é o Spin &amp; Gold? ↗</span><span onclick="lobbyInfo('insurance')">Informações do jogo ⓘ</span></div></div>
+  <div class="lobby-bottom"><button class="lobby-play primary" id="iu-lobby-action" onclick="lobbyMainAction()">JOGAR GRÁTIS</button><div class="lobby-help"><span onclick="lobbyInfo('about')">O que é o Spin &amp; Gold? ↗</span><span onclick="lobbyInfo('insurance')">Informações do jogo ⓘ</span></div></div>
  </div>
 <div class="scr" id="wheel">
   <div class="top"><div class="ic" onclick="lobby()">←</div><div class="sp1" id="wt"></div><div class="ic lg" onclick="setLang()">PT</div></div>
@@ -1079,10 +1079,46 @@ function lobby(){
  })).join('');
  document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
 }
-function selectLevel(b,m){selectedBuy=b;selectedMode=m;mode=m;lobby()}
+let accountMode='demo';
+try{accountMode=localStorage.getItem('iuPokerAccountMode')==='real'?'real':'demo'}catch(e){}
+function readRealBalance(){
+ const el=document.querySelector('.profile-wallet');if(!el)return 0;
+ const raw=(el.textContent||'').replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:,|$))/g,'').replace(',','.');
+ const value=Number(raw);return Number.isFinite(value)&&value>0?value:0;
+}
+function updateAccountHeader(){
+ const label=$('iu-account-label'),balance=$('account-balance'),action=$('iu-lobby-action');
+ if(label)label.textContent=accountMode==='real'?'REAL':'DEMO';
+ if(balance)balance.textContent=accountMode==='real'?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):fmt$(bal);
+ if(action)action.textContent=accountMode==='real'?'FAZER DEPÓSITO':'JOGAR GRÁTIS';
+}
+function toggleAccountMode(){
+ accountMode=accountMode==='demo'?'real':'demo';
+ try{localStorage.setItem('iuPokerAccountMode',accountMode)}catch(e){}
+ updateAccountHeader();lobby();
+}
+function requestRealDeposit(){
+ openProfile();
+ setTimeout(()=>{if(typeof openDepositForm==='function')openDepositForm()},80);
+}
+function selectLevel(b,m){
+ selectedBuy=b;selectedMode=m;mode=m;
+ if(accountMode==='real'){
+  updateAccountHeader();
+  if(readRealBalance()<b){requestRealDeposit();return}
+  alert('Seu saldo real aparece disponível. A entrada em mesas com dinheiro real será liberada após a validação segura da carteira e da cobrança pelo servidor.');
+  return;
+ }
+ lobby();
+}
 function startSelected(){startDemo()}
-function startDemo(){if(bal<selectedBuy){bal=10000;walletState.demoBalance=bal;updBal();alert('Seu saldo demo foi recarregado com R$ 10.000,00.')}mode=selectedMode;spin(selectedBuy)}
-function openRealMode(){alert('O modo com dinheiro real está temporariamente indisponível. Ele só será liberado após validação do saldo real e da entrada pelo servidor. O saldo demo nunca será usado como dinheiro real.');}
+function startDemo(){
+ if(accountMode==='real'){requestRealDeposit();return}
+ if(bal<selectedBuy){bal=10000;walletState.demoBalance=bal;updBal();alert('Seu saldo demo foi recarregado com R$ 10.000,00.')}
+ mode=selectedMode;spin(selectedBuy)
+}
+function lobbyMainAction(){if(accountMode==='real'){requestRealDeposit();return}startDemo()}
+function openRealMode(){accountMode='real';try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}updateAccountHeader();lobby()}
 function setMode(m){mode=m;selectedMode=m;lobby()}
 function lobbyInfo(kind,el){
  if(el){document.querySelectorAll('.lobby-tab').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
