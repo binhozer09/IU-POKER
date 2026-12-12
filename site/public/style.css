@@ -332,3 +332,23 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
  .community-cards .p-card{width:29px!important;height:42px!important;font-size:11px!important}
  .community-cards .p-card i{font-size:12px!important}
 }
+
+
+/* Fichas de cassino em pilhas visíveis no pote e nas apostas */
+.poker-center{min-width:250px!important}
+#pot-chips{height:30px;display:flex;justify-content:center;align-items:flex-end;margin:1px auto 3px}
+.chip-stack{position:relative;display:inline-flex;align-items:flex-end;justify-content:center;height:27px;min-width:42px;vertical-align:middle}
+.casino-chip{--chip:#d9d1bd;position:relative;display:block;width:28px;height:11px;margin-left:-5px;border-radius:50%;transform:translateY(calc(var(--n)*-2px));background:linear-gradient(180deg,#fff9e8 0%,var(--chip) 38%,#807765 75%,#eee4ce 100%);border:2px dashed #f5edda;box-shadow:0 2px 0 #544a3b,0 3px 3px #0009,inset 0 1px 1px #fff}
+.casino-chip:first-child{margin-left:0}
+.casino-chip b{position:absolute;inset:2px 4px;border-radius:50%;border:1px solid #ffffffb0;background:radial-gradient(circle at 35% 25%,#ffffffb0,#0002 75%)}
+.chip-stack.red .casino-chip{--chip:#c83236;border-color:#ffe4d5}
+.chip-stack.blue .casino-chip{--chip:#2865a6;border-color:#e4edff}
+.chip-stack.black .casino-chip{--chip:#292d32;border-color:#f0e8d8}
+.chip-stack.green .casino-chip{--chip:#21834f;border-color:#e2f5d9}
+.chip-stack.ivory .casino-chip{--chip:#d8c9a5;border-color:#fff8e8}
+.chip-stack.pot{filter:drop-shadow(0 4px 3px #000b);margin-top:2px}
+.p-seat .seat-chips{position:absolute;left:9px;bottom:7px;height:19px;min-width:25px;transform:scale(.82);transform-origin:left bottom}
+.p-seat .seat-chips .casino-chip{width:21px;height:8px;margin-left:-4px}
+.p-seat .seat-chips .casino-chip:first-child{margin-left:0}
+.p-seat .p-bet{margin-left:57px!important;display:block!important;min-height:10px}
+@media(max-width:650px){#pot-chips{height:22px;margin:0 auto}.chip-stack{height:21px;transform:scale(.82)}.p-seat .seat-chips{left:3px;bottom:4px;transform:scale(.65);transform-origin:left bottom}.p-seat .p-bet{margin-left:39px!important;font-size:6px!important}}
