@@ -2067,7 +2067,7 @@ function syncTimebank(){
 }
 try{L=localStorage.getItem('lang')||'pt'}catch(e){}
 if(!T[L])L='pt';
-const fmt$=n=>'$'+n.toLocaleString('en-US'),JM=()=>mode==3?10000:20000;
+const fmt$=n=>'R$ '+Number(n).toLocaleString('pt-BR'),JM=()=>mode==3?10000:20000;
 function updBal(){walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(walletState.demoBalance))}
 function creditWinnings(amount){const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
 function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('lang',L)}catch(e){}applyLang()}
