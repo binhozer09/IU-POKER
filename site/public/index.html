@@ -134,7 +134,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 
 /* Mesa vertical e acabamento de cartas no estilo solicitado */
 #gameOld .tbl{display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(#171717,#080808 78%);min-height:0}
-#gameOld .oval.mesa-gg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:370px;height:76%;min-height:440px;max-height:680px;margin:0;background:radial-gradient(ellipse at 50% 45%,#3b6331 0%,#26421f 65%,#172b13 100%);border:11px solid #1e1e1e;border-radius:175px;box-shadow:inset 0 0 45px rgba(0,0,0,.75),0 0 0 2px #2b2b2b}
+#gameOld .oval.mesa-gg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:370px;height:76%;min-height:440px;max-height:680px;margin:0;background:radial-gradient(ellipse at 50% 45%,#3b6331 0%,#26421f 65%,#172b13 100%);border:11px solid #1e1e1e;border-radius:175px;box-shadow:inset 0 0 45px rgba(0,0,0,.75),0 10px 24px #000a}
 #gameOld .wm{color:#ffffff12;font-size:32px;top:27%}
 #gameOld .c.carta-gg{width:50px;height:70px;border-radius:5px;background:linear-gradient(145deg,#fff 0%,#f3f4f6 65%,#e5e7eb 100%);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 0 0 1px #fff;position:relative;overflow:hidden;font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;font-weight:900;color:#111}
 #gameOld .c.carta-gg.r{color:#d91c1c}
@@ -389,7 +389,7 @@ const cardH=c=>renderizarCartaVideo(rn(c.r),SU[c.s]);
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
 const SP6=[[505,505,'r',655,478],[83,322,'r',138,402],[222,138,'r',276,188],[540,65,'r',612,124],[988,138,'r',1040,188],[1199,325,'l',1150,402]],SP3=[SP6[0],[222,150,'r',276,200],[988,150,'r',1040,200]];
 const fmtc=n=>n.toLocaleString('de-DE');
-const fc=(c,n)=>`<div class='cf s${c.s} ${n?'new':''}'><div class='rk'>${rn(c.r)}</div><div class='sm'>${SU[c.s]}</div><div class='bg'>${SU[c.s]}</div></div>`;
+const fc=(c,n)=>cardH(c).replace('class="c carta-gg','class="c carta-gg'+(n?' new':''));
 function fit(){const w=innerWidth,h=innerHeight,p=h>w,s=Math.min((p?h:w)/1280,(p?w:h)/720),st=$('stage');st.style.transform=p?`translate(${(w+720*s)/2}px,${(h-1280*s)/2}px) rotate(90deg) scale(${s})`:`translate(${(w-1280*s)/2}px,${(h-720*s)/2}px) scale(${s})`}
 addEventListener('resize',()=>{if(cur=='game')fit()});
 function goF(){if(S.turn!=0||S.over)return;act(0,'f')}
@@ -441,7 +441,7 @@ function renderOld(){
  old$(' seats '.trim()).innerHTML=P.map((p,i)=>{
   const out=!S.h[i].length,fd=S.fold[i]&&!out;
   const cards=out||fd?'':(i==0||S.show?S.h[i].map(cardH).join(''):'<div class="c back"></div><div class="c back"></div>');
-  return `<div class="seat ${i?'':'me'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="win">WIN</div>':''}</div>`}).join('');
+  return `<div class="seat ${i?'':'me'} ${out||fd?'dim':''}" style="left:${p[0]}%;top:${p[1]}%"><div class="cards">${cards}</div><div class="av avatar-gg ${S.turn==i?'act':''}">${AV[i]}<span class="lv">${18+i*4}</span></div><div class="sp">${G.btn==i&&!out?'<span class="dd">D</span>':''}<span class="bx">${i?NM[i]:t.you}</span>${S.st[i]}<div class="tb ${S.turn==i&&!S.over?'active':''}" id="tb-${i}"><div class="tb-fill" id="tb-fill-${i}"></div></div></div>${!out&&!fd&&S.eq&&S.eq[i]?'<div class="eq">'+S.eq[i]+'%</div>':''}${!out&&!fd&&S.st[i]==0&&!S.over?'<div class="ai">All-In</div>':''}${S.over&&S.ws&&S.ws.includes(i)?'<div class="efeito-win"></div><div class="win">WIN</div>':''}</div>`}).join('');
  old$(' bets '.trim()).innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class="bet" style="left:${p[0]+(50-p[0])*.4}%;top:${p[1]+(46-p[1])*.4}%"><i></i>${S.bet[i]}</div>`:'').join('');
  const bf=old$(' bf '.trim()),bc=old$(' bc '.trim());
  bf.textContent=call>0?t.fold:t.cf;bc.textContent=call>0?t.call+' '+Math.min(call,S.st[0]):t.chk;
