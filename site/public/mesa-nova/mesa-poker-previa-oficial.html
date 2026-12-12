@@ -928,7 +928,8 @@ function startTimer(id,ms=18000){
  },50);
 }
 function placeBet(p,amt,label,cls){
- p.stack=Math.min(500,Math.max(0,Math.floor(p.stack)));\n const real=Math.min(p.stack,Math.max(0,Math.floor(amt)));
+ p.stack=Math.min(500,Math.max(0,Math.floor(p.stack)));
+ const real=Math.min(p.stack,Math.max(0,Math.floor(amt)));
  if(!real)return;
  p.stack-=real;p.bet+=real;pot+=real;if(p.bet>currentBet)currentBet=p.bet;
  setAction(p.id,label,cls);showBet(p.id,p.bet);updateUI();
