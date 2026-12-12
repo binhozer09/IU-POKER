@@ -2119,15 +2119,16 @@ let accountMode='real';
 try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}
 document.addEventListener('iuPokerAccountAuthenticated',()=>{accountMode='real';try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}updateAccountHeader();if(cur==='lobby')lobby()});
 function readRealBalance(){
- const el=document.querySelector('.profile-wallet');if(!el)return 0;
- const raw=(el.textContent||'').replace(/[^0-9,.-]/g,'').replace(/\.(?=\d{3}(?:,|$))/g,'').replace(',','.');
- const value=Number(raw);return Number.isFinite(value)&&value>0?value:0;
+ const userId=window.iuPokerAuthUserId;
+ if(!userId||window.iuPokerWalletUserId!==userId)return 0;
+ const value=Number(window.iuPokerWalletBalance);
+ return Number.isFinite(value)&&value>=0?value:0;
 }
 function updateAccountHeader(){
  const balance=$('iu-real-balance'),action=$('iu-lobby-action'),learn=$('iu-learn-mode');
  const wallet=document.querySelector('.profile-wallet');
  const walletText=wallet?.textContent||'';
- const walletReady=/Saldo:\s*R\$/i.test(walletText);
+ const walletReady=!!window.iuPokerAuthUserId&&window.iuPokerWalletUserId===window.iuPokerAuthUserId&&Number.isFinite(Number(window.iuPokerWalletBalance));
  const walletFailed=/^Saldo indisponível:/i.test(walletText);
  if(balance)balance.textContent=walletReady?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):(walletFailed?'ERRO':'...');
  if(action)action.textContent=accountMode==='real'?'FAZER DEPÓSITO':'JOGAR GRÁTIS';
