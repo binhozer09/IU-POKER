@@ -123,14 +123,35 @@
     finally { setBusy(false); }
   }
   async function requestWithdrawal() {
+    if (busy) return;
     const status = $('iu-withdraw-status');
-    if (!session?.access_token) return message('Entre na sua conta antes de solicitar um saque.', true);
-    if (!await refreshIdentity()) {
-      if ($('iu-identity-panel')) $('iu-identity-panel').hidden = false;
-      return message('Cadastre seu CPF para usar como chave Pix de saque.', true);
-    }
-    if (status) status.textContent = 'CPF identificado. O saque automático ainda depende da liberação de transferências Pix na conta Asaas (permissão TRANSFER:WRITE). Nenhum valor foi debitado.';
-    message('A chave Pix CPF está vinculada. Falta habilitar a permissão de transferências no Asaas para ativar os saques automáticos.', true);
+    try {
+      const user = await currentUser();
+      if (!user || !session?.access_token) return message('Entre na sua conta antes de solicitar um saque.', true);
+      if (!await refreshIdentity()) {
+        if ($('iu-identity-panel')) $('iu-identity-panel').hidden = false;
+        return message('Cadastre seu CPF para usar como chave Pix de saque.', true);
+      }
+      const amount = Number($('iu-withdraw-amount')?.value);
+      if (!Number.isFinite(amount) || amount <= 0) return message('Informe um valor válido para saque.', true);
+      setBusy(true);
+      if (status) status.textContent = 'Validando saldo e enviando solicitação segura...';
+      const response = await fetch(SUPABASE_URL + '/functions/v1/asaas-withdraw-pix', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || data.message || 'Não foi possível solicitar o saque.');
+      if (status) status.textContent = data.message || 'Saque solicitado. Aguardando confirmação do Asaas.';
+      message(data.message || 'Saque solicitado. Aguardando confirmação do Asaas.');
+      await refreshWallet(user);
+      if ($('iu-withdraw-amount')) $('iu-withdraw-amount').value = '';
+    } catch (e) {
+      const msg = e.message || 'Falha ao solicitar saque.';
+      if (status) status.textContent = msg;
+      message(msg, true);
+    } finally { setBusy(false); }
   }
   function openWithdrawForm() {
     if (!session?.access_token) {
@@ -167,10 +188,22 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível preparar o pagamento.');
-      if (!data.paymentUrl) throw new Error('O Asaas não retornou o endereço da página de pagamento.');
-      if (paymentTab && !paymentTab.closed) paymentTab.location.href = data.paymentUrl;
-      else window.location.href = data.paymentUrl;
-      message('Página segura de pagamento do Asaas aberta. O saldo será liberado após a confirmação.');
+      const result = $('iu-pix-result');
+      const qrImage = $('iu-pix-qr');
+      const payload = $('iu-pix-payload');
+      if (data.encodedImage && qrImage) {
+        qrImage.src = 'data:image/png;base64,' + data.encodedImage;
+        qrImage.hidden = false;
+      }
+      if (data.payload && payload) payload.value = data.payload;
+      if (result && (data.encodedImage || data.payload)) result.hidden = false;
+      const expiry = $('iu-pix-expiry');
+      if (expiry) expiry.textContent = data.expiresAt ? 'Pix válido até ' + new Date(data.expiresAt).toLocaleString('pt-BR') : 'Após pagar, aguarde a confirmação automática para liberar o saldo.';
+      if (data.paymentUrl) {
+        if (paymentTab && !paymentTab.closed) paymentTab.location.href = data.paymentUrl;
+        else if (!data.payload && !data.encodedImage) window.location.href = data.paymentUrl;
+      } else if (!data.payload && !data.encodedImage) throw new Error('O Asaas não retornou QR Code, código Pix ou link de pagamento.');
+      message('Pix gerado. O saldo será liberado somente após a confirmação do pagamento.');
     } catch (e) {
       const errorText = e.message || 'Falha ao preparar o pagamento.';
       // Mantém a guia aberta e mostra o erro em vez de fechá-la.
@@ -325,8 +358,6 @@
     $('iu-auth-back-register')?.addEventListener('click', () => showAuthPanel('iu-auth-login-panel'));
     $('iu-auth-back-login')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
-    $('iu-save-cpf')?.addEventListener('click', saveIdentityCPF);
-    $('iu-request-withdrawal')?.addEventListener('click', requestWithdrawal);
     $('iu-save-cpf')?.addEventListener('click', saveIdentityCPF);
     $('iu-request-withdrawal')?.addEventListener('click', requestWithdrawal);
     $('iu-copy-pix')?.addEventListener('click', async () => {
