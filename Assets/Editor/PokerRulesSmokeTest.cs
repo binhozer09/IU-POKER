@@ -146,6 +146,5 @@ namespace IUPoker.Editor
             if (value.Category != expected)
                 throw new InvalidOperationException("Categoria incorreta: esperado " + expected + ", recebido " + value.Category + ".");
         }
-        }
     }
 }
