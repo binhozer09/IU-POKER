@@ -2170,7 +2170,9 @@ function iuPokerApplyServerState(state){
  }
 }
 async function iuPokerStartRealMatch(){
- if(iuPokerServerBusy)return;iuPokerServerBusy=true;
+ if(iuPokerServerBusy)return;
+ if(readRealBalance()<selectedBuy){requestRealDeposit();return}
+ iuPokerServerBusy=true;
  try{
   const reserve=await iuPokerServerRequest('reserve',{table_size:selectedMode,buy_in:selectedBuy,idempotency_key:'iu-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))});
   const matchId=reserve.reservation?.match_id;if(!matchId)throw new Error('O servidor não retornou o identificador da partida.');
@@ -2196,8 +2198,8 @@ async function iuPokerSendMove(kind,to){
 function selectLevel(b,m){
  selectedBuy=b;selectedMode=m;mode=m;
  if(accountMode==='real'){
-  updateAccountHeader();
-  if(readRealBalance()<b){requestRealDeposit();return}
+  lobby();updateAccountHeader();
+  if(readRealBalance()<b)requestRealDeposit();
   return;
  }
  lobby();
