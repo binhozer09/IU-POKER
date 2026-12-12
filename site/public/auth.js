@@ -7,18 +7,30 @@
   let session = null;
   let busy = false;
 
-  function saveSession(value) {
+  function saveSession(value, remember = false) {
     session = value;
     try {
-      if (value) sessionStorage.setItem(SESSION_KEY, JSON.stringify(value));
-      else sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(SESSION_KEY);
+      if (value) (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(value));
+      window.iuPokerRememberSession = !!(value && remember);
     } catch (_) {}
   }
   function loadSession() {
     try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
+      const persistent = localStorage.getItem(SESSION_KEY);
+      const temporary = sessionStorage.getItem(SESSION_KEY);
+      const raw = persistent || temporary;
       session = raw ? JSON.parse(raw) : null;
-    } catch (_) { session = null; }
+      window.iuPokerRememberSession = !!persistent;
+    } catch (_) { session = null; window.iuPokerRememberSession = false; }
+  }
+  function showAuthPanel(panel) {
+    ['iu-auth-choice', 'iu-auth-register', 'iu-auth-login-panel'].forEach(id => {
+      const el = $(id);
+      if (el) el.hidden = id !== panel;
+    });
+    message('');
   }
   async function api(path, options = {}, token) {
     const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...(options.headers || {}) };
@@ -123,6 +135,7 @@
     const form = $('iu-auth-form');
     if (signed) { signed.hidden = true; signed.style.display = 'none'; }
     if (form) { form.hidden = false; form.style.display = 'block'; }
+    showAuthPanel('iu-auth-choice');
     const id = $('profile-user-id');
     if (id) id.textContent = 'Entre ou crie sua conta';
     const wallet = document.querySelector('.profile-wallet');
@@ -157,8 +170,8 @@
     if (busy) return;
     const full_name = ($('iu-auth-name')?.value || '').trim();
     const phone = ($('iu-auth-phone')?.value || '').trim();
-    const email = ($('iu-auth-email')?.value || '').trim().toLowerCase();
-    const password = $('iu-auth-password')?.value || '';
+    const email = ($('iu-auth-email-login')?.value || '').trim().toLowerCase();
+    const password = $('iu-auth-password-login')?.value || '';
     if (full_name.length < 2) return message('Informe seu nome completo.', true);
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return message('Informe um e-mail válido.', true);
     if (password.length < 8) return message('A senha precisa ter pelo menos 8 caracteres.', true);
@@ -191,7 +204,8 @@
       });
       if (!result || !result.access_token) throw new Error('O servidor não retornou uma sessão válida.');
       const nextSession = { ...result, expires_at: Date.now() + (result.expires_in || 3600) * 1000 };
-      saveSession(nextSession);
+      const remember = !!$('iu-auth-remember')?.checked;
+      saveSession(nextSession, remember);
       let user = result.user;
       if (!user || !user.id) user = await api('/auth/v1/user', { method: 'GET' }, nextSession.access_token);
       if (!user || !user.id) throw new Error('A senha foi aceita, mas não foi possível carregar seu perfil.');
@@ -207,11 +221,19 @@
     catch (_) {}
     saveSession(null);
     showSignedOut();
+    showAuthPanel('iu-auth-choice');
     message('Você saiu da sua conta.');
     setBusy(false);
   }
   function initializeAuth() {
     $('iu-auth-logout')?.addEventListener('click', signOut);
+    $('iu-auth-go-signup')?.addEventListener('click', () => showAuthPanel('iu-auth-register'));
+    $('iu-auth-go-login')?.addEventListener('click', () => {
+      if ($('iu-auth-remember')) $('iu-auth-remember').checked = !!window.iuPokerRememberSession;
+      showAuthPanel('iu-auth-login-panel');
+    });
+    $('iu-auth-back-register')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
+    $('iu-auth-back-login')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
     $('iu-copy-pix')?.addEventListener('click', async () => {
       const value = $('iu-pix-payload')?.value || '';
@@ -242,6 +264,6 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     if (button.id === 'iu-auth-login') signIn();
-    else signUp();
+    else if (button.id === 'iu-auth-signup') signUp();
   }, true);
 })();
