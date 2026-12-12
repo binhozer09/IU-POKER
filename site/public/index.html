@@ -13,7 +13,10 @@
   <main id="jogar" class="game-only-main">
     <div class="game-shell">
       <div class="game-toolbar"><span class="live-dot"></span><span>IU POKER <b>/ MESA PRINCIPAL</b></span><span class="toolbar-right">TEXAS HOLD'EM</span><div class="toolbar-actions">
+            <button id="sitout-toggle" class="toolbar-tool" type="button">SIT OUT</button>
+            <button id="layout-toggle" class="toolbar-tool" type="button">▦ LAYOUT</button>
             <button id="history-open" class="toolbar-tool" type="button">HISTÓRICO</button>
+            <button id="settings-open" class="toolbar-tool" type="button">⚙ AJUSTES</button>
             <button id="table-menu-open" class="toolbar-tool" type="button">MENU ☰</button>
             <button id="fullscreen-toggle" class="fullscreen-toggle" type="button" aria-label="Ativar tela cheia e modo paisagem">⛶ TELA CHEIA</button>
           </div></div>
@@ -29,6 +32,22 @@
         <div class="player-panel">
           <div class="player-summary"><div><small>SUA MÃO</small><div id="my-hole" class="my-hole"></div></div><div class="stack-info"><small>SUAS FICHAS</small><strong id="my-stack">5.000</strong></div></div>
           <div id="game-status" class="game-status" role="status">Distribuindo cartas…</div>
+          <div id="preaction-row" class="preaction-row">
+            <span>PRÉ-AÇÃO</span>
+            <button type="button" data-preaction="checkfold">CHECK/FOLD</button>
+            <button type="button" data-preaction="check">CHECK</button>
+            <button type="button" data-preaction="call">CALL</button>
+          </div>
+          <div id="sizing-row" class="sizing-row">
+            <span>ATALHOS</span>
+            <button type="button" data-size="2.5">2.5×</button><button type="button" data-size="3">3×</button>
+            <button type="button" data-size="33">33%</button><button type="button" data-size="50">50%</button>
+            <button type="button" data-size="75">75%</button><button type="button" data-size="pot">POT</button>
+          </div>
+          <div class="action-utility-row">
+            <button id="timebank-button" type="button">◷ BANCO DE TEMPO <b id="timebank-value">30s</b></button>
+            <button id="reaction-button" type="button">☺ REAÇÃO</button>
+          </div>
           <div id="action-panel" class="action-panel gg-actions">
             <button id="check-call" class="action-button gg-pass">PASSAR</button>
             <button id="fold" class="action-button gg-fold">DESISTIR</button>
@@ -49,6 +68,7 @@
           <div id="table-modal-content" class="table-modal-content"></div>
         </div>
       </div>
+      <div id="side-reaction" class="side-reaction" aria-live="polite"></div>
       <div class="game-footer"><span>Jogo local · Sem dinheiro real</span><span>IU POKER</span></div>
     </div>
   </main>
