@@ -105,7 +105,8 @@
     const id = $('profile-user-id');
     if (id) id.textContent = 'Entre ou crie sua conta';
     const wallet = document.querySelector('.profile-wallet');
-    if (wallet) wallet.textContent = 'Carteira: aguardando autenticação';\n    if ($('iu-deposit-panel')) $('iu-deposit-panel').hidden = true;
+    if (wallet) wallet.textContent = 'Carteira: aguardando autenticação';
+    if ($('iu-deposit-panel')) $('iu-deposit-panel').hidden = true;
   }
   function showSignedIn(user) {
     const signed = $('iu-auth-signed');
@@ -184,13 +185,22 @@
   document.addEventListener('DOMContentLoaded', () => {
     $('iu-auth-signup')?.addEventListener('click', signUp);
     $('iu-auth-login')?.addEventListener('click', signIn);
-    $('iu-auth-logout')?.addEventListener('click', signOut);\n    $('iu-create-pix')?.addEventListener('click', createPixDeposit);\n    $('iu-copy-pix')?.addEventListener('click', async () => {\n      const value = $('iu-pix-payload')?.value || '';\n      if (!value) return message('Código Pix ainda não disponível.', true);\n      try { await navigator.clipboard.writeText(value); message('Código Pix copiado.'); }\n      catch (_) { $('iu-pix-payload')?.select(); message('Selecione e copie o código Pix.'); }\n    });
+    $('iu-auth-logout')?.addEventListener('click', signOut);
+    $('iu-create-pix')?.addEventListener('click', createPixDeposit);
+    $('iu-copy-pix')?.addEventListener('click', async () => {
+      const value = $('iu-pix-payload')?.value || '';
+      if (!value) return message('Código Pix ainda não disponível.', true);
+      try { await navigator.clipboard.writeText(value); message('Código Pix copiado.'); }
+      catch (_) { $('iu-pix-payload')?.select(); message('Selecione e copie o código Pix.'); }
+    });
     loadSession();
     refreshUI();
   });
+  window.openDepositForm = openDepositForm;
   window.IUPokerAuth = {
     getAccessToken: () => session?.access_token || null,
-    getUser: async () => currentUser(),\n    openDepositForm,
+    getUser: async () => currentUser(),
+    openDepositForm,
     refresh: refreshUI
   };
 })();
