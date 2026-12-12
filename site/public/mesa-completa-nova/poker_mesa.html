@@ -391,7 +391,7 @@ function controls(){
   if(canR){
     h+=`<div class="col"><div class="tools"><button data-a="slider" aria-label="Valor livre">▦</button><button data-a="sizes" aria-label="Atalhos">${showBets?'⌃':'⌄'}</button></div>`;
     if(showBets&&!showSlider&&max>=curBet+minRaise){
-      h+=[1,.75,.5,.33].map(k=>Math.max(minTo,Math.min(max-1,Math.round((k*pot)/5)*5))).filter((v,i,a)=>v<max&&a.indexOf(v)===i).map(k=>`<button class="sz" data-r="${k}"><small>${Math.round(k*100/pot)}% do pote</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${k}</b></button>`).join('');
+      h+=[1,.75,.5,.33].map(pct=>({pct,v:Math.max(minTo,Math.min(max-1,Math.round((pct*pot)/5)*5))})).filter((x,i,a)=>x.v<max&&a.findIndex(y=>y.v===x.v)===i).map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${x.v}</b></button>`).join('');
     }
     h+=`<button class="sz" data-a="allin"><small>APOSTA MÁXIMA</small><span>All-in</span><b>${max}</b></button>`;
     h+='</div>';
