@@ -237,6 +237,8 @@
       const balance = Array.isArray(rows) && rows.length ? Number(rows[0].balance || 0) : 0;
       const wallet = document.querySelector('.profile-wallet');
       if (wallet) wallet.textContent = 'Saldo: ' + balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const headerBalance = document.getElementById('iu-real-balance');
+      if (headerBalance) headerBalance.textContent = balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
       if (typeof window.updateAccountHeader === 'function') window.updateAccountHeader();
     } catch (_) {
