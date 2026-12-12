@@ -46,7 +46,7 @@
       const refreshed = await api('/auth/v1/token?grant_type=refresh_token', {
         method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token })
       });
-      saveSession({ ...refreshed, expires_at: Date.now() + (refreshed.expires_in || 3600) * 1000 });
+      saveSession({ ...refreshed, expires_at: Date.now() + (refreshed.expires_in || 3600) * 1000 }, !!window.iuPokerRememberSession);
     }
     return api('/auth/v1/user', { method: 'GET' }, session.access_token);
   }
