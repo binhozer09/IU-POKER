@@ -1552,7 +1552,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 <body>
 <div id="app">
  <div class="scr" id="lobby">
-  <div class="top"><button type="button" class="ic iu-account-switch" id="iu-account-switch" onclick="toggleAccountMode()" aria-label="Alternar entre conta demo e real"><span id="iu-account-label">DEMO</span><span id="account-balance" style="margin-left:4px"></span><span class="iu-switch-mark" aria-hidden="true">⇄</span></button><div class="sp1 iu-header-brand"><span class="iu-header-spade" aria-hidden="true">♠</span><span class="iu-header-wordmark"><span class="iu-header-line"></span><strong>IU POKER</strong><span class="iu-header-line"></span></span></div><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="top"><button type="button" class="ic iu-account-switch" id="iu-account-switch" onclick="toggleAccountMode()" aria-label="Alternar entre conta real e demo"><span id="iu-account-label">REAL</span><span id="account-balance" style="margin-left:4px"></span><span class="iu-switch-mark" aria-hidden="true">⇄</span></button><div class="sp1 iu-header-brand"><span class="iu-header-spade" aria-hidden="true">♠</span><span class="iu-header-wordmark"><span class="iu-header-line"></span><strong>IU POKER</strong><span class="iu-header-line"></span></span></div><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="lobby-tabs"><button class="lobby-tab active" onclick="lobbyInfo('game',this)">Lobby do jogo</button><button class="lobby-tab" onclick="lobbyInfo('prize',this)">Premiação principal</button><button class="lobby-tab" onclick="lobbyInfo('gold',this)">Desafio de Ouro Diário</button></div>
   <h2 class="lobby-title">SPIN &amp; GOLD</h2>
   <div class="lobby-grid" id="cards"></div>
@@ -2114,8 +2114,8 @@ function lobby(){
  })).join('');
  document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
 }
-let accountMode='demo';
-try{accountMode=localStorage.getItem('iuPokerAccountMode')==='real'?'real':'demo'}catch(e){}
+let accountMode='real';
+try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}
 document.addEventListener('iuPokerAccountAuthenticated',()=>{accountMode='real';try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}updateAccountHeader();if(cur==='lobby')lobby()});
 function readRealBalance(){
  const el=document.querySelector('.profile-wallet');if(!el)return 0;
