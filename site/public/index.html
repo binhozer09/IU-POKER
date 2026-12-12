@@ -19,16 +19,32 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family
 .sp1{flex:1;text-align:center;color:var(--gold);font-weight:800;letter-spacing:2px}
 h2{margin:14px 0 4px;text-align:center;color:var(--gold);font-size:22px;letter-spacing:3px}
 .sub{text-align:center;color:#c9b18a;font-size:13px}
-.tabs{display:flex;gap:8px;justify-content:center;margin:14px 0}
-.tab{padding:8px 22px;border-radius:18px;background:#2a1b10;color:#c9b18a;font-weight:700;border:1px solid #5a3d22;cursor:pointer}
-.tab.on{background:var(--gold);color:#2b1a00}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 16px}
-.box{border:2px solid #8a6a2f;border-radius:14px;padding:12px 8px;text-align:center;background:linear-gradient(#4a3220,#241608);box-shadow:0 4px 12px #000a;cursor:pointer}
-.box:active{transform:scale(.97);border-color:var(--gold)}
-.box.dis{opacity:.4;pointer-events:none}
-.box small{color:#c9b18a;font-weight:700}
-.bi{margin:6px auto;background:#a8452a;border-radius:4px;padding:4px 0;font-weight:800;font-size:15px}
-.up{font-size:11px;color:#c9b18a}.up b{display:block;color:var(--gold);font-size:19px}
+.lobby-tabs{display:flex;gap:7px;padding:12px 10px 8px;overflow-x:auto;scrollbar-width:none}.lobby-tabs::-webkit-scrollbar{display:none}
+.lobby-tab{white-space:nowrap;padding:9px 12px;border-radius:8px;background:#1c1b19;border:1px solid #39332b;color:#a8a29e;font-size:12px;font-weight:700}
+.lobby-tab.active{background:linear-gradient(#5c4928,#3d3019);border-color:#8c703d;color:#f3e5ab}
+.lobby-title{margin:8px 0 2px;text-align:center;color:var(--gold);font-size:18px;letter-spacing:1px}
+.lobby-grid{flex:1;min-height:0;overflow-y:auto;padding:8px 13px 14px;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:18px 12px;scrollbar-width:none}.lobby-grid::-webkit-scrollbar{display:none}
+.game-card{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;padding:4px;border-radius:14px;min-width:0}.game-card:active{transform:scale(.97)}
+.info-badge{position:absolute;top:4px;right:3px;width:19px;height:19px;border-radius:50%;background:#171717e8;border:1px solid #777;color:#ddd;font:italic 12px Georgia;display:grid;place-items:center;z-index:4}
+.mine-structure{width:100%;display:flex;flex-direction:column;align-items:center;padding-top:8px;filter:drop-shadow(0 5px 6px #000b)}
+.mine-top{width:68%;height:26px;display:flex;align-items:center;justify-content:center;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);font-size:13px;font-weight:800}
+.type-3max .mine-top{background:linear-gradient(#737982,#424750);color:#f3f4f6;border-top:2px solid #a1a1aa}.type-6max .mine-top{background:linear-gradient(#854d27,#5c3216);color:#fde68a;border-top:2px solid #b46936}
+.buyin-banner{width:88%;padding:5px 0;text-align:center;font-size:11px;font-weight:700;border-radius:4px;z-index:2;box-shadow:0 4px 6px #000b}
+.type-3max .buyin-banner{background:linear-gradient(#52525b,#3f3f46);border:1px solid #71717a;color:#e4e4e7}.type-6max .buyin-banner{background:linear-gradient(#7c3f1d,#542810);border:1px solid #9a5228;color:#fed7aa}
+.buyin-banner strong{font-size:15px;color:#fff}
+.mine-body{width:78%;height:76px;background:radial-gradient(circle at 50% 40%,#1c130d,#090604 90%);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 8px 15px #000f}
+.type-3max .mine-body:before,.type-3max .mine-body:after{content:'';position:absolute;top:0;bottom:0;width:13px;background:repeating-linear-gradient(180deg,#52525b 0 18px,#27272a 19px,#3f3f46 21px);border:1px solid #71717a}
+.type-3max .mine-body:before{left:-8px;transform:skewX(-4deg)}.type-3max .mine-body:after{right:-8px;transform:skewX(4deg)}
+.type-6max .mine-body:before,.type-6max .mine-body:after{content:'';position:absolute;top:0;bottom:0;width:12px;background:linear-gradient(90deg,#451a03,#78350f,#451a03);border:1px solid #92400e}
+.type-6max .mine-body:before{left:-7px;transform:skewX(-4deg)}.type-6max .mine-body:after{right:-7px;transform:skewX(4deg)}
+.win-label{font-size:10px;color:#d97706;font-weight:700;margin-top:2px}.prize-amount{font-size:clamp(17px,5vw,22px);font-weight:900;color:#fff;text-shadow:0 2px 6px #000,0 0 10px #fbbf244d;line-height:1.1}
+.players-count{font-size:10px;color:#d1d5db;margin-top:3px;font-weight:700}
+.game-card.selected .mine-structure{filter:drop-shadow(0 0 7px #ffffffbb) drop-shadow(0 0 15px #fbbf2466)}.game-card.selected .mine-top{background:linear-gradient(#d6d3d1,#a8a29e);color:#1c1917}.game-card.selected .buyin-banner{background:linear-gradient(#a8a29e,#78716c);border-color:#fff;color:#1c1917}.game-card.selected .buyin-banner strong{color:#000}
+.check-badge{display:none;position:absolute;bottom:0;right:3px;width:23px;height:23px;border-radius:50%;background:linear-gradient(#ef4444,#991b1b);border:2px solid white;color:white;font-size:12px;font-weight:900;align-items:center;justify-content:center;z-index:5}.game-card.selected .check-badge{display:flex}
+.lobby-bottom{background:linear-gradient(#18120e,#0a0908);padding:9px 13px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #393027}
+.lobby-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.lobby-play{border:0;border-radius:8px;padding:11px 5px;font-size:13px;font-weight:800;color:#fff;opacity:1}.lobby-play.primary{background:linear-gradient(#57534e,#44403c);border-top:1px solid #78716c}.lobby-play.secondary{background:linear-gradient(#991b1b,#7f1d1d);border-top:1px solid #dc2626}
+.lobby-help{display:flex;justify-content:space-between;gap:8px;padding:8px 1px 2px;font-size:10px;color:#aaa}.lobby-help span{text-decoration:underline}
+@media(max-height:680px){.lobby-title{font-size:16px;margin:3px}.lobby-grid{gap:10px 9px;padding-top:4px}.mine-body{height:66px}.lobby-bottom{padding-top:6px}.lobby-play{padding:8px 4px}}
 .wwrap{position:relative;width:min(86vw,360px);aspect-ratio:1;margin:12px auto}
 .wwrap svg{width:100%;height:100%}
 #wh{transform-origin:0 0}
@@ -120,12 +136,13 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 <body>
 <div id="app">
  <div class="scr" id="lobby">
-  <div class="top"><div class="ic">💰 <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1">GOLD SPIN</div><div class="ic lg" onclick="setLang()">PT</div></div>
-  <h2 data-i="pick"></h2>
-  <div class="tabs"><div class="tab" data-m="3" onclick="setMode(3)">3-Max</div><div class="tab" data-m="6" onclick="setMode(6)">6-Max</div></div>
-  <div class="grid" id="cards"></div>
+  <div class="top"><div class="ic">💰 <span class="bl" id="bal" style="margin-left:4px"></span></div><div class="sp1">IU POKER</div><div class="ic lg" onclick="setLang()">PT</div></div>
+  <div class="lobby-tabs"><button class="lobby-tab active" onclick="lobbyInfo('game',this)">Lobby do jogo</button><button class="lobby-tab" onclick="lobbyInfo('prize',this)">Premiação principal</button><button class="lobby-tab" onclick="lobbyInfo('gold',this)">Desafio de Ouro Diário</button></div>
+  <h2 class="lobby-title">SPIN &amp; GOLD</h2>
+  <div class="lobby-grid" id="cards"></div>
+  <div class="lobby-bottom"><div class="lobby-actions"><button class="lobby-play primary" onclick="startSelected()">JOGAR AGORA<br><small>Sem seguro</small></button><button class="lobby-play secondary" onclick="startSelected()">JOGAR AGORA<br><small>Com seguro</small></button></div><div class="lobby-help"><span onclick="lobbyInfo('about')">O que é o Spin &amp; Gold? ↗</span><span onclick="lobbyInfo('insurance')">O que é o seguro? ⓘ</span></div></div>
  </div>
- <div class="scr" id="wheel">
+<div class="scr" id="wheel">
   <div class="top"><div class="ic" onclick="lobby()">←</div><div class="sp1" id="wt"></div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="wwrap"><div class="ptr"></div><svg viewBox="-108 -108 216 216"><circle r="106" fill="#c9a24a"/><circle r="102" fill="#1a1008"/><g id="wh"></g><circle r="24" fill="#2b1a00" stroke="#f2c96b" stroke-width="3"/><text text-anchor="middle" y="-2" font-size="8" font-weight="800" fill="#f2c96b">GOLD</text><text text-anchor="middle" y="8" font-size="8" font-weight="800" fill="#f2c96b">SPIN</text></svg></div>
   <div class="sub" id="wr" style="font-size:24px;font-weight:800;color:var(--gold);min-height:30px"></div>
@@ -192,13 +209,26 @@ function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('la
 function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)render()}
 function show(id){cur=id;if(id=='game')setTimeout(fit,0);['lobby','wheel','game'].forEach(x=>$(x).style.display=x==id?'flex':'none')}
 /* ---------- LOBBY + WHEEL ---------- */
+let selectedBuy=1,selectedMode=3;
 function lobby(){
  if(bal<1)bal=20;show('lobby');$('end').style.display='none';updBal();
- document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',+e.dataset.m==mode));
- $('cards').innerHTML=[1,3,5,10,20,50,100,250,500].map(b=>`<div class="box ${bal<b?'dis':''}" onclick="spin(${b})"><small>${mode}-Max</small><div class="bi">${T[L].buyin} ${fmt$(b)}</div><div class="up">${T[L].upto}<b>${fmt$(b*JM())}</b></div></div>`).join('');
- document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
+ const levels=[1,3,5,10,20,50,100,250,500];
+ $('cards').innerHTML=levels.flatMap(b=>[3,6].map(m=>{
+  const sel=selectedBuy===b&&selectedMode===m;
+  const prizeText=fmt$(b*(m===3?10000:20000));
+  const online=Math.max(18,Math.round(307*Math.pow(.68,levels.indexOf(b))*(m===3?1:.78)));
+  return `<div class="game-card type-${m}max ${sel?'selected':''}" onclick="selectLevel(${b},${m})"><div class="info-badge" onclick="event.stopPropagation();alert('${m}-Max · Buy-in ${fmt$(b)}')">i</div><div class="mine-structure"><div class="mine-top">${m} Max</div><div class="buyin-banner">Buy-in <strong>${fmt$(b)}</strong></div><div class="mine-body"><span class="win-label">Ganhe até</span><span class="prize-amount">${prizeText}</span><div class="players-count">♟ ${online} jogadores</div></div></div><div class="check-badge">✓</div></div>`;
+ })).join('');
+ document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
 }
-function setMode(m){mode=m;lobby()}
+function selectLevel(b,m){if(bal<b){alert('Saldo insuficiente para este buy-in.');return}selectedBuy=b;selectedMode=m;mode=m;lobby()}
+function startSelected(){if(bal<selectedBuy){alert('Saldo insuficiente para este buy-in.');return}mode=selectedMode;spin(selectedBuy)}
+function setMode(m){mode=m;selectedMode=m;lobby()}
+function lobbyInfo(kind,el){
+ if(el){document.querySelectorAll('.lobby-tab').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+ const msgs={prize:'A premiação é definida pela roleta antes de cada partida. Os multiplicadores aparecem no giro.',gold:'Desafio de Ouro Diário: esta área ainda não está conectada ao jogo.',about:'Spin & Gold: torneio rápido de poker em que o prêmio é definido por um multiplicador antes da partida.',insurance:'O seguro ainda não está implementado no jogo. Por enquanto, ambos os botões iniciam a partida sem seguro.'};
+ if(kind!=='game')alert(msgs[kind]||'Informações do IU POKER.');
+}
 function buildWheel(){
  const R=100,pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
  $('wh').innerHTML=WS.map((v,i)=>{const[x0,y0]=pt(i*45-22.5,R),[x1,y1]=pt(i*45+22.5,R);
