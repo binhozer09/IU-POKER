@@ -236,6 +236,8 @@
     getAccessToken: () => session?.access_token || null,
     getUser: async () => currentUser(),
     openDepositForm,
+    login: signIn,
+    signup: signUp,
     refresh: refreshUI
   };
 })();
