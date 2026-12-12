@@ -161,3 +161,16 @@ html.fullscreen-mode .action-button{min-height:32px;padding:7px}
  html.fullscreen-mode .poker-seats>.p-seat:nth-child(6){left:7%!important;right:auto!important;top:12%!important;bottom:auto!important;transform:none!important}
  html.fullscreen-mode .player-panel{flex:0 0 auto!important}
 }
+
+
+/* No modo paisagem, o jogador humano (Você) fica sempre na parte inferior */
+@media (orientation:landscape) and (max-height:650px){
+ html.fullscreen-mode .poker-seats>.p-seat.me{
+  left:50%!important;right:auto!important;top:auto!important;bottom:-14px!important;
+  transform:translateX(-50%)!important;z-index:6!important
+ }
+ html.fullscreen-mode .poker-seats>.p-seat:nth-child(4):not(.me){
+  left:50%!important;right:auto!important;top:-14px!important;bottom:auto!important;
+  transform:translateX(-50%)!important
+ }
+}
