@@ -49,7 +49,7 @@ namespace IUPoker.Core
         public int CurrentPlayerIndex { get; private set; }
         public int GetCallAmount(int playerIndex) => Math.Max(0, currentBet - players[playerIndex].CurrentBet);
         public int GetMinimumRaiseTo() => currentBet + lastFullRaise;
-        public bool CanRaise(int playerIndex) => !players[playerIndex].Folded && !players[playerIndex].AllIn && players[playerIndex].Chips > GetCallAmount(playerIndex) && players[playerIndex].CurrentBet + players[playerIndex].Chips > currentBet;
+        public bool CanRaise(int playerIndex) => !players[playerIndex].Folded && !players[playerIndex].AllIn && players[playerIndex].Chips > GetCallAmount(playerIndex) && players[playerIndex].CurrentBet + players[playerIndex].Chips > currentBet && players.Where((p, i) => i != playerIndex && !p.Folded && !p.AllIn).Any();
         public bool IsHandComplete => Street == BettingStreet.Complete;
 
         public PokerTable(IEnumerable<PokerPlayer> seatedPlayers, int smallBlind, int bigBlind)
@@ -246,6 +246,24 @@ namespace IUPoker.Core
 
             if (communityCards.Count != 5)
                 throw new InvalidOperationException("Não é possível distribuir o pote antes do river.");
+
+            // Return an unmatched top contribution before building side pots.
+            // If only one player reached the highest contribution level, that excess was never called.
+            int[] contributionLevels = players.Select(p => p.TotalContribution).Where(v => v > 0).Distinct().OrderBy(v => v).ToArray();
+            if (contributionLevels.Length > 0)
+            {
+                int top = contributionLevels[contributionLevels.Length - 1];
+                int topPrevious = contributionLevels.Length > 1 ? contributionLevels[contributionLevels.Length - 2] : 0;
+                PokerPlayer[] topContributors = players.Where(p => p.TotalContribution >= top).ToArray();
+                if (topContributors.Length == 1)
+                {
+                    PokerPlayer unmatched = topContributors[0];
+                    int refund = top - topPrevious;
+                    unmatched.TotalContribution -= refund;
+                    unmatched.Chips += refund;
+                    Pot -= refund;
+                }
+            }
 
             int previousLevel = 0;
             int[] levels = players.Select(p => p.TotalContribution).Where(v => v > 0).Distinct().OrderBy(v => v).ToArray();
