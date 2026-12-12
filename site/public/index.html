@@ -2125,7 +2125,10 @@ function readRealBalance(){
 function updateAccountHeader(){
  const label=$('iu-account-label'),balance=$('account-balance'),action=$('iu-lobby-action');
  if(label)label.textContent=accountMode==='real'?'REAL':'DEMO';
- if(balance)balance.textContent=accountMode==='real'?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):fmt$(bal);
+ const wallet=document.querySelector('.profile-wallet');
+ const walletText=wallet?.textContent||'';
+ const walletReady=/Saldo:\s*R\$/i.test(walletText);
+ if(balance)balance.textContent=accountMode==='real'?(walletReady?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'...'):fmt$(bal);
  if(action)action.textContent=accountMode==='real'?'FAZER DEPÓSITO':'JOGAR GRÁTIS';
 }
 function toggleAccountMode(){
