@@ -1637,7 +1637,8 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
      <div id="iu-auth-register" hidden>
       <div class="iu-auth-title">Criar uma nova conta</div>
       <div class="iu-auth-fields">
-       <input id="iu-auth-name" type="text" autocomplete="name" placeholder="Nome completo">
+       <input id="iu-auth-name" type="text" autocomplete="name" placeholder="Nome completo" required>
+       <input id="iu-auth-cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="CPF (obrigatório)" aria-label="CPF obrigatório" required>
        <input id="iu-auth-phone" type="tel" autocomplete="tel" placeholder="Telefone (opcional)">
        <input id="iu-auth-email" type="email" autocomplete="email" placeholder="E-mail">
        <input id="iu-auth-password" type="password" autocomplete="new-password" placeholder="Senha (mínimo 8 caracteres)">
@@ -1662,6 +1663,12 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     </div>
     <div id="iu-auth-signed" hidden>
      <div class="iu-auth-signed">Conectado como <strong id="iu-auth-user"></strong></div>
+     <div id="iu-identity-panel" class="iu-auth-fields" hidden>
+      <label for="iu-profile-cpf" class="iu-document-label">CPF para depósito e saque Pix</label>
+      <input id="iu-profile-cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Informe seu CPF">
+      <button type="button" id="iu-save-cpf" class="iu-deposit-submit">Salvar CPF</button>
+      <p id="iu-identity-status" class="profile-note"></p>
+     </div>
      <button type="button" id="iu-auth-logout" class="iu-auth-logout" data-iu-auth-submit>Sair da conta</button>
     </div>
     <p id="iu-auth-message" class="iu-auth-message" aria-live="polite"></p>
@@ -1670,8 +1677,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div class="iu-auth-title">Depositar com Pix</div>
     <div class="iu-auth-fields">
      <input id="iu-deposit-amount" type="number" inputmode="decimal" min="5" max="5000" step="0.01" placeholder="Valor em reais (R$ 5 a R$ 5.000)">
-     <label for="iu-deposit-cpf" class="iu-document-label">CPF ou CNPJ do titular</label>
-      <input id="iu-deposit-cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="Digite seu CPF ou CNPJ (somente números)" aria-label="CPF ou CNPJ do titular">
+     <p class="profile-note">CPF do cadastro será usado automaticamente.</p>
     </div>
     <button type="button" id="iu-create-pix" class="iu-deposit-submit" data-iu-auth-submit>Gerar Pix</button>
     <div id="iu-pix-result" hidden>
@@ -1683,14 +1689,23 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
    </div>
    <div class="profile-avatar-grid" id="profile-avatar-grid"></div>
    <div class="profile-actions">
-    <button class="profile-action" onclick="profileWalletNotice('saque')">Saques (em breve)</button>
+    <button class="profile-action" onclick="openWithdrawForm()">Saque Pix</button>
     <button class="profile-action deposit" onclick="openDepositForm()">Depósito Pix</button>
    </div>
-   <p class="profile-note">Seu perfil e sua carteira serão vinculados à sua conta autenticada. Depósitos e saques serão liberados após a conexão segura com o Asaas.</p>
+   <div id="iu-withdraw-panel" class="iu-deposit-panel" hidden>
+    <div class="iu-auth-title">Saque por Pix · chave CPF</div>
+    <div class="iu-auth-fields">
+     <input id="iu-withdraw-amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Valor do saque em reais">
+    </div>
+    <button type="button" id="iu-request-withdrawal" class="iu-deposit-submit" data-iu-auth-submit>Solicitar saque Pix</button>
+    <p id="iu-withdraw-status" class="profile-note" aria-live="polite"></p>
+   </div>
+   </div>
+   <p class="profile-note">Seu CPF fica vinculado à sua conta. Depósitos e saques Pix usam o CPF cadastrado, com confirmação segura pelo servidor e pelo Asaas.</p>
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261212-auth-gate1"></script>
+<script src="./auth.js?v=20261212-cpf-pix1"></script>
 <script>
 
     /**
