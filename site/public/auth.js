@@ -237,6 +237,7 @@
       const balance = Array.isArray(rows) && rows.length ? Number(rows[0].balance || 0) : 0;
       const wallet = document.querySelector('.profile-wallet');
       if (wallet) wallet.textContent = 'Saldo: ' + balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
     } catch (_) {
       const wallet = document.querySelector('.profile-wallet');
       if (wallet) wallet.textContent = 'Carteira: conectada';
