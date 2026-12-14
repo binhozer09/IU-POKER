@@ -793,6 +793,7 @@ function selectLevel(b,m){
  selectedBuy=b;selectedMode=m;mode=m;
  lobby();
  updateAccountHeader();
+ if(accountMode==='real'&&readRealBalance()<1){requestRealDeposit();return}
  openStartConfirm();
 }
 function openStartConfirm(){
