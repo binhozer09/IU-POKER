@@ -16,7 +16,6 @@ body{display:flex;justify-content:center;font:12px/1.2 "Segoe UI",Roboto,system-
 .pill.dim{color:#aaa;border-color:#555}
 .rd{color:#ff6b5e}
 #mn{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;padding:0 6px}
-#wheelOpen{border:1px solid #9b7837;border-radius:8px;background:linear-gradient(#49371b,#21180c);color:#f3d47d;font-size:10px;font-weight:900;padding:7px 9px}
 #wheelModal{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:rgba(0,0,0,.94)}
 #wheelModal.show{display:flex}
 #wheelModal h2{margin:0;color:#f3d47b;letter-spacing:2px;font-size:20px}
@@ -25,9 +24,6 @@ body{display:flex;justify-content:center;font:12px/1.2 "Segoe UI",Roboto,system-
 #wheelPointer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid #ffe28a;filter:drop-shadow(0 2px 3px #000)}
 #wheelWrap{position:relative;width:min(78vw,330px)}
 #wheelResult{min-height:30px;color:#f5d16b;font-size:22px;font-weight:900;text-align:center}
-#wheelButtons{display:flex;gap:10px;width:min(90%,330px)}
-#wheelButtons button{flex:1;border:1px solid #9b7837;border-radius:9px;padding:12px;background:linear-gradient(#60491f,#2a1d0b);color:#ffe5a0;font-weight:900}
-#wheelClose{background:#242424!important;border-color:#555!important;color:#ddd!important}
 
 #tbl{position:absolute;left:-24%;right:-24%;top:25%;height:62%;border-radius:50%/40%;background:linear-gradient(180deg,rgba(255,235,200,.22),rgba(0,0,0,.4)),var(--wood,#5a3a22);box-shadow:0 24px 40px rgba(0,0,0,.65),inset 0 2px 3px rgba(255,220,170,.45)}
 #tbl::before{content:"";position:absolute;inset:calc(var(--w)*.045);border-radius:50%/38%;background:radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.12),rgba(0,0,0,.55) 92%),var(--felt,#46643a);box-shadow:inset 0 0 calc(var(--w)*.08) rgba(0,0,0,.75),0 0 0 2px rgba(0,0,0,.5)}
@@ -102,15 +98,12 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #windowActions{margin-left:4px;display:flex;gap:5px}
 #windowActions button{width:28px;height:26px;border:1px solid #666;border-radius:6px;background:#242426;color:#fff;font-size:17px;line-height:1}
 #windowActions #closeTable{color:#ff7777;border-color:#8b4545}
-#tableDock{display:none;position:fixed;z-index:99999;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:10px 12px;border:1px solid #b38b3c;border-radius:12px;background:linear-gradient(135deg,#29251b,#111);box-shadow:0 6px 24px #000b;align-items:center;justify-content:space-between;gap:10px;color:#f7e2a0}
-#tableDock button{border:1px solid #b38b3c;border-radius:8px;background:#493719;color:#ffe6a0;padding:9px 13px;font-weight:800}
-body.table-hidden #app{display:none}
-body.table-hidden #tableDock{display:flex}
+
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="bar"><div class="pill" id="pv"></div><div class="pill dim" id="st">A aguardar</div><button id="wheelOpen" type="button">ROULETA</button><div id="windowActions"><button id="minTable" type="button" aria-label="Minimizar mesa" title="Minimizar">—</button><button id="closeTable" type="button" aria-label="Fechar mesa" title="Fechar mesa">×</button></div></div>
+  <div id="bar"><div class="pill" id="pv"></div><div class="pill dim" id="st">A aguardar</div><div id="windowActions"><button id="minTable" type="button" aria-label="Minimizar mesa" title="Minimizar">—</button><button id="closeTable" type="button" aria-label="Fechar mesa" title="Fechar mesa">×</button></div></div>
 <div id="wheelModal" aria-hidden="true">
  <h2>SPIN &amp; GOLD</h2>
  <div id="wheelWrap"><div id="wheelPointer"></div><svg id="wheelSvg" viewBox="-108 -108 216 216" role="img" aria-label="Roleta de prêmios">
@@ -118,33 +111,43 @@ body.table-hidden #tableDock{display:flex}
   <circle r="24" fill="#2b1a00" stroke="#f2c96b" stroke-width="3"/>
   <text text-anchor="middle" y="-2" font-size="8" font-weight="800" fill="#f2c96b">GOLD</text><text text-anchor="middle" y="8" font-size="8" font-weight="800" fill="#f2c96b">SPIN</text>
  </svg></div>
- <div id="wheelResult">Gire para definir o multiplicador</div>
- <div id="wheelButtons"><button id="wheelSpin">GIRAR</button><button id="wheelClose">VOLTAR À MESA</button></div>
+ <div id="wheelResult">A roleta vai definir o prêmio desta partida...</div>
 </div>
   <div id="tbl"></div>
   <div id="tip">Mesa de Dinheiro Fictício</div>
-  <div id="wm">15.000</div>
+  <div id="wm">Prêmio: aguardando roleta</div>
   <div id="bl"></div>
   <div id="clk">00:00</div>
   <div id="stage"></div>
   <div id="deal"></div>
   <div id="ctl"></div>
 </div>
-<div id="tableDock"><span id="dockLabel">Mesa em andamento — partida salva</span><button id="reopenTable" type="button">REABRIR MESA</button></div>
+
 <script>
 // Sit &amp; Go fictício: 3 jogadores, 300 fichas cada, blinds sobem a cada 2 minutos.
 const SUITS=['♠','♥','♦','♣'],RANKS='23456789TJQKA';
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]];
 const $=s=>document.querySelector(s),R=v=>RANKS[v]==='T'?'10':RANKS[v];
 let P,deck,board,dealer,phase,cur,curBet,minRaise,acting,reveal,ended,over,place,lvl,t0,lvEnd,pre,winner,SB=10,BB=20,gen=0,turnId=0,showBets=true,showSlider=false;
+let matchPrize=0,matchBuyIn=1,matchAccountMode='demo';
+const money=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function applyMatchPrize(data){
+ if(!data||data.type!=='IU_POKER_SET_PRIZE')return;
+ const amount=Number(data.prize_amount),entry=Number(data.buy_in);
+ if(!Number.isFinite(amount)||amount<0||!Number.isFinite(entry)||entry<=0)return;
+ matchPrize=amount;matchBuyIn=entry;matchAccountMode=data.account_mode==='real'?'real':'demo';
+ const el=$('#wm');if(el)el.textContent='PRÊMIO DA ROLETA · '+money(matchPrize);
+ const tip=$('#tip');if(tip)tip.textContent=matchAccountMode==='real'?'Mesa de saldo real · Prêmio confirmado pela roleta':'Mesa demo · Prêmio definido pela roleta';
+}
+window.addEventListener('message',event=>{if(event.origin===location.origin)applyMatchPrize(event.data)});
 function later(f,ms){const g=gen;setTimeout(()=>{if(g===gen)f()},ms)}
 
 const SESSION_KEY='iu_poker_table_session_v1';
-let tableHidden=false,tableClosed=false;
+let tableClosed=false;
 function saveSession(){
  try{
   if(!P)return;
-  const state={P,deck,board,dealer,phase,cur,curBet,minRaise,acting,reveal,ended,over,place,lvl,t0,lvEnd,pre,winner,SB,BB,turnId,showBets,showSlider,tableHidden,tableClosed,savedAt:Date.now()};
+  const state={P,deck,board,dealer,phase,cur,curBet,minRaise,acting,reveal,ended,over,place,lvl,t0,lvEnd,pre,winner,SB,BB,turnId,showBets,showSlider,tableClosed,savedAt:Date.now()};
   localStorage.setItem(SESSION_KEY,JSON.stringify(state));
  }catch(e){console.warn('Não foi possível salvar a mesa neste navegador.',e)}
 }
@@ -153,19 +156,15 @@ function restoreSession(){
   const raw=localStorage.getItem(SESSION_KEY);if(!raw)return false;
   const s=JSON.parse(raw);if(!s||!Array.isArray(s.P)||s.P.length!==3)return false;
   for(const k of ['P','deck','board','dealer','phase','cur','curBet','minRaise','acting','reveal','ended','over','place','lvl','t0','lvEnd','pre','winner','SB','BB','turnId','showBets','showSlider'])if(k in s)window[k]=s[k];
-  P=s.P;deck=s.deck;board=s.board;dealer=s.dealer;phase=s.phase;cur=s.cur;curBet=s.curBet;minRaise=s.minRaise;acting=!!s.acting;reveal=!!s.reveal;ended=!!s.ended;over=s.over;place=s.place;lvl=s.lvl;t0=s.t0;lvEnd=s.lvEnd;pre=s.pre;winner=s.winner;SB=s.SB;BB=s.BB;turnId=s.turnId||0;showBets=s.showBets!==false;showSlider=!!s.showSlider;
-  tableHidden=!!s.tableHidden;tableClosed=!!s.tableClosed;
+  P=s.P;deck=s.deck;board=s.board;dealer=s.dealer;phase=s.phase;cur=s.cur;curBet=s.curBet;minRaise=s.minRaise;acting=!!s.acting;reveal=!!s.reveal;ended=!!s.ended;over=s.over;place=s.place;lvl=s.lvl;t0=s.t0;lvEnd=s.lvEnd;pre=s.pre;winner=s.winner;SB=s.SB;BB=s.BB;turnId=s.turnId||0;showBets=true;showSlider=!!s.showSlider;
+  tableClosed=!!s.tableClosed;
   return true;
  }catch(e){console.warn('Sessão salva inválida; iniciando nova mesa.',e);return false}
 }
-function hideTable(closed){
- tableHidden=true;tableClosed=!!closed;document.body.classList.add('table-hidden');
- $('#dockLabel').textContent=closed?'Mesa fechada por você — partida preservada':'Mesa minimizada — partida em andamento';
- saveSession();
-}
-function showTable(){
- tableHidden=false;tableClosed=false;document.body.classList.remove('table-hidden');saveSession();
- if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_RESTORE_TABLE'},location.origin);
+function closeTableAndReturnLobby(){
+ tableClosed=true;saveSession();
+ if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_CLOSE_TABLE'},location.origin);
+ else {document.getElementById('app').style.display='none';}
 }
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!event.data)return;
@@ -238,7 +237,7 @@ function init(){
   gen++;
   P=[['Você',''],['Falcão_07',AV[0]],['Corvo_21',AV[1]]].map(([n,a],i)=>({name:n,av:a,chips:300,hand:[],folded:false,out:false,allIn:false,bet:0,total:0,acted:false,tag:'',ag:i?0.8+Math.random()*.5:1}));
   dealer=Math.floor(Math.random()*3);lvl=0;t0=Date.now();lvEnd=t0+120000;over=null;showBets=true;showSlider=false;
-  newHand();
+  showAutomaticPrizeWheel(()=>newHand());
 }
 function nextAlive(i){for(let k=1;k<=P.length;k++){const j=(i+k)%P.length;if(!P[j].out)return j}}
 function nextActor(i){for(let k=1;k<=P.length;k++){const j=(i+k)%P.length,p=P[j];if(!p.folded&&!p.out&&!p.allIn)return j}return -1}
@@ -375,7 +374,7 @@ function render(){
   let h=[1,2,0].map(seat).join('');
   h+=P.map((p,i)=>p.bet?`<div class="bet b${i}"><i></i>${p.bet}</div>`:'').join('');
   h+=`<div id="pot">Pote total<b>${potTotal()}</b></div><div id="board">${board.map(card).join('')}</div>`;
-  if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: 15.000 (fictício)</div>':''}<button class="ab" data-a="again">Jogar de novo</button></div>`;
+  if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: '+money(matchPrize)+'</div>':''}<button class="ab" data-a="again">Jogar de novo</button></div>`;
   $('#stage').innerHTML=h;
   controls();tick();saveSession();
 }
@@ -391,7 +390,7 @@ function controls(){
   if(canR){
     h+=`<div class="col"><div class="tools"><button data-a="slider" aria-label="Valor livre">▦</button><button data-a="sizes" aria-label="Atalhos">${showBets?'⌃':'⌄'}</button></div>`;
     if(showBets&&!showSlider&&max>=curBet+minRaise){
-      h+=[1,.75,.5,.33].map(pct=>({pct,v:Math.max(minTo,Math.min(max-1,Math.round((pct*pot)/5)*5))})).filter((x,i,a)=>x.v<max&&a.findIndex(y=>y.v===x.v)===i).map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${x.v}</b></button>`).join('');
+      h+=[.1,.2,.3,1].map(pct=>({pct,v:Math.max(minTo,Math.min(max-1,Math.round((pct*pot)/5)*5))})).filter((x,i,a)=>x.v<max&&a.findIndex(y=>y.v===x.v)===i).map(x=>`<button class="sz" data-r="${x.v}"><small>${Math.round(x.pct*100)}%</small><span>${curBet?'Aumentar':'Apostar'}</span><b>${x.v}</b></button>`).join('');
     }
     h+=`<button class="sz" data-a="allin"><small>APOSTA MÁXIMA</small><span>All-in</span><b>${max}</b></button>`;
     h+='</div>';
@@ -414,28 +413,39 @@ function buildPrizeWheel(){
   return '<path d="M0 0L'+x0+' '+y0+'A'+R+' '+R+' 0 0 1 '+x1+' '+y1+'Z" fill="'+fill+'" stroke="#c9a24a" stroke-width="1"/><text transform="rotate('+(i*45)+') translate(0 -66)" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="900" fill="#f2c96b">'+label+'</text>';
  }).join('');
 }
-function openPrizeWheel(){
+function showAutomaticPrizeWheel(onComplete){
  if(wheelBusy)return;
+ if(window.parent!==window){
+  $('#wheelModal').classList.remove('show');$('#wheelModal').setAttribute('aria-hidden','true');
+  if(typeof onComplete==='function')onComplete();
+  return;
+ }
  buildPrizeWheel();
- $('#wheelResult').textContent='Gire para definir o multiplicador';
+ $('#wheelResult').textContent='A roleta vai definir o prêmio desta partida...';
  $('#wheelModal').classList.add('show');$('#wheelModal').setAttribute('aria-hidden','false');
+ spinPrizeWheel(onComplete);
 }
-function spinPrizeWheel(){
+function spinPrizeWheel(onComplete){
  if(wheelBusy)return;
- wheelBusy=true;$('#wheelSpin').disabled=true;$('#wheelResult').textContent='Girando...';
+ wheelBusy=true;$('#wheelResult').textContent='Girando...';
  const draw=Math.floor(Math.random()*999000000);
  const mult=draw===0?0:draw<=3330000?12:(Math.random()<.5?3:6);
  const choices=WHEEL_VALUES.map((v,i)=>v===mult?i:-1).filter(i=>i>=0);
  const target=choices[Math.floor(Math.random()*choices.length)];
- wheelRotation+=360*6-target*45+(Math.random()*18-9);
+ wheelRotation+=360*6-target*45;
  const rotor=$('#wheelRotor');rotor.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';rotor.style.transform='rotate('+wheelRotation+'deg)';
- setTimeout(()=>{$('#wheelResult').textContent=mult===0?'JACKPOT GOLD!':'MULTIPLICADOR '+mult+'x';$('#wheelSpin').disabled=false;wheelBusy=false},5100);
+ setTimeout(()=>{
+  matchPrize=mult===0?10000:matchBuyIn*mult;
+  const wm=$('#wm');if(wm)wm.textContent='PRÊMIO DA ROLETA · '+money(matchPrize);
+  $('#wheelResult').textContent=mult===0?'JACKPOT GOLD · '+money(matchPrize):'MULTIPLICADOR '+mult+'x · '+money(matchPrize);
+  wheelBusy=false;
+  setTimeout(()=>{
+   $('#wheelModal').classList.remove('show');$('#wheelModal').setAttribute('aria-hidden','true');
+   if(typeof onComplete==='function')onComplete();
+  },900);
+ },5100);
 }
-$('#wheelOpen').addEventListener('click',openPrizeWheel);
-$('#wheelClose').addEventListener('click',()=>{if(wheelBusy)return;$('#wheelModal').classList.remove('show');$('#wheelModal').setAttribute('aria-hidden','true')});
-$('#wheelSpin').addEventListener('click',spinPrizeWheel);
 buildPrizeWheel();
-$('#reopenTable').addEventListener('click',showTable);
 window.addEventListener('pagehide',saveSession);
 window.addEventListener('beforeunload',saveSession);
 function tick(){
@@ -449,7 +459,7 @@ $('#app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(b.id==='minTable'){if(window.parent!==window){tableHidden=true;tableClosed=false;saveSession();window.parent.postMessage({type:'IU_POKER_MINIMIZE_TABLE'},location.origin);return}hideTable(false);return}
-  if(b.id==='closeTable'){if(confirm('Fechar a janela da mesa? A partida ficará salva para você reabrir depois.'))hideTable(true);return}
+  if(b.id==='closeTable'){closeTableAndReturnLobby();return}
   if(d.a==='again')return init();
   if(d.a==='pcf'){pre=pre==='cf'?null:'cf';return controls()}
   if(d.a==='pck'){pre=pre==='ck'?null:'ck';return controls()}
@@ -467,8 +477,7 @@ makeTextures();
 if(restoreSession()){
  render();
  // Dentro do lobby, a miniatura continua mostrando a mesa; o recolhimento é controlado pelo pai.
- if(tableHidden&&window.parent===window)document.body.classList.add('table-hidden');
- else document.body.classList.remove('table-hidden');
+ document.body.classList.remove('table-hidden');
  if(!over){if(ended)later(newHand,1200);else later(step,250)}
 }else init();
 </script>
