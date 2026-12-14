@@ -2178,7 +2178,7 @@ function lobby(){
  document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
 }
 let accountMode='real';
-try{const savedMode=localStorage.getItem('iuPokerAccountMode');if(savedMode==='demo'||savedMode==='real')accountMode=savedMode;else localStorage.setItem('iuPokerAccountMode',accountMode)}catch(e){}
+try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}
 document.addEventListener('iuPokerAccountAuthenticated',()=>{updateAccountHeader();if(cur==='lobby')lobby()});
 function readRealBalance(){
  const userId=window.iuPokerAuthUserId;
