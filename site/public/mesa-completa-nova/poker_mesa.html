@@ -462,13 +462,13 @@ const CSS_BOTOES = `
 const botoesStyle=document.createElement('style');
 botoesStyle.id='iu-botoes-aposta-css';
 botoesStyle.textContent=CSS_BOTOES+`
-#ctl.botoes-aposta{position:absolute;left:3%;right:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:94%;height:auto!important;min-height:0;z-index:6;display:grid;overflow:visible}
-#ctl.botoes-aposta button{min-width:0;line-height:1.15}
-#ctl.botoes-aposta .rz{min-height:44px;padding:4px}
+#ctl.botoes-aposta{position:absolute;left:3%;right:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));top:auto;width:94%;height:220px!important;min-height:220px;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px;overflow:visible}
+#ctl.botoes-aposta button{min-width:0;min-height:0;height:100%;padding:4px 3px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ctl.botoes-aposta .rz{min-height:0;padding:4px}
 #ctl.botoes-aposta .rz .topo{font-size:clamp(10px,2.7vw,13px)}
 #ctl.botoes-aposta .valor{font-size:clamp(15px,4.5vw,22px);margin-top:3px}
-#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:58px}
-@media(max-height:650px){#ctl.botoes-aposta{gap:3px}#ctl.botoes-aposta .rz{min-height:36px}#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:45px}}
+#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:0}
+@media(max-height:650px){#ctl.botoes-aposta{height:184px!important;min-height:184px;gap:3px}#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:0}}
 `;
 document.head.appendChild(botoesStyle);
 
