@@ -102,6 +102,14 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #windowActions{margin-left:4px;display:flex;gap:5px}
 #windowActions button{width:28px;height:26px;border:1px solid #666;border-radius:6px;background:#242426;color:#fff;font-size:17px;line-height:1}
 #windowActions #closeTable{color:#ff7777;border-color:#8b4545}
+#closeConfirm{position:absolute;inset:0;z-index:80;display:none;place-items:center;padding:24px;background:#000c}
+#closeConfirm.show{display:grid}
+#closeConfirm .dialog{width:min(100%,330px);padding:22px 18px;border:1px solid #9c7834;border-radius:16px;background:linear-gradient(160deg,#252321,#101012);box-shadow:0 16px 50px #000d;text-align:center}
+#closeConfirm strong{display:block;font-size:18px;color:#f3d27b;margin-bottom:10px}
+#closeConfirm p{margin:0 0 20px;color:#ddd;font-size:14px;line-height:1.45}
+#closeConfirm .actions{display:flex;gap:10px}
+#closeConfirm button{flex:1;min-height:42px;border-radius:9px;border:1px solid #666;background:#292929;color:#fff;font-weight:800}
+#closeConfirm #confirmCloseYes{background:linear-gradient(#e8bd58,#a97922);border-color:#f0cd78;color:#211708}
 
 </style>
 
@@ -150,6 +158,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <body>
 <div id="app">
   <div id="bar"><div class="pill" id="pv"></div><div class="pill dim" id="st">A aguardar</div><div id="windowActions"><button id="minTable" type="button" aria-label="Minimizar mesa" title="Minimizar">—</button><button id="closeTable" type="button" aria-label="Fechar mesa" title="Fechar mesa">×</button></div></div>
+<div id="closeConfirm" aria-hidden="true">
+ <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="closeConfirmTitle">
+  <strong id="closeConfirmTitle">Encerrar partida?</strong>
+  <p>Se você encerrar agora, esta partida será considerada perdida e não poderá ser retomada.</p>
+  <div class="actions"><button type="button" id="confirmCloseNo">NÃO</button><button type="button" id="confirmCloseYes">SIM, ENCERRAR</button></div>
+ </div>
+</div>
 <div id="wheelModal" aria-hidden="true">
  <h2>SPIN &amp; GOLD</h2>
  <div id="wheelWrap"><div id="wheelPointer"></div><svg id="wheelSvg" viewBox="-108 -108 216 216" role="img" aria-label="Roleta de prêmios">
@@ -207,11 +222,23 @@ function restoreSession(){
   return true;
  }catch(e){console.warn('Sessão salva inválida; iniciando nova mesa.',e);return false}
 }
-function closeTableAndReturnLobby(){
- tableClosed=true;saveSession();
- if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_CLOSE_TABLE'},location.origin);
- else {document.getElementById('app').style.display='none';}
+function requestCloseTable(){
+ const modal=document.getElementById('closeConfirm');
+ if(modal){modal.classList.add('show');modal.setAttribute('aria-hidden','false')}
 }
+function closeTableAndReturnLobby(){
+ if(window.parent!==window){window.parent.postMessage({type:'IU_POKER_CLOSE_TABLE_CONFIRMED'},location.origin);return}
+ tableClosed=true;try{localStorage.removeItem(SESSION_KEY)}catch(e){}
+ document.getElementById('app').style.display='none';
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||!event.data)return;
+ if(event.data.type==='IU_POKER_CLOSE_TABLE_ACK'){
+  tableClosed=true;try{localStorage.removeItem(SESSION_KEY)}catch(e){}
+  const modal=document.getElementById('closeConfirm');if(modal){modal.classList.remove('show');modal.setAttribute('aria-hidden','true')}
+ }
+});
+
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!event.data)return;
  if(event.data.type==='IU_POKER_CHECK_SAVED_TABLE')window.parent.postMessage({type:'IU_POKER_SAVED_TABLE_STATUS',active:!!(P&&!over&&!tableClosed)},location.origin);
@@ -544,11 +571,13 @@ function tick(){
   $('#bl').innerHTML=`Blinds ${SB} | ${BB} [em ${m} min]<br>Seguinte ${n[0]} | ${n[1]}`;
 }
 
+document.getElementById('confirmCloseNo')?.addEventListener('click',()=>{const m=document.getElementById('closeConfirm');m?.classList.remove('show');m?.setAttribute('aria-hidden','true')});
+document.getElementById('confirmCloseYes')?.addEventListener('click',closeTableAndReturnLobby);
 $('#app').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(b.id==='minTable'){if(window.parent!==window){tableHidden=true;tableClosed=false;saveSession();window.parent.postMessage({type:'IU_POKER_MINIMIZE_TABLE'},location.origin);return}hideTable(false);return}
-  if(b.id==='closeTable'){closeTableAndReturnLobby();return}
+  if(b.id==='closeTable'){requestCloseTable();return}
   if(d.a==='again')return init();
   if(d.a==='lobby')return closeTableAndReturnLobby();
   if(d.a==='pcf'){pre=pre==='cf'?null:'cf';return controls()}
