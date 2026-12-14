@@ -449,24 +449,24 @@ const CSS_BOTOES='.botoes-aposta{display:grid;grid-template-columns:repeat(3,min
 const botoesStyle=document.createElement('style');botoesStyle.id='iu-botoes-aposta-css';
 botoesStyle.textContent=CSS_BOTOES+'#ctl.botoes-aposta{position:absolute;left:3%;right:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));top:auto;width:94%;height:220px!important;min-height:220px;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:4px;overflow:visible}#ctl.botoes-aposta button{min-width:0;min-height:0;height:100%;width:100%;padding:3px 2px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}#ctl.botoes-aposta .topo{font-size:clamp(10px,2.7vw,13px)}#ctl.botoes-aposta .valor{font-size:clamp(14px,4.1vw,20px)}#ctl.botoes-aposta .allin{grid-row:1}#ctl.botoes-aposta .rz:nth-of-type(2){grid-row:2}#ctl.botoes-aposta .rz:nth-of-type(3){grid-row:3}#ctl.botoes-aposta .rz:nth-of-type(4){grid-row:4}#ctl.botoes-aposta .rz:nth-of-type(5){grid-row:5}#ctl.botoes-aposta .fold{grid-column:1;grid-row:5}#ctl.botoes-aposta .call{grid-column:2;grid-row:5}@media(max-height:650px){#ctl.botoes-aposta{height:190px!important;min-height:190px;gap:3px}}';
 document.head.appendChild(botoesStyle);
-function renderBotoes(container,estado,acoes={}){
+function renderBotoes(container,estado,acoes={},podeAgir=true){
  const r=calcularBotoes(estado);container.className='botoes-aposta';container.innerHTML='';
- const criar=(classe,topo,valor,linha,acao,visivel=true)=>{const b=document.createElement('button');b.type='button';b.className=classe;b.style.gridRow=String(linha);b.innerHTML='<span class="topo">'+topo+'</span><span class="valor">'+valor+'</span>';if(!visivel)b.style.display='none';b.onclick=ev=>{ev.stopPropagation();if(!b.disabled&&typeof acao==='function')acao()};container.appendChild(b)};
- criar('allin','All-in',fmt(r.allIn),1,()=>acoes.onAllIn&&acoes.onAllIn(r.allIn),r.podeAumentar);
- r.aumentos.forEach((a,i)=>criar('rz',a.pct+'%<br>'+(estado.apostaAtual===0?'Apostar':'Aumentar'),fmt(a.valor),i+2,()=>acoes.onAumentar&&acoes.onAumentar(a.valor),a.valido));
- criar('fold','Desistir','',5,()=>acoes.onDesistir&&acoes.onDesistir());
- if(r.passar)criar('call','Passar','',5,()=>acoes.onPassar&&acoes.onPassar());else criar('call',r.callEhAllIn?'All-in':'Pagar',fmt(r.call),5,()=>acoes.onPagar&&acoes.onPagar(r.call));
+ const criar=(classe,topo,valor,linha,acao,habilitado=true)=>{const b=document.createElement('button');b.type='button';b.className=classe;b.style.gridRow=String(linha);b.innerHTML='<span class="topo">'+topo+'</span><span class="valor">'+valor+'</span>';b.disabled=!habilitado;b.setAttribute('aria-disabled',String(!habilitado));b.onclick=ev=>{ev.stopPropagation();if(!b.disabled&&typeof acao==='function')acao()};container.appendChild(b)};
+ criar('allin','All-in',fmt(r.allIn),1,()=>acoes.onAllIn&&acoes.onAllIn(r.allIn),podeAgir&&r.podeAumentar);
+ r.aumentos.forEach((a,i)=>criar('rz',a.pct+'%<br>'+(estado.apostaAtual===0?'Apostar':'Aumentar'),fmt(a.valor),i+2,()=>acoes.onAumentar&&acoes.onAumentar(a.valor),podeAgir&&a.valido));
+ criar('fold','Desistir','',5,()=>acoes.onDesistir&&acoes.onDesistir(),podeAgir);
+ if(r.passar)criar('call','Passar','',5,()=>acoes.onPassar&&acoes.onPassar(),podeAgir);else criar('call',r.callEhAllIn?'All-in':'Pagar',fmt(r.call),5,()=>acoes.onPagar&&acoes.onPagar(r.call),podeAgir&&r.call>0);
 }
 function controls(){
  const me=P[0],container=$('#ctl');sincronizarEstadoBotoes();
- const disabled=over||ended||me.out||me.folded||me.allIn||!(acting&&cur===0);if(disabled){container.className='';container.innerHTML='';return}
+ const podeAgir=!!(!over&&!ended&&!me.out&&!me.folded&&!me.allIn&&acting&&cur===0);
  renderBotoes(container,estadoBotoes,{
   onDesistir:()=>act(0,'fold'),
   onPagar:v=>{const esperado=Math.min(Math.max(curBet-me.bet,0),me.chips);if(v===esperado&&v>0)act(0,'call')},
   onPassar:()=>{if(curBet-me.bet===0)act(0,'call')},
   onAumentar:v=>{const r=calcularBotoes(sincronizarEstadoBotoes()),limite=me.chips+me.bet;if(r.aumentos.some(a=>a.valido&&a.valor===v)&&v<=limite&&v>curBet&&v>me.bet)act(0,'raise',v)},
   onAllIn:v=>{const r=calcularBotoes(sincronizarEstadoBotoes());if(r.podeAumentar&&v===me.chips+me.bet)act(0,'raise',v)}
- });
+ },podeAgir);
 }
 function testarBotoes(){
  let r=calcularBotoes({pote:15,apostaAtual:10,minhaAposta:0,stack:500,ultimoAumento:10,bigBlind:10});
