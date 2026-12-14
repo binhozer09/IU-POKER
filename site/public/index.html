@@ -2178,8 +2178,8 @@ function lobby(){
  document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
 }
 let accountMode='real';
-try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}
-document.addEventListener('iuPokerAccountAuthenticated',()=>{accountMode='real';try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}updateAccountHeader();if(cur==='lobby')lobby()});
+try{const savedMode=localStorage.getItem('iuPokerAccountMode');if(savedMode==='demo'||savedMode==='real')accountMode=savedMode;else localStorage.setItem('iuPokerAccountMode',accountMode)}catch(e){}
+document.addEventListener('iuPokerAccountAuthenticated',()=>{updateAccountHeader();if(cur==='lobby')lobby()});
 function readRealBalance(){
  const userId=window.iuPokerAuthUserId;
  if(!userId||window.iuPokerWalletUserId!==userId)return 0;
