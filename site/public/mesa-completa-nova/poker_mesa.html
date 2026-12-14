@@ -28,7 +28,7 @@ body{display:flex;justify-content:center;font:12px/1.2 "Segoe UI",Roboto,system-
 #tbl{position:absolute;left:-24%;right:-24%;top:25%;height:62%;border-radius:50%/40%;background:linear-gradient(180deg,rgba(255,235,200,.22),rgba(0,0,0,.4)),var(--wood,#5a3a22);box-shadow:0 24px 40px rgba(0,0,0,.65),inset 0 2px 3px rgba(255,220,170,.45)}
 #tbl::before{content:"";position:absolute;inset:calc(var(--w)*.045);border-radius:50%/38%;background:radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.12),rgba(0,0,0,.55) 92%),var(--felt,#46643a);box-shadow:inset 0 0 calc(var(--w)*.08) rgba(0,0,0,.75),0 0 0 2px rgba(0,0,0,.5)}
 #tip{position:absolute;top:36.5%;left:0;right:0;text-align:center;font-size:9px;color:rgba(255,255,255,.4)}
-#wm{position:absolute;top:39%;left:0;right:0;text-align:center;font-size:calc(var(--w)*.14);font-weight:700;color:rgba(255,255,255,.12)}
+#wm{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:calc(var(--w)*.14);font-weight:700;line-height:1.25;color:rgba(255,255,255,.16);pointer-events:none}#wm.two-prizes{font-size:calc(var(--w)*.075);line-height:1.35}
 #bl{position:absolute;top:53%;left:0;right:0;text-align:center;font-size:10px;color:rgba(255,255,255,.4)}
 #clk{position:absolute;right:3%;top:42%;width:calc(var(--w)*.09);height:calc(var(--w)*.09);border-radius:50%;background:#1f8f86;font-size:9px;display:flex;align-items:center;justify-content:center}
 #stage{position:absolute;inset:0;pointer-events:none}
@@ -190,15 +190,24 @@ const SUITS=['♠','♥','♦','♣'],RANKS='23456789TJQKA';
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]];
 const $=s=>document.querySelector(s),R=v=>RANKS[v]==='T'?'10':RANKS[v];
 let P,deck,board,dealer,phase,cur,curBet,minRaise,acting,reveal,ended,over,place,lvl,t0,lvEnd,pre,winner,SB=10,BB=20,gen=0,turnId=0,showBets=true,showSlider=false;
-let matchPrize=0,matchBuyIn=1,matchAccountMode='demo';
+let matchPrize=0,matchBuyIn=1,matchSecondPlacePrize=0,matchTableSize=3,matchAccountMode='demo';
 const money=v=>matchAccountMode==='real'?'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):Number(v||0).toLocaleString('pt-BR')+' fichas';
 function applyMatchPrize(data){
  if(!data||data.type!=='IU_POKER_SET_PRIZE')return;
- const amount=Number(data.prize_amount),entry=Number(data.buy_in);
+ const amount=Number(data.prize_amount),entry=Number(data.buy_in),second=Number(data.second_place_amount||0),size=Number(data.table_size||3);
  if(!Number.isFinite(amount)||amount<0||!Number.isFinite(entry)||entry<=0)return;
- matchPrize=amount;matchBuyIn=entry;matchAccountMode=data.account_mode==='real'?'real':'demo';
- const el=$('#wm');if(el)el.textContent='PRÊMIO DO VENCEDOR · '+money(matchPrize);
- const tip=$('#tip');if(tip)tip.textContent=matchAccountMode==='real'?'Mesa de saldo real · Prêmio confirmado pela roleta':'Mesa demo · Prêmio definido pela roleta';
+ matchPrize=amount;matchBuyIn=entry;matchSecondPlacePrize=Number.isFinite(second)&&second>0?second:0;matchTableSize=size;matchAccountMode=data.account_mode==='real'?'real':'demo';
+ const el=$('#wm');
+ if(el){
+  if(matchAccountMode==='real'&&matchTableSize===6&&matchSecondPlacePrize>0){
+   el.innerHTML='<span style="display:block;font-size:1em">1º LUGAR · '+money(matchPrize)+'</span><span style="display:block;font-size:.82em;margin-top:3px;color:rgba(255,220,150,.9)">2º LUGAR · '+money(matchSecondPlacePrize)+'</span>';
+   el.classList.add('two-prizes');
+  }else{
+   el.textContent='PRÊMIO DO VENCEDOR · '+money(matchPrize);
+   el.classList.remove('two-prizes');
+  }
+ }
+ const tip=$('#tip');if(tip)tip.textContent=matchAccountMode==='real'?(matchTableSize===6?'Mesa real · Prêmio para 1º e cashback para 2º':'Mesa de saldo real · Prêmio confirmado pela roleta'):'Mesa demo · Prêmio definido pela roleta';
 }
 window.addEventListener('message',event=>{if(event.origin===location.origin)applyMatchPrize(event.data)});
 function later(f,ms){const g=gen;setTimeout(()=>{if(g===gen)f()},ms)}
