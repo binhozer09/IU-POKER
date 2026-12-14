@@ -462,7 +462,7 @@ const CSS_BOTOES = `
 const botoesStyle=document.createElement('style');
 botoesStyle.id='iu-botoes-aposta-css';
 botoesStyle.textContent=CSS_BOTOES+`
-#ctl.botoes-aposta{position:absolute;left:3%;right:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:94%;z-index:6}
+#ctl.botoes-aposta{position:absolute;left:3%;right:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:94%;height:auto!important;min-height:0;z-index:6;display:grid;overflow:visible}
 #ctl.botoes-aposta button{min-width:0;line-height:1.15}
 #ctl.botoes-aposta .rz{min-height:44px;padding:4px}
 #ctl.botoes-aposta .rz .topo{font-size:clamp(10px,2.7vw,13px)}
