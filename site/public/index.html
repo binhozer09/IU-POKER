@@ -2099,7 +2099,7 @@ function syncTimebank(){
 try{L=localStorage.getItem('lang')||'pt'}catch(e){}
 if(!T[L])L='pt';
 const fmt$=n=>'R$ '+Number(n).toLocaleString('pt-BR'),JM=()=>10000;
-function updBal(){if(accountMode==='real'){const real=readRealBalance();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(real));return}walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(walletState.demoBalance))}
+function updBal(){if(accountMode==='real'){const real=readRealBalance();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(real));updateAccountHeader();return}walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(walletState.demoBalance));updateAccountHeader()}
 function creditWinnings(amount){if(accountMode==='real')return;const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
 function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('lang',L)}catch(e){}applyLang()}
 function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)renderOld()}
@@ -2187,12 +2187,16 @@ function readRealBalance(){
  return Number.isFinite(value)&&value>=0?value:0;
 }
 function updateAccountHeader(){
- const balance=$('iu-real-balance'),action=$('iu-lobby-action'),learn=$('iu-learn-mode');
+ const balance=$('iu-real-balance'),walletLabel=document.querySelector('#iu-real-wallet strong'),action=$('iu-lobby-action'),learn=$('iu-learn-mode');
  const wallet=document.querySelector('.profile-wallet');
  const walletText=wallet?.textContent||'';
  const walletReady=!!window.iuPokerAuthUserId&&window.iuPokerWalletUserId===window.iuPokerAuthUserId&&Number.isFinite(Number(window.iuPokerWalletBalance));
  const walletFailed=/^Saldo indisponível:/i.test(walletText);
- if(balance)balance.textContent=walletReady?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):(walletFailed?'ERRO':'...');
+ if(walletLabel)walletLabel.textContent=accountMode==='real'?'REAL':'APRENDER';
+ if(balance){
+  if(accountMode==='demo')balance.textContent=Math.max(0,Number(walletState.demoBalance)||0).toLocaleString('pt-BR')+' fichas';
+  else balance.textContent=walletReady?readRealBalance().toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):(walletFailed?'ERRO':'...');
+ }
  if(action)action.textContent=accountMode==='real'?'JOGAR':'JOGAR GRÁTIS';
  if(learn){learn.textContent=accountMode==='real'?'APRENDER':'REAL';learn.classList.toggle('is-real',accountMode==='demo');learn.setAttribute('aria-label',accountMode==='real'?'Mudar para aprender':'Mudar para conta real');learn.setAttribute('aria-pressed',accountMode==='demo'?'true':'false');learn.style.opacity=accountMode==='demo'?'1':'.88'}
 }
