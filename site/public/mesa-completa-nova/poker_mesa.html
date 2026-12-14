@@ -463,6 +463,8 @@ function renderBotoes(container,estado,acoes={},podeAgir=true){
 function controls(){
  const me=P[0],container=$('#ctl');sincronizarEstadoBotoes();
  const podeAgir=!!(!over&&!ended&&!me.out&&!me.folded&&!me.allIn&&acting&&cur===0);
+ if(!podeAgir){container.style.display='none';container.innerHTML='';return;}
+ container.style.display='grid';
  renderBotoes(container,estadoBotoes,{
   onDesistir:()=>act(0,'fold'),
   onPagar:v=>{const esperado=Math.min(Math.max(curBet-me.bet,0),me.chips);if(v===esperado&&v>0)act(0,'call')},
