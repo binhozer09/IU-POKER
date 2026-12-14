@@ -2069,14 +2069,14 @@ function profileWalletNotice(type){alert('A área de '+type+' já está no perfi
 const LV=[[1,2],[2,4],[3,6],[5,10],[10,20],[15,30],[25,50],[40,80],[60,120],[100,200]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
 const WS=[3,6,3,12,6,3,6,0],WT={3:50,6:49.6666666,12:.3333333,0:.0000001};
-const DEMO_WHEEL_VALUES=[5000,10000,5000,30000,10000,30000,100000,500000];
+const DEMO_WHEEL_VALUES=[500,1000,2000,3000,6000,10000,1000,3000];
 const fmtChips=n=>Number(n||0).toLocaleString('pt-BR')+' fichas';
 const T={
 pt:{pot:'Pote Total',first:'1º lugar',rea:'Reações',lst:'Lista',chk:'Passar',cf:'Passar / Desistir',fold:'Desistir',call:'Pagar',raise:'Aumentar',bet:'Apostar',all:'All-in',pt:'Pote',won:'ganhou',you:'Você',pick:'Escolha sua mesa',buyin:'Buy-in',upto:'Ganhe até',wait:'Aguardando jogadores...',spin:'Girando a roleta...',prz:'Prêmio',play:'Jogar',lobby:'Lobby',left:'Restam',blinds:'Blinds',elim:'Você foi eliminado!',champ:'Você venceu! Prêmio',hn:['Carta Alta','Par','Dois Pares','Trinca','Sequência','Flush','Full House','Quadra','Straight Flush']},
 en:{pot:'Total Pot',first:'1st place',rea:'Reactions',lst:'Players',chk:'Check',cf:'Check / Fold',fold:'Fold',call:'Call',raise:'Raise',bet:'Bet',all:'All-in',pt:'Pot',won:'won',you:'You',pick:'Choose your table',buyin:'Buy-in',upto:'Win up to',wait:'Waiting for players...',spin:'Spinning the wheel...',prz:'Prize',play:'Play',lobby:'Lobby',left:'Left',blinds:'Blinds',elim:'You were eliminated!',champ:'You won! Prize',hn:['High Card','Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush']},
 es:{pot:'Bote Total',first:'1.er lugar',rea:'Reacciones',lst:'Lista',chk:'Pasar',cf:'Pasar / Retirarse',fold:'Retirarse',call:'Igualar',raise:'Subir',bet:'Apostar',all:'Todo dentro',pt:'Bote',won:'ganó',you:'Tú',pick:'Elige tu mesa',buyin:'Buy-in',upto:'Gana hasta',wait:'Esperando jugadores...',spin:'Girando la ruleta...',prz:'Premio',play:'Jugar',lobby:'Lobby',left:'Quedan',blinds:'Ciegas',elim:'¡Quedaste eliminado!',champ:'¡Ganaste! Premio',hn:['Carta Alta','Pareja','Doble Pareja','Trío','Escalera','Color','Full House','Póker','Escalera de Color']}
 };
-const walletState={realBalance:0,demoBalance:(()=>{try{const n=Number(localStorage.getItem('iuPokerDemoBalance'));return Number.isFinite(n)&&n>=0?n:10000}catch(e){return 10000}})()};
+const walletState={realBalance:0,demoBalance:(()=>{try{const n=Number(localStorage.getItem('iuPokerDemoBalance'));return Number.isFinite(n)&&n>=0?n:500}catch(e){return 500}})()};
 let L='pt',bal=walletState.demoBalance,mode=3,buy=1,N=3,G,S,prize=0,cur='lobby';
 let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0,tbFill=null;
 function resetTimebank(){if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null}
@@ -2408,9 +2408,9 @@ function buildWheel(){
  const R=100,pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
  const demo=accountMode==='demo',values=demo?DEMO_WHEEL_VALUES:WS;
  $('wh').innerHTML=values.map((v,i)=>{const[x0,y0]=pt(i*45-22.5,R),[x1,y1]=pt(i*45+22.5,R);
-  const f=demo?(v===500000?'#d9a521':v>=100000?'#0c0c0c':v>=30000?'#2a1c10':i%2?'#4a3220':'#5c3f26'):(v==0?'#d9a521':v>=10?'#0c0c0c':v>=5?'#2a1c10':i%2?'#4a3220':'#5c3f26');
+  const f=demo?(v===10000?'#d9a521':i%2?'#4a3220':'#5c3f26'):(v==0?'#d9a521':v>=10?'#0c0c0c':v>=5?'#2a1c10':i%2?'#4a3220':'#5c3f26');
   const label=demo?fmtChips(v):(fmt$(v===0?10000:buy*v));
-  return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*45-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="${demo?10:13}" font-weight="800" fill="${(!demo&&v==0)?'#2b1a00':'#f2c96b'}">${label}</text>`}).join('')}
+  return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*45-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="${demo?10:13}" font-weight="800" fill="${(demo&&v===10000)||(!demo&&v==0)?'#2b1a00':'#f2c96b'}">${label}</text>`}).join('')}
 function spin(b){
  if(bal<b)return;buy=b;N=mode;bal-=b;show('wheel');updBal();buildWheel();
  $('wt').textContent=T[L].wait;$('wr').textContent='';$('go').style.display='none';
