@@ -2471,7 +2471,19 @@ function showdown(){
  render();if(busted.length)chest(mine?buy:0);setTimeout(newHand,busted.length?5200:3200);
 }
 function finish(w){if(accountMode==='real'){return}if(w)creditWinnings(prize);else updBal();$('endt').innerHTML=(w?T[L].champ+' '+fmt$(prize)+' 🏆':'Você perdeu')+'<br><small style="font-size:16px">💰 '+fmt$(bal)+'</small>';$('end').style.display='flex'}
-function next(){if(!S.over&&S.turn>0)setTimeout(bot,600+Math.random()*600)}
+const BOT_THINK_DELAYS=[8000,10000,15000];
+let botActionTimer=null,botTurnToken=0;
+function next(){
+ if(botActionTimer!==null){clearTimeout(botActionTimer);botActionTimer=null}
+ const scheduledState=S,scheduledTurn=S?.turn,token=++botTurnToken;
+ if(!S||S.over||scheduledTurn<=0)return;
+ const delay=BOT_THINK_DELAYS[Math.floor(Math.random()*BOT_THINK_DELAYS.length)];
+ botActionTimer=setTimeout(()=>{
+  botActionTimer=null;
+  if(token!==botTurnToken||S!==scheduledState||S.over||S.turn!==scheduledTurn)return;
+  bot();
+ },delay);
+}
 function strength(i){const h=S.h[i];
  if(!S.board.length){const[a,b]=h.map(c=>c.r).sort((x,y)=>y-x);return Math.min(1,(a+b)/28*.6+(a==b?.4:0)+(h[0].s==h[1].s?.05:0)+(a-b==1?.04:0))}
  const c=catOf(best([...h,...S.board]));return[.25,.55,.75,.85,.9,.92,.95,.99,1][c]+(c==0?Math.max(...h.map(x=>x.r))/70:0)}
