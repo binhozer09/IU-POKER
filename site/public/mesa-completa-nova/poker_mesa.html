@@ -145,20 +145,6 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ctl .raise-picks .sz.allin b{font-size:11px;color:#ff8585}
 @media(max-height:650px){#ctl .row.main-actions .ab{height:49px}#ctl .raise-picks{bottom:calc(62px + env(safe-area-inset-bottom,0px));gap:2px}#ctl .raise-picks .sz{height:31px;min-height:31px}}
 </style>
-<style id="iu-botoes-aposta-custom">
-#ctl{height:0;z-index:6}
-#ctl.botoes-aposta{position:absolute;left:3%;right:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:94%;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(4,auto);gap:6px;z-index:6}
-#ctl.botoes-aposta .fold{grid-column:1;grid-row:4}
-#ctl.botoes-aposta .call{grid-column:2;grid-row:4}
-#ctl.botoes-aposta .rz{grid-column:3}
-#ctl.botoes-aposta button{background:#2a2a2a;border:1px solid #444;color:#eee;border-radius:10px;padding:8px 5px;font-size:clamp(11px,3vw,15px);min-height:58px;cursor:pointer;min-width:0;line-height:1.15}
-#ctl.botoes-aposta .valor{display:block;color:#f5c842;font-size:clamp(15px,4.5vw,22px);font-weight:700;margin-top:3px}
-#ctl.botoes-aposta .rz{min-height:44px;padding:4px}
-#ctl.botoes-aposta .rz .topo{font-size:clamp(10px,2.7vw,13px)}
-#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:58px}
-#ctl.botoes-aposta button:disabled{opacity:.45;cursor:default}
-@media(max-height:650px){#ctl.botoes-aposta{gap:3px}#ctl.botoes-aposta .rz{min-height:36px}#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:45px}}
-</style>
 </head>
 <body>
 <div id="app">
@@ -465,6 +451,27 @@ function calcularBotoes(s) {
 
 const fmt = (n) => Number(n).toLocaleString('en-US');
 
+const CSS_BOTOES = `
+.botoes-aposta{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(4,auto);gap:8px}
+.botoes-aposta .fold{grid-column:1;grid-row:4}
+.botoes-aposta .call{grid-column:2;grid-row:4}
+.botoes-aposta .rz{grid-column:3}
+.botoes-aposta button{background:#2a2a2a;border:1px solid #444;color:#eee;border-radius:10px;padding:12px 8px;font-size:15px;min-height:70px;cursor:pointer}
+.botoes-aposta .valor{display:block;color:#f5c842;font-size:22px;font-weight:700}
+`;
+const botoesStyle=document.createElement('style');
+botoesStyle.id='iu-botoes-aposta-css';
+botoesStyle.textContent=CSS_BOTOES+`
+#ctl.botoes-aposta{position:absolute;left:3%;right:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:94%;z-index:6}
+#ctl.botoes-aposta button{min-width:0;line-height:1.15}
+#ctl.botoes-aposta .rz{min-height:44px;padding:4px}
+#ctl.botoes-aposta .rz .topo{font-size:clamp(10px,2.7vw,13px)}
+#ctl.botoes-aposta .valor{font-size:clamp(15px,4.5vw,22px);margin-top:3px}
+#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:58px}
+@media(max-height:650px){#ctl.botoes-aposta{gap:3px}#ctl.botoes-aposta .rz{min-height:36px}#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:45px}}
+`;
+document.head.appendChild(botoesStyle);
+
 function renderBotoes(container, estado, acoes = {}) {
   const r = calcularBotoes(estado);
   container.className = 'botoes-aposta';
@@ -474,7 +481,7 @@ function renderBotoes(container, estado, acoes = {}) {
     b.className = classe;
     b.innerHTML = `<span class="topo">${topo}</span><span class="valor">${valor}</span>`;
     Object.entries(data).forEach(([k,v]) => b.dataset[k] = String(v));
-    b.onclick = onClick;
+    b.onclick = (event) => { event.stopPropagation(); if (onClick) onClick(); };
     container.appendChild(b);
   };
   criar('fold', 'Desistir', '', () => acoes.onDesistir && acoes.onDesistir(), {a:'fold'});
@@ -503,9 +510,9 @@ function controls(){
     bigBlind:BB
   },{
     onDesistir:()=>act(0,'fold'),
-    onPagar:valor=>act(0,'call',valor),
-    onPassar:()=>act(0,'call',0),
-    onAumentar:valor=>act(0,'raise',valor)
+    onPagar:valor=>{const esperado=Math.min(curBet-me.bet,me.chips);if(valor===esperado&&valor>0)act(0,'call')},
+    onPassar:()=>{if(curBet-me.bet===0)act(0,'call')},
+    onAumentar:valor=>{const limite=me.chips+me.bet;if(valor<=limite&&valor>curBet&&valor>me.bet)act(0,'raise',valor)}
   });
 }
 
