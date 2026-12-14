@@ -239,9 +239,20 @@ window.addEventListener('message',event=>{
  }
 });
 
+let lastStartedMatchId='';
+function restartTableForMatch(matchId){
+ const id=String(matchId||'');
+ if(id&&id===lastStartedMatchId)return;
+ lastStartedMatchId=id;
+ gen++;
+ P=[['Você',''],['Falcão_07',AV[0]],['Corvo_21',AV[1]]].map(([n,a],i)=>({name:n,av:a,chips:300,hand:[],folded:false,out:false,allIn:false,bet:0,total:0,acted:false,tag:'',ag:i?0.8+Math.random()*.5:1}));
+ dealer=Math.floor(Math.random()*3);lvl=0;t0=Date.now();lvEnd=t0+120000;over=null;ended=false;tableClosed=false;showBets=true;showSlider=false;
+ newHand();
+}
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!event.data)return;
  if(event.data.type==='IU_POKER_CHECK_SAVED_TABLE')window.parent.postMessage({type:'IU_POKER_SAVED_TABLE_STATUS',active:!!(P&&!over&&!tableClosed)},location.origin);
+ if(event.data.type==='IU_POKER_RESTART_TABLE')restartTableForMatch(event.data.match_id);
 });
 if(window.parent!==window)document.addEventListener('pointerdown',()=>{
  if(window.innerWidth<200&&window.innerHeight<300)window.parent.postMessage({type:'IU_POKER_RESTORE_TABLE'},location.origin);
