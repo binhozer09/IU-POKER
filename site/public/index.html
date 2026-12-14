@@ -2212,7 +2212,7 @@ function lobby(){
   const levels=[1,3,5,10,20,50,100,250,500];
   cards.innerHTML=levels.flatMap(b=>[3,6].map(m=>{
    const sel=selectedBuy===b&&selectedMode===m;
-   const prizeText=fmt$(b*(m===3?10000:20000));
+   const prizeText=fmt$(b*10000);
    const online=Math.max(18,Math.round(307*Math.pow(.68,levels.indexOf(b))*(m===3?1:.78)));
    return `<div class="game-card type-${m}max ${sel?'selected':''}" onclick="selectLevel(${b},${m})"><div class="mode-tag mode-real">CONTA REAL · ACESSO EM VALIDAÇÃO</div><div class="info-badge" onclick="event.stopPropagation();alert('${m}-Max · Buy-in ${fmt$(b)}')">i</div><div class="mine-structure"><div class="mine-top">${m} Max</div><div class="buyin-banner">Buy-in <strong>${fmt$(b)}</strong></div><div class="mine-body"><span class="win-label">Ganhe até</span><span class="prize-amount">${prizeText}</span><div class="players-count">♟ ${online} jogadores</div></div></div><div class="check-badge">✓</div></div>`;
   })).join('');
@@ -2345,7 +2345,7 @@ function iuPokerApplyServerState(state){
 }
 async function iuPokerShowRealWheel(state){
  const amount=Number(state?.prize_amount),entry=Number(state?.buy_in||selectedBuy);
- const mult=amount===10000?0:amount/entry;
+ const mult=amount===entry*10000?0:amount/entry;
  if(!Number.isFinite(mult)||amount<=0){iuPokerApplyServerState(state);return}
  buy=Number(state.buy_in);N=Number(state.table_size);mode=N;prize=amount;
  show('wheel');buildWheel();
@@ -2438,7 +2438,7 @@ function buildWheel(){
  const demo=accountMode==='demo',values=demo?DEMO_WHEEL_VALUES:realWheelValues(mode),step=360/values.length;
  $('wh').innerHTML=values.map((v,i)=>{const[x0,y0]=pt(i*step-step/2,R),[x1,y1]=pt(i*step+step/2,R);
   const f=demo?(v===10000?'#d9a521':i%2?'#4a3220':'#5c3f26'):(v==0?'#d9a521':v>=10?'#0c0c0c':v>=5?'#2a1c10':i%2?'#4a3220':'#5c3f26');
-  const label=demo?fmtChips(v):(fmt$(v===0?10000:buy*v));
+  const label=demo?fmtChips(v):(fmt$(v===0?buy*10000:buy*v));
   return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*step-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="${demo?10:13}" font-weight="800" fill="${(demo&&v===10000)||(!demo&&v==0)?'#2b1a00':'#f2c96b'}">${label}</text>`}).join('')}
 function spin(b){
  if(bal<b)return;buy=b;N=mode;bal-=b;show('wheel');updBal();buildWheel();
