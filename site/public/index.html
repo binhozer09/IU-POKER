@@ -2340,14 +2340,23 @@ function iuPokerApplyServerState(state){
  if(S){S.rt=null;S.msg=()=>{const r=S.result;if(!r)return '';const rank=r.hand_rank>=0?' · '+(T[L].hn[r.hand_rank]||''):'';return (r.winner_seats||[]).map(i=>i===0?T[L].you:NM[i]).join(' & ')+' '+T[L].won+' '+(r.total||0)+rank;};}
  show('game');
  const prizeBox=$('prz');
- if(prizeBox)prizeBox.innerHTML='<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO FINAL '+fmt$(prize)+'</b><span style="display:block;font-size:12px">Valor definido pela roleta · Conta real</span>';
+ const secondPlaceAmount=Number(state.second_place_amount??(N===6?buy:0));
+ if(prizeBox)prizeBox.innerHTML=N===6
+  ? '<b style="font-size:18px;color:#ffd24a">🏆 1º LUGAR '+fmt$(prize)+'</b><span style="display:block;font-size:14px;color:#e8c878">🥈 2º LUGAR '+fmt$(secondPlaceAmount)+'</span>'
+  : '<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO FINAL '+fmt$(prize)+'</b><span style="display:block;font-size:12px">Valor definido pela roleta · Conta real</span>';
  const frame=document.querySelector('#gameOld iframe');
- if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:'real'},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:String(state.match_id||'real-'+Date.now())},location.origin);}
+ if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,second_place_amount:secondPlaceAmount,table_size:N,account_mode:'real'},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:String(state.match_id||'real-'+Date.now())},location.origin);}
  if(S)renderOld();
  if(state.completed){
   const won=state.winner_user_id===window.iuPokerAuthUserId;
+  const finishPlace=Number(state.user_finish_place||0);
+  const secondPlace=Number(state.table_size)===6&&finishPlace===2;
   const end=$('end'),label=$('endt');
-  if(label)label.innerHTML=(won?'Você venceu! Prêmio real: '+fmt$(prize)+' 🏆':'Você foi eliminado')+'<br><small style="font-size:16px">Partida encerrada · '+(won?'Confirmando crédito na carteira...':'')+'</small>';
+  if(label)label.innerHTML=won
+   ? 'Você ficou em 1º lugar! Prêmio: '+fmt$(prize)+' 🏆<br><small style="font-size:16px">Confirmando crédito na carteira real...</small>'
+   : secondPlace
+    ? 'Você ficou em 2º lugar! Cashback: '+fmt$(buy)+' 🥈<br><small style="font-size:16px">Devolução da entrada · Confirmando crédito...</small>'
+    : 'Você ficou em '+(finishPlace||'')+'º lugar.<br><small style="font-size:16px">Partida encerrada.</small>';
   if(end)end.style.display='flex';
   const matchId=String(state.match_id||'');
   if(matchId&&!iuPokerSettlementStarted.has(matchId)){
@@ -2355,7 +2364,8 @@ function iuPokerApplyServerState(state){
    iuPokerServerRequest('settle',{match_id:matchId}).then(async result=>{
     const settlement=result?.settlement;
     if(!settlement||settlement.status!=='SETTLED')throw new Error('O servidor não confirmou a liquidação.');
-    if(won&&label)label.innerHTML='Você venceu! Prêmio real creditado: '+fmt$(settlement.prize_amount??prize)+' 🏆<br><small style="font-size:16px">Saldo atualizado na carteira real.</small>';
+    if(won&&label)label.innerHTML='Você ficou em 1º lugar! Prêmio creditado: '+fmt$(settlement.prize_amount??prize)+' 🏆<br><small style="font-size:16px">Saldo atualizado na carteira real.</small>';
+    else if(secondPlace&&settlement.cashback_credited)label.innerHTML='Você ficou em 2º lugar! Cashback de '+fmt$(settlement.cashback_amount??buy)+' creditado 🥈<br><small style="font-size:16px">Entrada devolvida à carteira real.</small>';
     await window.IUPokerAuth?.refresh?.();
    }).catch(e=>{
     iuPokerSettlementStarted.delete(matchId);
