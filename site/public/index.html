@@ -2083,7 +2083,8 @@ function profileWalletNotice(type){alert('A área de '+type+' já está no perfi
 
 const LV=[[1,2],[2,4],[3,6],[5,10],[10,20],[15,30],[25,50],[40,80],[60,120],[100,200]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
-const WS=[3,6,9,12,0],WT={3:1,6:1,9:1/20,12:1/100,0:1/1000000};
+const WT={3:1,6:1,9:1/20,12:1/100,0:1/1000000};
+const realWheelValues=(table=mode)=>{const base=Number(table)||3;return [base,base*2,base*3,base*4,0]};
 const DEMO_WHEEL_VALUES=[500,1000,2000,3000,6000,10000];
 const fmtChips=n=>Number(n||0).toLocaleString('pt-BR')+' fichas';
 const T={
@@ -2352,11 +2353,11 @@ async function iuPokerShowRealWheel(state){
  const w=$('wh');w.style.transition='none';w.style.transform='rotate(0deg)';
  await new Promise(resolve=>setTimeout(resolve,500));
  $('wt').textContent=T[L].spin;
- const sector=WS.findIndex(v=>v===mult);
+ const values=realWheelValues(N),sector=values.findIndex(v=>v===mult);
  if(sector<0){iuPokerApplyServerState(state);return}
  void w.getBoundingClientRect();
  w.style.transition='transform 4.8s cubic-bezier(.15,.7,.1,1)';
- w.style.transform=`rotate(${360*6-sector*(360/WS.length)}deg)`;
+ w.style.transform=`rotate(${360*6-sector*(360/values.length)}deg)`;
  await new Promise(resolve=>setTimeout(resolve,5100));
  $('wr').textContent=T[L].prz+' '+fmt$(prize);
  await new Promise(resolve=>setTimeout(resolve,900));
@@ -2434,7 +2435,7 @@ function lobbyInfo(kind,el){
 }
 function buildWheel(){
  const R=100,pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
- const demo=accountMode==='demo',values=demo?DEMO_WHEEL_VALUES:WS,step=360/values.length;
+ const demo=accountMode==='demo',values=demo?DEMO_WHEEL_VALUES:realWheelValues(mode),step=360/values.length;
  $('wh').innerHTML=values.map((v,i)=>{const[x0,y0]=pt(i*step-step/2,R),[x1,y1]=pt(i*step+step/2,R);
   const f=demo?(v===10000?'#d9a521':i%2?'#4a3220':'#5c3f26'):(v==0?'#d9a521':v>=10?'#0c0c0c':v>=5?'#2a1c10':i%2?'#4a3220':'#5c3f26');
   const label=demo?fmtChips(v):(fmt$(v===0?10000:buy*v));
