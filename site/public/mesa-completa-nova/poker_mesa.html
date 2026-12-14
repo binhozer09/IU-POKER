@@ -197,7 +197,7 @@ function applyMatchPrize(data){
  const amount=Number(data.prize_amount),entry=Number(data.buy_in);
  if(!Number.isFinite(amount)||amount<0||!Number.isFinite(entry)||entry<=0)return;
  matchPrize=amount;matchBuyIn=entry;matchAccountMode=data.account_mode==='real'?'real':'demo';
- const el=$('#wm');if(el)el.textContent='PRÊMIO DA ROLETA · '+money(matchPrize);
+ const el=$('#wm');if(el)el.textContent='PRÊMIO DO VENCEDOR · '+money(matchPrize);
  const tip=$('#tip');if(tip)tip.textContent=matchAccountMode==='real'?'Mesa de saldo real · Prêmio confirmado pela roleta':'Mesa demo · Prêmio definido pela roleta';
 }
 window.addEventListener('message',event=>{if(event.origin===location.origin)applyMatchPrize(event.data)});
@@ -563,7 +563,7 @@ function spinPrizeWheel(onComplete){
  const rotor=$('#wheelRotor');rotor.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';rotor.style.transform='rotate('+wheelRotation+'deg)';
  setTimeout(()=>{
   matchPrize=mult===0?10000:matchBuyIn*mult;
-  const wm=$('#wm');if(wm)wm.textContent='PRÊMIO DA ROLETA · '+money(matchPrize);
+  const wm=$('#wm');if(wm)wm.textContent='PRÊMIO DO VENCEDOR · '+money(matchPrize);
   $('#wheelResult').textContent=mult===0?'JACKPOT GOLD · '+money(matchPrize):'MULTIPLICADOR '+mult+'x · '+money(matchPrize);
   wheelBusy=false;
   setTimeout(()=>{
