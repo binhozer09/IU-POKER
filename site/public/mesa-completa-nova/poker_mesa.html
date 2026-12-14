@@ -301,7 +301,14 @@ function newHand(){
   deck=newDeck();phase=0;
   dealer=nextAlive(dealer);
   const sb=alive===2?dealer:nextAlive(dealer),bb=nextAlive(sb);
-  P.forEach(p=>{if(!p.out)p.hand=[deck.pop(),deck.pop()]});
+  const jogadoresAtivos=P.filter(p=>!p.out).length;
+  for(let volta=0;volta<2;volta++){
+    let pos=sb;
+    for(let n=0;n<jogadoresAtivos;n++){
+      P[pos].hand.push(deck.pop());
+      pos=nextAlive(pos);
+    }
+  }
   // Ante de 20 fichas por jogador, como na referência visual (pote inicial 60).
   // O ante entra no pote total, mas não conta como aposta da rodada.
   P.forEach(p=>{
