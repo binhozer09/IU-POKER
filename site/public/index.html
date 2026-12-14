@@ -137,6 +137,11 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .bub{position:absolute;left:470px;top:395px;background:#fff;color:#111;font-weight:800;font-size:26px;padding:8px 16px;border-radius:14px;animation:fl 1.8s forwards;z-index:9}@keyframes fl{0%{opacity:0;transform:translateY(10px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
 #lst{position:absolute;inset:100px 380px;background:#0d0d10f0;border:2px solid #d6a93c;border-radius:16px;display:none;padding:18px;color:#fff;font-size:26px;z-index:8;flex-direction:column;gap:10px}
 #end{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9;text-align:center;padding:20px;font-size:22px;font-weight:800;color:var(--gold)}
+#end .end-actions{display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:12px;width:min(100%,420px)}
+#end .end-actions button{flex:1;min-width:0;min-height:52px;padding:12px 10px;border:1px solid #d6ad4c;border-radius:9px;font-size:13px;font-weight:900;line-height:1.2;cursor:pointer}
+#end .end-lobby{background:#292929;color:#f5d77d}
+#end .end-again{background:linear-gradient(180deg,#d9b24f,#9b7020);color:#17120a}
+@media(max-width:360px){#end .end-actions{gap:7px}#end .end-actions button{font-size:11px;padding:10px 5px}}
 
 /* Mesa vertical e acabamento de cartas no estilo solicitado */
 #gameOld .tbl{display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(#171717,#080808 78%);min-height:0}
@@ -1051,6 +1056,16 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld #end{z-index:30!important}
 @media(max-height:620px){#gameOld #top{flex-basis:8%!important}#gameOld #table-actions{min-height:70px!important}#gameOld #table-actions .action-main button{min-height:44px!important}#gameOld #felt{top:3%!important;bottom:3%!important}}
 
+
+/* Confirmação global de saque: fica fora da mesa e não bloqueia os controles. */
+.iu-withdraw-success-toast{position:fixed;z-index:20000;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-18px);width:min( calc(100vw - 28px), 390px);display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(91,220,151,.45);border-radius:15px;background:linear-gradient(135deg,#102d22,#0a1d18);box-shadow:0 12px 34px #0009;color:#fff;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.iu-withdraw-success-toast[hidden]{display:none}
+.iu-withdraw-success-toast.show{opacity:1;transform:translate(-50%,0)}
+.iu-withdraw-success-check{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#22a861;color:#fff;font-size:23px;font-weight:900;box-shadow:0 0 0 4px #22a86122}
+.iu-withdraw-success-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.iu-withdraw-success-copy strong{font-size:14px;line-height:1.25}
+.iu-withdraw-success-copy small{font-size:13px;color:#a8f0c5;font-weight:700}
+
 </style>
 
 <style id="iu-poker-reference-table">
@@ -1554,11 +1569,14 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld.iu-table-mini iframe{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;width:min(38vw,170px)!important;height:min(48vh,250px)!important;min-width:126px!important;min-height:190px!important;border:2px solid #d8b45e!important;border-radius:16px!important;box-shadow:0 8px 28px #000d!important;z-index:10001!important;pointer-events:auto!important;background:#090a0c!important;cursor:pointer!important}
 /* A mesa principal fica no iframe; o conteúdo legado não aparece por baixo ao minimizar. */
 #gameOld.iu-table-mini>.app-viewport{display:none!important;visibility:hidden!important;pointer-events:none!important}
-#iuPokerRestoreTable{display:none;position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:142px;height:218px;z-index:10002;border:2px solid #e4c477;border-radius:16px;background:#080a0dcc;color:#fff;font:800 13px system-ui;letter-spacing:.4px;text-align:center;place-items:center;padding:14px;box-shadow:0 8px 28px #000d}
-#iuPokerRestoreTable:active{transform:scale(.97)}
+
 </style>
 </head>
 <body>
+<div id="iu-withdraw-success-toast" class="iu-withdraw-success-toast" role="status" aria-live="polite" hidden>
+ <span class="iu-withdraw-success-check" aria-hidden="true">✓</span>
+ <span class="iu-withdraw-success-copy"><strong>Saque efetuado com sucesso!</strong><small id="iu-withdraw-success-value">R$ 0,00</small></span>
+</div>
 <div id="app">
  <div class="scr" id="lobby">
   <div class="top iu-lobby-top"><button type="button" class="iu-learn-mode" id="iu-learn-mode" onclick="openDemoMode()">APRENDER</button><div class="sp1 iu-header-brand"><span class="iu-header-spade" aria-hidden="true">♠</span><span class="iu-header-wordmark"><span class="iu-header-line"></span><strong>IU POKER</strong><span class="iu-header-line"></span></span></div><button type="button" class="iu-real-wallet" id="iu-real-wallet" onclick="openRealMode()" aria-label="Conta real e saldo"><strong>REAL</strong><span id="iu-real-balance">...</span></button><button class="profile-open" onclick="openProfile()" aria-label="Meu Perfil"><span class="profile-mini" id="lobby-profile-mini"></span> Perfil</button><div class="ic lg" onclick="setLang()">PT</div><div class="iu-top-actions"><button class="lobby-play primary" id="iu-lobby-action" onclick="lobbyMainAction()">JOGAR GRÁTIS</button><button class="lobby-play lobby-fullscreen" type="button" onclick="togglePokerFullscreen()" aria-label="Tela cheia" title="Tela cheia">⛶</button></div></div>
@@ -1576,7 +1594,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  <div class='scr' id='game'><div id='stage'><div class='rim'></div><div class='felt'></div><div class='gb' style='left:15px;top:12px;width:70px;height:70px' onclick='lobby()'><b>☰</b></div><div class='gb ib' id='mesa' style='left:95px;top:14px;width:190px;height:66px'></div><div class='gb ib' id='prz' style='left:300px;top:22px;width:170px;height:52px'></div><div class='gb ib' id='balp' style='left:840px;top:22px;width:160px;height:52px;font-size:22px;font-weight:800;color:#ffcf3a'></div><div class='gb ib' style='left:1015px;top:22px;width:170px;height:52px;color:#3ddc5a;font-size:22px;font-weight:800'>📶 32ms</div><div class='gb' style='left:1199px;top:12px;width:66px;height:66px' onclick='setLang()'><b style='font-size:30px'>⚙</b><small class='lg' style='font-size:11px;color:#ffc21a'></small></div><div class='pot2'><span id='potl'></span> <b id='pot'></b></div><div id='chips'></div><div id='board'></div><div class='mg' id='msg'></div><div id='seats'></div><div id='bets'></div><div class='chest' id='chest'></div><div class='gb' style='left:15px;top:608px;width:96px;height:100px' onclick='say()'><b>💬</b><span>Chat</span></div><div class='gb' style='left:128px;top:608px;width:96px;height:100px' onclick='react()'><b>😊</b><span data-i='rea'></span></div><button class='ab rd' id='bf' style='left:320px' onclick='goF()'></button><button class='ab bu' id='bc' style='left:541px' onclick='goC()'></button><button class='ab gr' id='br' style='left:760px' onclick='goR()'></button><div id='pre'></div><div class='gb' style='left:1164px;top:608px;width:96px;height:100px' onclick='lista()'><b>👥</b><span data-i='lst'></span></div><div id='lst'></div><div id='end'><div id='endt'></div><button class='big' onclick='lobby()' data-i='lobby'></button></div></div></div>
   <div class="scr" id="gameOld">
   <iframe
-    src="/mesa-completa-nova/poker_mesa.html"
+    src="/mesa-completa-nova/poker_mesa.html?v=bet-shortcuts-1"
     title="Mesa oficial IU POKER"
     style="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#090a0c"
     allow="fullscreen"
@@ -1613,13 +1631,13 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
      </div>
     </div>
     <div id="game-toast">Sua vez de jogar</div>
-    <div id="end"><div id="endt"></div><button class="big" onclick="lobby()" data-i="lobby"></button></div>
+    <div id="end"><div id="endt"></div><div class="end-actions"><button type="button" class="end-lobby" onclick="lobby()">VOLTAR PRO LOBBY</button><button type="button" class="end-again" onclick="iuPokerPlayAgain()">JOGAR NOVAMENTE</button></div></div>
    </div>
   </div>
  </div>
 </div>
 
-<button id="iuPokerRestoreTable" type="button" onclick="iuPokerRestoreTable()">♠<br>VOLTAR À MESA</button>
+
 <div id="profile-modal" onclick="if(event.target===this)closeProfile()">
  <div class="profile-shell">
   <div class="profile-card">
@@ -1673,12 +1691,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     </div>
     <div id="iu-auth-signed" hidden>
      <div class="iu-auth-signed">Conectado como <strong id="iu-auth-user"></strong></div>
-     <div id="iu-identity-panel" class="iu-auth-fields" hidden>
-      <label for="iu-profile-cpf" class="iu-document-label">CPF para depósito e saque Pix</label>
-      <input id="iu-profile-cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Informe seu CPF">
-      <button type="button" id="iu-save-cpf" class="iu-deposit-submit">Salvar CPF</button>
-      <p id="iu-identity-status" class="profile-note"></p>
-     </div>
+     <p id="iu-identity-status" class="profile-note">CPF do cadastro será utilizado automaticamente nos depósitos e saques Pix.</p>
      <button type="button" id="iu-auth-logout" class="iu-auth-logout" data-iu-auth-submit>Sair da conta</button>
     </div>
     <p id="iu-auth-message" class="iu-auth-message" aria-live="polite"></p>
@@ -1705,16 +1718,21 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
    <div id="iu-withdraw-panel" class="iu-deposit-panel" hidden>
     <div class="iu-auth-title">Saque por Pix · chave CPF</div>
     <div class="iu-auth-fields">
+     <div class="profile-note" style="padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:10px">
+      <strong>O saque será enviado para este CPF:</strong>
+      <div id="iu-withdraw-cpf" style="font-size:18px;font-weight:700;letter-spacing:.5px;margin-top:6px">Consultando CPF cadastrado...</div>
+     </div>
      <input id="iu-withdraw-amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Valor do saque em reais">
     </div>
     <button type="button" id="iu-request-withdrawal" class="iu-deposit-submit" data-iu-auth-submit>Solicitar saque Pix</button>
+    <button type="button" id="iu-refresh-withdrawal-status" class="iu-deposit-submit">Atualizar status do saque</button>
     <p id="iu-withdraw-status" class="profile-note" aria-live="polite"></p>
    </div>
    <p class="profile-note">Seu CPF fica vinculado à sua conta. Depósitos e saques Pix usam o CPF cadastrado, com confirmação segura pelo servidor e pelo Asaas.</p>
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261212-saldo-real-4"></script>
+<script src="./auth.js?v=20261213-saque-toast-1"></script>
 <script>
 
     /**
@@ -2080,7 +2098,7 @@ try{L=localStorage.getItem('lang')||'pt'}catch(e){}
 if(!T[L])L='pt';
 const fmt$=n=>'R$ '+Number(n).toLocaleString('pt-BR'),JM=()=>10000;
 function updBal(){if(accountMode==='real'){const real=readRealBalance();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(real));return}walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(walletState.demoBalance))}
-function creditWinnings(amount){const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
+function creditWinnings(amount){if(accountMode==='real')return;const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
 function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('lang',L)}catch(e){}applyLang()}
 function applyLang(){document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T[L][e.dataset.i]);document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());document.documentElement.lang=L;if(cur=='lobby')lobby();else if(cur=='game'&&S)renderOld()}
 
@@ -2118,8 +2136,6 @@ function show(id) {
   el.style.display=visible?'flex':'none';
   el.classList.toggle('iu-table-mini',x==='gameOld'&&keepMini);
  });
- const restore=$('iuPokerRestoreTable');
- if(restore)restore.style.display=keepMini?'grid':'none';
 }
 function iuPokerMinimizeTable(){
  if(cur!=='game'&&cur!=='gameOld')return;
@@ -2130,10 +2146,15 @@ function iuPokerRestoreTable(){
  iuPokerTableMinimized=false;
  show('game');
 }
+function iuPokerCloseTable(){
+ iuPokerTableMinimized=false;
+ show('lobby');
+}
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!event.data)return;
  if(event.data.type==='IU_POKER_MINIMIZE_TABLE'){iuPokerMinimizeTable();return}
  if(event.data.type==='IU_POKER_RESTORE_TABLE'){iuPokerRestoreTable();return}
+ if(event.data.type==='IU_POKER_CLOSE_TABLE'){iuPokerCloseTable();return}
  if(event.data.type==='IU_POKER_SAVED_TABLE_STATUS'&&event.data.active&&!IU_POKER_POPUP_MODE){iuPokerTableMinimized=true;show('lobby')}
 });
 const iuPokerEmbeddedTable=document.querySelector('#gameOld iframe');
@@ -2231,21 +2252,46 @@ function iuPokerStartPopupMode(){
  iuPokerPopupSync();
  iuPokerPopupPoll=setInterval(iuPokerPopupSync,1800);
 }
+const iuPokerSettlementStarted=new Set();
+function updatePrizeDisplay(){
+ const box=$('prz');if(!box)return;
+ const amount=Math.max(0,Number(prize)||0);
+ box.innerHTML=`<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO DA ROLETA ${fmt$(amount)}</b><span style="display:block;font-size:12px">Valor que caiu na roleta</span>`;
+}
 function iuPokerApplyServerState(state){
  if(!state)return;
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
  if(state.G?.st)state.G.st=state.G.st.map(cap500);
  if(state.S?.st)state.S.st=state.S.st.map(cap500);
- N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize||state.prize_amount||0);
+ N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize_amount??state.prize??0);
+ updatePrizeDisplay();
  G=state.G;S=state.S;bal=readRealBalance();
  if(S){S.rt=null;S.msg=()=>{const r=S.result;if(!r)return '';const rank=r.hand_rank>=0?' · '+(T[L].hn[r.hand_rank]||''):'';return (r.winner_seats||[]).map(i=>i===0?T[L].you:NM[i]).join(' & ')+' '+T[L].won+' '+(r.total||0)+rank;};}
- show('game');if(S)renderOld();
+ show('game');
+ const prizeBox=$('prz');
+ if(prizeBox)prizeBox.innerHTML='<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO FINAL '+fmt$(prize)+'</b><span style="display:block;font-size:12px">Valor definido pela roleta · Conta real</span>';
+ const frame=document.querySelector('#gameOld iframe');
+ if(frame)frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:'real'},location.origin);
+ if(S)renderOld();
  if(state.completed){
   const won=state.winner_user_id===window.iuPokerAuthUserId;
   const end=$('end'),label=$('endt');
-  if(label)label.innerHTML=(won?T[L].champ+' '+fmt$(state.prize_amount)+' 🏆':'Você foi eliminado')+'<br><small style="font-size:16px">Partida encerrada</small>';
+  if(label)label.innerHTML=(won?'Você venceu! Prêmio real: '+fmt$(prize)+' 🏆':'Você foi eliminado')+'<br><small style="font-size:16px">Partida encerrada · '+(won?'Confirmando crédito na carteira...':'')+'</small>';
   if(end)end.style.display='flex';
-  iuPokerServerRequest('settle',{match_id:state.match_id}).then(()=>window.IUPokerAuth?.refresh?.()).catch(e=>console.error('[IU POKER] Liquidação:',e));
+  const matchId=String(state.match_id||'');
+  if(matchId&&!iuPokerSettlementStarted.has(matchId)){
+   iuPokerSettlementStarted.add(matchId);
+   iuPokerServerRequest('settle',{match_id:matchId}).then(async result=>{
+    const settlement=result?.settlement;
+    if(!settlement||settlement.status!=='SETTLED')throw new Error('O servidor não confirmou a liquidação.');
+    if(won&&label)label.innerHTML='Você venceu! Prêmio real creditado: '+fmt$(settlement.prize_amount??prize)+' 🏆<br><small style="font-size:16px">Saldo atualizado na carteira real.</small>';
+    await window.IUPokerAuth?.refresh?.();
+   }).catch(e=>{
+    iuPokerSettlementStarted.delete(matchId);
+    if(label&&won)label.innerHTML='Você venceu! Prêmio de '+fmt$(prize)+' pendente de crédito.<br><small style="font-size:16px">Não feche a tela; sincronize novamente. '+String(e.message||'')+'</small>';
+    console.error('[IU POKER] Liquidação REAL não confirmada:',e);
+   });
+  }
  }
 }
 async function iuPokerShowRealWheel(state){
@@ -2313,6 +2359,12 @@ function selectLevel(b,m){
  lobby();
 }
 function startSelected(){if(accountMode==='real'){iuPokerStartRealMatch();return}startDemo()}
+function iuPokerPlayAgain(){
+ $('end').style.display='none';
+ selectedBuy=Number(buy)||selectedBuy;selectedMode=Number(mode)||selectedMode;
+ if(accountMode==='real'){iuPokerStartRealMatch();return}
+ startDemo();
+}
 function startDemo(){
  if(accountMode==='real'){requestRealDeposit();return}
  if(bal<selectedBuy){bal=10000;walletState.demoBalance=bal;updBal();alert('Seu saldo demo foi recarregado com R$ 10.000,00.')}
@@ -2342,8 +2394,8 @@ function spin(b){
   const idx=WS.map((v,i)=>v===k?i:-1).filter(i=>i>=0),si=idx[Math.random()*idx.length|0];
   prize=k===0?10000:buy*k;
   void w.getBoundingClientRect();
-  w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*45+(Math.random()*20-10)}deg)`;
-  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmt$(prize);$('go').style.display='none';setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
+  w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*45}deg)`;
+  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmt$(prize);updatePrizeDisplay();$('go').style.display='none';setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
  },1800)}
 /* ---------- POKER ENGINE ---------- */
 function mkDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<15;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
@@ -2357,7 +2409,7 @@ function best(cs){let b=0;for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;
 const catOf=s=>Math.floor(s/1e10),sumTot=()=>S.tot.reduce((a,b)=>a+b,0);
 const nxt=(i,f)=>{for(let k=1;k<=N;k++){const j=(i+k)%N;if(f(j))return j}return -1};
 const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
-function startTour(){G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};show('game');newHand()}
+function startTour(){G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};show('game');newHand();const frame=document.querySelector('#gameOld iframe');if(frame)frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:accountMode},location.origin)}
 function newHand(){
  if(G?.st)G.st=G.st.map(v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0))));
  resetTimebank();
@@ -2510,6 +2562,7 @@ function mpCard(c,back,deal){
  return '<div class="card '+(red?'red':'blk')+(deal?' deal':'')+'"><span class="r">'+rank+'<br>'+suit+'</span><span class="s">'+suit+'</span></div>';
 }
 function renderOld(){
+ updatePrizeDisplay();
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
  if(G?.st)G.st=G.st.map(cap500);
  if(S?.st)S.st=S.st.map(cap500);
