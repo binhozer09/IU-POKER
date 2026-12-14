@@ -2069,6 +2069,8 @@ function profileWalletNotice(type){alert('A área de '+type+' já está no perfi
 const LV=[[1,2],[2,4],[3,6],[5,10],[10,20],[15,30],[25,50],[40,80],[60,120],[100,200]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
 const WS=[3,6,3,12,6,3,6,0],WT={3:50,6:49.6666666,12:.3333333,0:.0000001};
+const DEMO_WHEEL_VALUES=[5000,10000,5000,30000,10000,30000,100000,500000];
+const fmtChips=n=>Number(n||0).toLocaleString('pt-BR')+' fichas';
 const T={
 pt:{pot:'Pote Total',first:'1º lugar',rea:'Reações',lst:'Lista',chk:'Passar',cf:'Passar / Desistir',fold:'Desistir',call:'Pagar',raise:'Aumentar',bet:'Apostar',all:'All-in',pt:'Pote',won:'ganhou',you:'Você',pick:'Escolha sua mesa',buyin:'Buy-in',upto:'Ganhe até',wait:'Aguardando jogadores...',spin:'Girando a roleta...',prz:'Prêmio',play:'Jogar',lobby:'Lobby',left:'Restam',blinds:'Blinds',elim:'Você foi eliminado!',champ:'Você venceu! Prêmio',hn:['Carta Alta','Par','Dois Pares','Trinca','Sequência','Flush','Full House','Quadra','Straight Flush']},
 en:{pot:'Total Pot',first:'1st place',rea:'Reactions',lst:'Players',chk:'Check',cf:'Check / Fold',fold:'Fold',call:'Call',raise:'Raise',bet:'Bet',all:'All-in',pt:'Pot',won:'won',you:'You',pick:'Choose your table',buyin:'Buy-in',upto:'Win up to',wait:'Waiting for players...',spin:'Spinning the wheel...',prz:'Prize',play:'Play',lobby:'Lobby',left:'Left',blinds:'Blinds',elim:'You were eliminated!',champ:'You won! Prize',hn:['High Card','Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush']},
@@ -2109,7 +2111,7 @@ function syncTimebank(){
 }
 try{L=localStorage.getItem('lang')||'pt'}catch(e){}
 if(!T[L])L='pt';
-const fmt$=n=>'R$ '+Number(n).toLocaleString('pt-BR'),JM=()=>10000;
+const fmt$=n=>'R$ '+Number(n).toLocaleString('pt-BR'),fmtPrize=n=>accountMode==='demo'?fmtChips(n):fmt$(n),JM=()=>10000;
 function updBal(){if(accountMode==='real'){const real=readRealBalance();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(real));updateAccountHeader();return}walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(walletState.demoBalance));updateAccountHeader()}
 function creditWinnings(amount){if(accountMode==='real')return;const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
 function setLang(){L=L=='pt'?'en':L=='en'?'es':'pt';try{localStorage.setItem('lang',L)}catch(e){}applyLang()}
@@ -2274,7 +2276,7 @@ const iuPokerSettlementStarted=new Set();
 function updatePrizeDisplay(){
  const box=$('prz');if(!box)return;
  const amount=Math.max(0,Number(prize)||0);
- box.innerHTML=`<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO DA ROLETA ${fmt$(amount)}</b><span style="display:block;font-size:12px">Valor que caiu na roleta</span>`;
+ box.innerHTML=`<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO DA ROLETA ${fmtPrize(amount)}</b><span style="display:block;font-size:12px">Valor que caiu na roleta</span>`;
 }
 function iuPokerApplyServerState(state){
  if(!state)return;
@@ -2391,7 +2393,7 @@ function iuPokerPlayAgain(){
 }
 function startDemo(){
  if(accountMode==='real'){requestRealDeposit();return}
- if(bal<selectedBuy){bal=10000;walletState.demoBalance=bal;updBal();alert('Seu saldo demo foi recarregado com R$ 10.000,00.')}
+ if(bal<selectedBuy){bal=10000;walletState.demoBalance=bal;updBal();alert('Seu saldo demo foi recarregado com 10.000 fichas.')}
  mode=selectedMode;spin(selectedBuy)
 }
 function lobbyMainAction(){if(accountMode==='real'){startSelected();return}startDemo()}
@@ -2404,22 +2406,22 @@ function lobbyInfo(kind,el){
 }
 function buildWheel(){
  const R=100,pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
- $('wh').innerHTML=WS.map((v,i)=>{const[x0,y0]=pt(i*45-22.5,R),[x1,y1]=pt(i*45+22.5,R);
-  const f=v==0?'#d9a521':v>=10?'#0c0c0c':v>=5?'#2a1c10':i%2?'#4a3220':'#5c3f26';
-  return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*45-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" fill="${v==0?'#2b1a00':'#f2c96b'}">${fmt$(v===0?10000:buy*v)}</text>`}).join('')}
+ const demo=accountMode==='demo',values=demo?DEMO_WHEEL_VALUES:WS;
+ $('wh').innerHTML=values.map((v,i)=>{const[x0,y0]=pt(i*45-22.5,R),[x1,y1]=pt(i*45+22.5,R);
+  const f=demo?(v===500000?'#d9a521':v>=100000?'#0c0c0c':v>=30000?'#2a1c10':i%2?'#4a3220':'#5c3f26'):(v==0?'#d9a521':v>=10?'#0c0c0c':v>=5?'#2a1c10':i%2?'#4a3220':'#5c3f26');
+  const label=demo?fmtChips(v):(fmt$(v===0?10000:buy*v));
+  return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*45-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="${demo?10:13}" font-weight="800" fill="${(!demo&&v==0)?'#2b1a00':'#f2c96b'}">${label}</text>`}).join('')}
 function spin(b){
  if(bal<b)return;buy=b;N=mode;bal-=b;show('wheel');updBal();buildWheel();
  $('wt').textContent=T[L].wait;$('wr').textContent='';$('go').style.display='none';
  const w=$('wh');w.style.transition='none';w.style.transform='rotate(0deg)';
  setTimeout(()=>{
   $('wt').textContent=T[L].spin;
-  const draw=Math.floor(Math.random()*999000000);
-  const k=draw===0?0:draw<=3330000?12:(Math.random()<.5?3:6);
-  const idx=WS.map((v,i)=>v===k?i:-1).filter(i=>i>=0),si=idx[Math.random()*idx.length|0];
-  prize=k===0?10000:buy*k;
+  const si=Math.floor(Math.random()*DEMO_WHEEL_VALUES.length);
+  prize=DEMO_WHEEL_VALUES[si];
   void w.getBoundingClientRect();
   w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*45}deg)`;
-  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmt$(prize);updatePrizeDisplay();$('go').style.display='none';setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
+  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmtChips(prize);updatePrizeDisplay();$('go').style.display='none';setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
  },1800)}
 /* ---------- POKER ENGINE ---------- */
 function mkDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<15;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
@@ -2492,7 +2494,7 @@ function showdown(){
  if(mine)creditWinnings(buy);
  render();if(busted.length)chest(mine?buy:0);setTimeout(newHand,busted.length?5200:3200);
 }
-function finish(w){if(accountMode==='real'){return}if(w)creditWinnings(prize);else updBal();$('endt').innerHTML=(w?T[L].champ+' '+fmt$(prize)+' 🏆':'Você perdeu')+'<br><small style="font-size:16px">💰 '+fmt$(bal)+'</small>';$('end').style.display='flex'}
+function finish(w){if(accountMode==='real'){return}if(w)creditWinnings(prize);else updBal();$('endt').innerHTML=(w?T[L].champ+' '+fmtPrize(prize)+' 🏆':'Você perdeu')+'<br><small style="font-size:16px">'+fmtChips(bal)+'</small>';$('end').style.display='flex'}
 const BOT_THINK_DELAYS=[8000,10000,15000];
 let botActionTimer=null,botTurnToken=0;
 function next(){
