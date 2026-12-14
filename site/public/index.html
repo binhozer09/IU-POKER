@@ -2342,7 +2342,7 @@ function iuPokerApplyServerState(state){
  const prizeBox=$('prz');
  if(prizeBox)prizeBox.innerHTML='<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO FINAL '+fmt$(prize)+'</b><span style="display:block;font-size:12px">Valor definido pela roleta · Conta real</span>';
  const frame=document.querySelector('#gameOld iframe');
- if(frame)frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:'real'},location.origin);
+ if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:'real'},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:String(state.match_id||'real-'+Date.now())},location.origin);}
  if(S)renderOld();
  if(state.completed){
   const won=state.winner_user_id===window.iuPokerAuthUserId;
@@ -2486,7 +2486,7 @@ function best(cs){let b=0;for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;
 const catOf=s=>Math.floor(s/1e10),sumTot=()=>S.tot.reduce((a,b)=>a+b,0);
 const nxt=(i,f)=>{for(let k=1;k<=N;k++){const j=(i+k)%N;if(f(j))return j}return -1};
 const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
-function startTour(){G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};show('game');newHand();const frame=document.querySelector('#gameOld iframe');if(frame)frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:accountMode},location.origin)}
+function startTour(){G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};show('game');newHand();const frame=document.querySelector('#gameOld iframe');if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:accountMode},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:'demo-'+Date.now()},location.origin)}}
 function newHand(){
  if(G?.st)G.st=G.st.map(v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0))));
  resetTimebank();
