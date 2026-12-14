@@ -2434,11 +2434,11 @@ function lobbyInfo(kind,el){
 }
 function buildWheel(){
  const R=100,pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
- const demo=accountMode==='demo',values=demo?DEMO_WHEEL_VALUES:WS;
- $('wh').innerHTML=values.map((v,i)=>{const[x0,y0]=pt(i*45-22.5,R),[x1,y1]=pt(i*45+22.5,R);
+ const demo=accountMode==='demo',values=demo?DEMO_WHEEL_VALUES:WS,step=360/values.length;
+ $('wh').innerHTML=values.map((v,i)=>{const[x0,y0]=pt(i*step-step/2,R),[x1,y1]=pt(i*step+step/2,R);
   const f=demo?(v===10000?'#d9a521':i%2?'#4a3220':'#5c3f26'):(v==0?'#d9a521':v>=10?'#0c0c0c':v>=5?'#2a1c10':i%2?'#4a3220':'#5c3f26');
   const label=demo?fmtChips(v):(fmt$(v===0?10000:buy*v));
-  return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*45-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="${demo?10:13}" font-weight="800" fill="${(demo&&v===10000)||(!demo&&v==0)?'#2b1a00':'#f2c96b'}">${label}</text>`}).join('')}
+  return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*step-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="${demo?10:13}" font-weight="800" fill="${(demo&&v===10000)||(!demo&&v==0)?'#2b1a00':'#f2c96b'}">${label}</text>`}).join('')}
 function spin(b){
  if(bal<b)return;buy=b;N=mode;bal-=b;show('wheel');updBal();buildWheel();
  $('wt').textContent=T[L].wait;$('wr').textContent='';$('go').style.display='none';
@@ -2448,7 +2448,7 @@ function spin(b){
   const si=Math.floor(Math.random()*DEMO_WHEEL_VALUES.length);
   prize=DEMO_WHEEL_VALUES[si];
   void w.getBoundingClientRect();
-  w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*45}deg)`;
+  w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*(360/DEMO_WHEEL_VALUES.length)}deg)`;
   setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmtChips(prize);updatePrizeDisplay();$('go').style.display='none';setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
  },1800)}
 /* ---------- POKER ENGINE ---------- */
