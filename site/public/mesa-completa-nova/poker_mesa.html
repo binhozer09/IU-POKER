@@ -477,6 +477,7 @@ function testarBotoes(){
  let e={pote:25,apostaAtual:10,minhaAposta:10,stack:490,ultimoAumento:10,bigBlind:10};registrarAumento(e,40,30);r=calcularBotoes(e);console.assert(e.apostaAtual===40&&e.ultimoAumento===30,'Estado atualizado');console.assert(r.call===30,'Pagar deve ser 30');console.assert(r.aumentos[3].valor===70,'Mínimo deve ser 70');
  r=calcularBotoes({pote:2300,apostaAtual:900,minhaAposta:100,stack:4700,ultimoAumento:700,bigBlind:200});console.assert(r.call===800,'Pagar 800');console.assert(r.aumentos.map(a=>a.valor).join()==='4000,3225,2450,1923','Valores do print');
 }
+testarBotoes();
 
 const WHEEL_VALUES=[3,6,3,12,6,3,6,0];
 let wheelBusy=false,wheelRotation=0;
