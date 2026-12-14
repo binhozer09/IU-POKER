@@ -142,6 +142,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ctl .raise-picks .sz.allin b{font-size:11px;color:#ff8585}
 @media(max-height:650px){#ctl .row.main-actions .ab{height:49px}#ctl .raise-picks{bottom:calc(62px + env(safe-area-inset-bottom,0px));gap:2px}#ctl .raise-picks .sz{height:31px;min-height:31px}}
 </style>
+<style id="iu-botoes-aposta-custom">
+#ctl{height:0;z-index:6}
+#ctl.botoes-aposta{position:absolute;left:3%;right:3%;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:94%;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(4,auto);gap:6px;z-index:6}
+#ctl.botoes-aposta .fold{grid-column:1;grid-row:4}
+#ctl.botoes-aposta .call{grid-column:2;grid-row:4}
+#ctl.botoes-aposta .rz{grid-column:3}
+#ctl.botoes-aposta button{background:#2a2a2a;border:1px solid #444;color:#eee;border-radius:10px;padding:8px 5px;font-size:clamp(11px,3vw,15px);min-height:58px;cursor:pointer;min-width:0;line-height:1.15}
+#ctl.botoes-aposta .valor{display:block;color:#f5c842;font-size:clamp(15px,4.5vw,22px);font-weight:700;margin-top:3px}
+#ctl.botoes-aposta .rz{min-height:44px;padding:4px}
+#ctl.botoes-aposta .rz .topo{font-size:clamp(10px,2.7vw,13px)}
+#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:58px}
+#ctl.botoes-aposta button:disabled{opacity:.45;cursor:default}
+@media(max-height:650px){#ctl.botoes-aposta{gap:3px}#ctl.botoes-aposta .rz{min-height:36px}#ctl.botoes-aposta .fold,#ctl.botoes-aposta .call{min-height:45px}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -421,25 +435,65 @@ function render(){
   controls();tick();saveSession();
 }
 
+function calcularBotoes(s) {
+  const call = Math.min(s.apostaAtual - s.minhaAposta, s.stack);
+  const poteDepoisDoCall = s.pote + call;
+  const allIn = s.stack + s.minhaAposta;
+  const minimo = s.apostaAtual + Math.max(s.ultimoAumento, s.bigBlind);
+  const aumentos = [[100, 1], [75, 0.75], [50, 0.5], [33, 0.33]].map(([pct, f]) => {
+    let valor = Math.round(s.apostaAtual + f * poteDepoisDoCall);
+    let allin = false;
+    if (valor < minimo) valor = minimo;
+    if (valor >= allIn) { valor = allIn; allin = true; }
+    return { pct, valor, allin };
+  });
+  return { call, passar: call === 0, callEhAllIn: call >= s.stack, aumentos };
+}
+
+const fmt = (n) => Number(n).toLocaleString('en-US');
+
+function renderBotoes(container, estado, acoes = {}) {
+  const r = calcularBotoes(estado);
+  container.className = 'botoes-aposta';
+  container.innerHTML = '';
+  const criar = (classe, topo, valor, onClick, data = {}) => {
+    const b = document.createElement('button');
+    b.className = classe;
+    b.innerHTML = `<span class="topo">${topo}</span><span class="valor">${valor}</span>`;
+    Object.entries(data).forEach(([k,v]) => b.dataset[k] = String(v));
+    b.onclick = onClick;
+    container.appendChild(b);
+  };
+  criar('fold', 'Desistir', '', () => acoes.onDesistir && acoes.onDesistir(), {a:'fold'});
+  r.aumentos.forEach((a) =>
+    criar('rz', `${a.pct}%${a.allin ? ' (all-in)' : ''}<br>${estado.apostaAtual === 0 ? 'Apostar' : 'Aumentar'}`, fmt(a.valor),
+      () => acoes.onAumentar && acoes.onAumentar(a.valor), {r:a.valor, allin:a.allin ? 1 : 0})
+  );
+  if (r.passar) {
+    criar('call', 'Passar', '', () => acoes.onPassar && acoes.onPassar(), {a:'pass'});
+  } else {
+    criar('call', r.callEhAllIn ? 'All-in' : 'Pagar', fmt(r.call),
+      () => acoes.onPagar && acoes.onPagar(r.call), {a:'call', amount:r.call});
+  }
+}
+
 function controls(){
-  const el=$('#ctl'),me=P[0];
+  const me=P[0], container=$('#ctl');
   const disabled=over||ended||me.out||me.folded||me.allIn||!(acting&&cur===0);
-  const toCall=Math.max(0,curBet-me.bet),max=me.chips+me.bet;
-  const canR=!disabled&&max>curBet&&P.some((p,i)=>i&&!p.folded&&!p.out&&!p.allIn);
-  const minTo=Math.min(curBet+minRaise,max);
-  const baseRaise=Math.min(max-1,Math.max(minTo,curBet+30));
-  const raiseValues=[60,80,100].map(v=>Math.min(max-1,Math.max(minTo,curBet+v)));
-  const uniqueRaises=raiseValues.filter((v,i,a)=>v>baseRaise&&v<max&&a.indexOf(v)===i);
-  const fmt=v=>Number(v||0).toLocaleString('pt-BR');
-  const picks=canR?'<div class="raise-picks">'+uniqueRaises.map((v,i)=>'<button class="sz" data-r="'+v+'"><small>'+[60,80,100][i]+'</small><b>'+fmt(v)+'</b></button>').join('')+'<button class="sz allin" data-a="allin"><small>STACK</small><b>All-in '+fmt(max)+'</b></button></div>':'';
-  const passDisabled=disabled||toCall>0;
-  const payDisabled=disabled||toCall===0||me.chips<=0;
-  el.innerHTML=picks+'<div class="row main-actions">'+
-    '<button class="ab" data-a="fold" '+(disabled?'disabled':'')+'>Desistir</button>'+
-    '<button class="ab" data-a="check" '+(passDisabled?'disabled':'')+'>Passar</button>'+
-    '<button class="ab" data-a="call" '+(payDisabled?'disabled':'')+'>Pagar<b>'+(toCall>0?fmt(Math.min(toCall,me.chips)):'—')+'</b></button>'+
-    '<button class="ab increase" data-a="increase" '+(!canR?'disabled':'')+'>Aumentar<b>'+(canR?fmt(baseRaise):'—')+'</b></button>'+
-    '</div>';
+  if(disabled){container.innerHTML='';return}
+  renderBotoes(container,{
+    pote:potTotal(),
+    apostaAtual:curBet,
+    minhaAposta:me.bet,
+    stack:me.chips,
+    ultimoAumento:minRaise,
+    bigBlind:BB
+  },{
+    onDesistir:()=>act(0,'fold'),
+    onPagar:valor=>act(0,'call',valor),
+    onPassar:()=>act(0,'call',0),
+    onAumentar:valor=>act(0,'raise',valor)
+  });
 }
 
 
@@ -509,11 +563,9 @@ $('#app').addEventListener('click',e=>{
   if(d.a==='slider'){showSlider=!showSlider;return controls()}
   if(!(acting&&cur===0))return;
   if(d.a==='fold')act(0,'fold');
-  else if(d.a==='call')act(0,'call');
-  else if(d.a==='check'){if(curBet===P[0].bet)act(0,'call');}
-  else if(d.a==='increase')act(0,'raise',Math.min(P[0].chips+P[0].bet-1,Math.max(curBet+minRaise,curBet+30)));
-  else if(d.a==='raise')act(0,'raise',+$('#rs').value);
-  else if(d.r)act(0,'raise',+d.r);
+  else if(d.a==='pass')act(0,'call',0);
+  else if(d.a==='call')act(0,'call',Number(d.amount||0));
+  else if(d.r)act(0,'raise',Number(d.r));
 });
 setInterval(()=>{if(P)tick()},1000);
 makeTextures();
