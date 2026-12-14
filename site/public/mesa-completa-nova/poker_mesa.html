@@ -73,7 +73,10 @@ body{display:flex;justify-content:center;font:12px/1.2 "Segoe UI",Roboto,system-
 @keyframes pop{from{transform:translateX(-50%) scale(.3);opacity:0}}
 .ov{position:absolute;inset:0;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:8}
 .ov h2{margin:0;font:700 26px Georgia,serif;color:var(--gold)}
-.ov .ab{flex:none;width:200px}
+.ov .ab{flex:none;width: min(42vw,180px)}
+.ov-actions{display:flex;justify-content:center;gap:8px;width:100%;padding:0 12px;box-sizing:border-box}
+.ov-actions .ab{width:auto;min-width:0;flex:1;max-width:180px;font-size:12px}
+.ov-actions .end-lobby{border-color:#8b7542;background:linear-gradient(#4b3c20,#292013)}
 #deal{position:absolute;left:50%;top:46%;width:calc(var(--w)*.4);height:calc(var(--w)*.56);margin-left:calc(var(--w)*-.2);border-radius:10px;background:var(--backS,#bbb);background-size:16px 16px;border:3px solid #eee;box-shadow:0 14px 24px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:5}
 #deal.go{animation:dl 1s ease-in-out}
 @keyframes dl{0%{opacity:0;transform:translateY(60px) rotate(-6deg) scale(.7)}25%{opacity:1;transform:rotate(-14deg)}70%{opacity:1;transform:rotate(-14deg)}100%{opacity:0;transform:translate(-70px,-130px) rotate(-20deg) scale(.3)}}
@@ -430,7 +433,7 @@ function render(){
   let h=[1,2,0].map(seat).join('');
   h+=P.map((p,i)=>p.bet?`<div class="bet b${i}"><i></i>${p.bet}</div>`:'').join('');
   h+=`<div id="pot">Pote total<b>${potTotal()}</b></div><div id="board">${board.map(card).join('')}</div>`;
-  if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: '+money(matchPrize)+'</div>':''}<button class="ab" data-a="again">Jogar de novo</button></div>`;
+  if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: '+money(matchPrize)+'</div>':''}<div class="ov-actions"><button class="ab" data-a="again">JOGAR NOVAMENTE</button><button class="ab end-lobby" data-a="lobby">VOLTAR PRO LOBBY</button></div></div>`;
   $('#stage').innerHTML=h;
   controls();tick();saveSession();
 }
