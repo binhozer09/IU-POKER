@@ -434,9 +434,11 @@ function render(){
 // Estado espelhado da rodada, sincronizado com o motor real.
 let estadoBotoes={pote:0,apostaAtual:0,minhaAposta:0,stack:0,ultimoAumento:0,bigBlind:0};
 function calcularBotoes(s){
- const stack=Math.max(0,Number(s.stack)||0),pote=Math.max(0,Number(s.pote)||0),apostaAtual=Math.max(0,Number(s.apostaAtual)||0),minha=Math.max(0,Number(s.minhaAposta)||0),bb=Math.max(0,Number(s.bigBlind)||0),ultimo=Math.max(0,Number(s.ultimoAumento)||0);
- const falta=Math.max(apostaAtual-minha,0),call=Math.min(falta,stack),allIn=stack+minha,minimo=apostaAtual+Math.max(ultimo,bb),poteDepoisDoCall=pote+call,podeAumentar=stack>falta;
- const aumentos=[[100,1],[75,.75],[50,.5],[33,.33]].map(([pct,f])=>{let valor=Math.round(apostaAtual+f*poteDepoisDoCall);if(valor<minimo)valor=minimo;return{pct,valor,valido:podeAumentar&&valor<allIn}});
+ const stack=Math.max(0,Number(s.stack)||0),pote=Math.max(0,Number(s.pote)||0),apostaAtual=Math.max(0,Number(s.apostaAtual)||0),minha=Math.max(0,Number(s.minhaAposta)||0);
+ const falta=Math.max(apostaAtual-minha,0),call=Math.min(falta,stack),allIn=stack+minha,poteDepoisDoCall=pote+call,podeAumentar=stack>falta;
+ // Cada percentual calcula o total-alvo sobre o pote real (incluindo o call),
+ // sem forçar o valor até o blind ou até o último aumento.
+ const aumentos=[[100,1],[75,.75],[50,.5],[33,.33]].map(([pct,f])=>{const valor=Math.round(apostaAtual+f*poteDepoisDoCall);return{pct,valor,valido:podeAumentar&&valor>apostaAtual&&valor>minha&&valor<allIn}});
  return{call,passar:falta===0,callEhAllIn:falta>0&&falta>=stack,allIn,podeAumentar,aumentos};
 }
 const fmt=n=>Number(n||0).toLocaleString('en-US');
@@ -470,12 +472,12 @@ function controls(){
 }
 function testarBotoes(){
  let r=calcularBotoes({pote:15,apostaAtual:10,minhaAposta:0,stack:500,ultimoAumento:10,bigBlind:10});
- console.assert(r.call===10,'Pagar deve ser 10');console.assert(r.aumentos.map(a=>a.valor).join()==='35,29,23,20','Aumentos 35,29,23,20');console.assert(r.allIn===500,'All-in 500');console.assert(r.aumentos.every(a=>a.valido),'Nenhum aumento pode ser all-in');
- r=calcularBotoes({pote:25,apostaAtual:20,minhaAposta:0,stack:500,ultimoAumento:20,bigBlind:10});console.assert(r.call===20,'Pagar deve ser 20');console.assert(r.aumentos[3].valor===40,'Mínimo deve ser 40');
+ console.assert(r.call===10,'Pagar deve ser 10');console.assert(r.aumentos.map(a=>a.valor).join()==='35,29,23,18','Aumentos 35,29,23,20');console.assert(r.allIn===500,'All-in 500');console.assert(r.aumentos.every(a=>a.valido),'Nenhum aumento pode ser all-in');
+ r=calcularBotoes({pote:25,apostaAtual:20,minhaAposta:0,stack:500,ultimoAumento:20,bigBlind:10});console.assert(r.call===20,'Pagar deve ser 20');console.assert(r.aumentos[3].valor===33,'33% calculado pelo pote sem forçar blind');
  r=calcularBotoes({pote:20,apostaAtual:0,minhaAposta:0,stack:500,ultimoAumento:0,bigBlind:10});console.assert(r.passar===true,'Deve aparecer Passar');
  r=calcularBotoes({pote:900,apostaAtual:800,minhaAposta:0,stack:500,ultimoAumento:400,bigBlind:10});console.assert(r.call===500&&r.callEhAllIn,'Pagar vira All-in 500');
- let e={pote:25,apostaAtual:10,minhaAposta:10,stack:490,ultimoAumento:10,bigBlind:10};registrarAumento(e,40,30);r=calcularBotoes(e);console.assert(e.apostaAtual===40&&e.ultimoAumento===30,'Estado atualizado');console.assert(r.call===30,'Pagar deve ser 30');console.assert(r.aumentos[3].valor===70,'Mínimo deve ser 70');
- r=calcularBotoes({pote:2300,apostaAtual:900,minhaAposta:100,stack:4700,ultimoAumento:700,bigBlind:200});console.assert(r.call===800,'Pagar 800');console.assert(r.aumentos.map(a=>a.valor).join()==='4000,3225,2450,1923','Valores do print');
+ let e={pote:25,apostaAtual:10,minhaAposta:10,stack:490,ultimoAumento:10,bigBlind:10};registrarAumento(e,40,30);r=calcularBotoes(e);console.assert(e.apostaAtual===40&&e.ultimoAumento===30,'Estado atualizado');console.assert(r.call===30,'Pagar deve ser 30');console.assert(r.aumentos[3].valor===63,'33% calculado pelo pote atualizado');
+ r=calcularBotoes({pote:2300,apostaAtual:900,minhaAposta:100,stack:4700,ultimoAumento:700,bigBlind:200});console.assert(r.call===800,'Pagar 800');console.assert(r.aumentos.map(a=>a.valor).join()==='4800,3825,2850,2058','Percentuais calculados pelo pote');
 }
 testarBotoes();
 
