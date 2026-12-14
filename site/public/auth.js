@@ -156,7 +156,7 @@
       if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível consultar o saque.');
       if (data.status === 'DONE') {
         if (status && !options.silent) status.textContent = 'Saque de ' + Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' confirmado pelo Asaas.';
-        if (options.notify) showWithdrawalSuccess(data);
+        if (options.notify) showWithdrawalSuccess(data, user);
       } else if (data.status === 'FAILED' || data.status === 'CANCELLED') {
         if (status && !options.silent) status.textContent = 'O Asaas não concluiu o saque. O estorno foi processado na carteira. ' + (data.failReason || '');
       } else if (data.status === 'PROCESSING') {
@@ -173,17 +173,27 @@
   }
 
   let withdrawalToastTimer = null;
-  function showWithdrawalSuccess(data) {
-    const id = String(data.withdrawalId || '');
+  function showWithdrawalSuccess(data, user) {
+    const id = String(data.withdrawalId || data.id || '');
     if (!id) return;
-    const key = 'iuPokerWithdrawalSuccess:' + String(window.iuPokerAuthUserId || 'account');
-    try {
-      if (localStorage.getItem(key) === id) return;
-      localStorage.setItem(key, id);
-    } catch (_) {}
+    const userId = String(user?.id || window.iuPokerAuthUserId || '');
+    if (!userId) return;
+    const key = 'iuPokerWithdrawalSuccess:v2:' + userId;
+    const legacyKey = 'iuPokerWithdrawalSuccess:' + userId;
     const toast = $('iu-withdraw-success-toast');
     const value = $('iu-withdraw-success-value');
     if (!toast || !value) return;
+    try {
+      const seen = JSON.parse(localStorage.getItem(key) || '[]');
+      if (Array.isArray(seen) && seen.includes(id)) return;
+      if (localStorage.getItem(legacyKey) === id) {
+        localStorage.setItem(key, JSON.stringify([id]));
+        return;
+      }
+      const updated = Array.isArray(seen) ? seen.filter(Boolean) : [];
+      updated.push(id);
+      localStorage.setItem(key, JSON.stringify(updated.slice(-100)));
+    } catch (_) {}
     value.textContent = Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     toast.hidden = false;
     toast.classList.remove('show');
