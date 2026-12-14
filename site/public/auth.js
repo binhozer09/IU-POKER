@@ -357,7 +357,6 @@
     window.iuPokerWalletBalance = null;
     const headerBalance = document.getElementById('iu-real-balance');
     if (headerBalance) headerBalance.textContent = '...';
-    try { localStorage.setItem('iuPokerAccountMode', 'real'); } catch (_) {}
     document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
     const modal = $('profile-modal');
     if (modal) { modal.classList.remove('auth-gate'); modal.classList.remove('active'); }
