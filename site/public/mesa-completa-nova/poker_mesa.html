@@ -175,7 +175,7 @@ const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400
 const $=s=>document.querySelector(s),R=v=>RANKS[v]==='T'?'10':RANKS[v];
 let P,deck,board,dealer,phase,cur,curBet,minRaise,acting,reveal,ended,over,place,lvl,t0,lvEnd,pre,winner,SB=10,BB=20,gen=0,turnId=0,showBets=true,showSlider=false;
 let matchPrize=0,matchBuyIn=1,matchAccountMode='demo';
-const money=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=v=>matchAccountMode==='real'?'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):Number(v||0).toLocaleString('pt-BR')+' fichas';
 function applyMatchPrize(data){
  if(!data||data.type!=='IU_POKER_SET_PRIZE')return;
  const amount=Number(data.prize_amount),entry=Number(data.buy_in);
