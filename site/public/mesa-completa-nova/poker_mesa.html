@@ -128,6 +128,20 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #ctl .col .sz.allin b{font-size:13px;margin-top:1px;color:#ff7777}
 @media(max-height:650px){#ctl .col{bottom:calc(64px + env(safe-area-inset-bottom,0px));gap:3px}#ctl .col .sz{height:44px;min-height:44px;padding:3px 5px}#ctl .col .sz b{margin-top:2px}#ctl .row .ab{height:48px}}
 </style>
+<style id="iu-bet-controls-four-actions">
+#ctl .row.main-actions{left:3%;right:3%;width:94%;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;z-index:5}
+#ctl .row.main-actions .ab{min-width:0;width:100%;height:58px;padding:3px 2px;border-radius:7px;font-size:clamp(11px,3.1vw,14px);white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#ctl .row.main-actions .ab b{font-size:clamp(13px,3.6vw,17px);line-height:1.05}
+#ctl .row.main-actions .ab.increase{border-color:#c7a44b;color:#f4d477;background:linear-gradient(180deg,#51421f,#241d10)}
+#ctl .row.main-actions .ab:disabled{opacity:.48}
+#ctl .raise-picks{position:absolute;right:3%;bottom:calc(74px + env(safe-area-inset-bottom,0px));width:23%;display:flex;flex-direction:column;gap:4px;z-index:5}
+#ctl .raise-picks .sz{height:37px;min-height:37px;padding:2px 4px;border-radius:6px;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px}
+#ctl .raise-picks .sz small{float:none;margin:0;font-size:10px;padding:2px 3px}
+#ctl .raise-picks .sz b{font-size:14px;margin:0;color:var(--gold)}
+#ctl .raise-picks .sz.allin{height:30px;min-height:30px;border-color:#9b4545}
+#ctl .raise-picks .sz.allin b{font-size:11px;color:#ff8585}
+@media(max-height:650px){#ctl .row.main-actions .ab{height:49px}#ctl .raise-picks{bottom:calc(62px + env(safe-area-inset-bottom,0px));gap:2px}#ctl .raise-picks .sz{height:31px;min-height:31px}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -409,24 +423,23 @@ function render(){
 
 function controls(){
   const el=$('#ctl'),me=P[0];
-  if(over||ended||me.out||me.folded||me.allIn){el.innerHTML='';return}
-  if(!(acting&&cur===0)){el.innerHTML=`<div class="row"><button class="ab" data-a="pcf">Desistir</button><button class="ab" data-a="pck">Passar</button></div>`;return}
-  const toCall=Math.max(0,curBet-me.bet),max=me.chips+me.bet,pot=potTotal();
-  const canR=max>curBet&&P.some((p,i)=>i&&!p.folded&&!p.out&&!p.allIn);
+  const disabled=over||ended||me.out||me.folded||me.allIn||!(acting&&cur===0);
+  const toCall=Math.max(0,curBet-me.bet),max=me.chips+me.bet;
+  const canR=!disabled&&max>curBet&&P.some((p,i)=>i&&!p.folded&&!p.out&&!p.allIn);
   const minTo=Math.min(curBet+minRaise,max);
-  let h=`<div class="row"><button class="ab" data-a="fold">Desistir</button><button class="ab" data-a="call">${toCall>0?'Pagar<b>'+Math.min(toCall,me.chips).toLocaleString('pt-BR')+'</b>':'Passar'}</button></div>`;
-  if(canR){
-    const base=Math.max(1,pot+toCall);
-    const candidates=[
-      {label:'Mínimo',pct:null,v:minTo},
-      ...[.33,.5,.75,1].map(pct=>({label:Math.round(pct*100)+'%',pct,v:Math.min(max-1,Math.max(minTo,Math.ceil((curBet+base*pct)/5)*5))}))
-    ];
-    const presets=candidates.filter((x,i,arr)=>x.v>curBet&&x.v<max&&arr.findIndex(y=>y.v===x.v)===i);
-    h+=`<div class="col">`;
-    h+=presets.map(x=>`<button class="sz" data-r="${x.v}"><small>${x.label}</small><span>${curBet>0?'Aumentar':'Apostar'}</span><b>${x.v.toLocaleString('pt-BR')}</b></button>`).join('');
-    h+=`<button class="sz allin" data-a="allin"><small>STACK</small><span>All-in</span><b>${max.toLocaleString('pt-BR')}</b></button></div>`;
-  }
-  el.innerHTML=h;
+  const baseRaise=Math.min(max-1,Math.max(minTo,curBet+30));
+  const raiseValues=[60,80,100].map(v=>Math.min(max-1,Math.max(minTo,curBet+v)));
+  const uniqueRaises=raiseValues.filter((v,i,a)=>v>baseRaise&&v<max&&a.indexOf(v)===i);
+  const fmt=v=>Number(v||0).toLocaleString('pt-BR');
+  const picks=canR?'<div class="raise-picks">'+uniqueRaises.map((v,i)=>'<button class="sz" data-r="'+v+'"><small>'+[60,80,100][i]+'</small><b>'+fmt(v)+'</b></button>').join('')+'<button class="sz allin" data-a="allin"><small>STACK</small><b>All-in '+fmt(max)+'</b></button></div>':'';
+  const passDisabled=disabled||toCall>0;
+  const payDisabled=disabled||toCall===0||me.chips<=0;
+  el.innerHTML=picks+'<div class="row main-actions">'+
+    '<button class="ab" data-a="fold" '+(disabled?'disabled':'')+'>Desistir</button>'+
+    '<button class="ab" data-a="check" '+(passDisabled?'disabled':'')+'>Passar</button>'+
+    '<button class="ab" data-a="call" '+(payDisabled?'disabled':'')+'>Pagar<b>'+(toCall>0?fmt(Math.min(toCall,me.chips)):'—')+'</b></button>'+
+    '<button class="ab increase" data-a="increase" '+(!canR?'disabled':'')+'>Aumentar<b>'+(canR?fmt(baseRaise):'—')+'</b></button>'+
+    '</div>';
 }
 
 
@@ -497,6 +510,8 @@ $('#app').addEventListener('click',e=>{
   if(!(acting&&cur===0))return;
   if(d.a==='fold')act(0,'fold');
   else if(d.a==='call')act(0,'call');
+  else if(d.a==='check'){if(curBet===P[0].bet)act(0,'call');}
+  else if(d.a==='increase')act(0,'raise',Math.min(P[0].chips+P[0].bet-1,Math.max(curBet+minRaise,curBet+30)));
   else if(d.a==='raise')act(0,'raise',+$('#rs').value);
   else if(d.r)act(0,'raise',+d.r);
 });
