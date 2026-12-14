@@ -440,7 +440,7 @@ function calcularBotoes(s){
  return{call,passar:falta===0,callEhAllIn:falta>0&&falta>=stack,allIn,podeAumentar,aumentos};
 }
 const fmt=n=>Number(n||0).toLocaleString('en-US');
-function sincronizarEstadoBotoes(){if(!Array.isArray(P)||!P[0])return estadoBotoes;estadoBotoes.pote=potTotal();estadoBotoes.apostaAtual=Math.max(0,Number(curBet)||0);estadoBotoes.minhaAposta=Math.max(0,Number(P[0].bet)||0);estadoBotoes.stack=Math.max(0,Number(P[0].chips)||0);estadoBotoes.ultimoAumento=Math.max(0,Number(minRaise)||0);estadoBotoes.bigBlind=Math.max(0,Number(BB)||0);return estadoBotoes}
+function sincronizarEstadoBotoes(){if(!Array.isArray(P)||!P[0])return estadoBotoes;estadoBotoes.pote=potTotal();estadoBotoes.apostaAtual=Math.max(0,Number(curBet)||0);estadoBotoes.minhaAposta=Math.max(0,Number(P[0].bet)||0);estadoBotoes.stack=Math.max(0,Number(P[0].chips)||0);estadoBotoes.ultimoAumento=Number(curBet)>0?Math.max(0,Number(minRaise)||0):0;estadoBotoes.bigBlind=Math.max(0,Number(BB)||0);return estadoBotoes}
 function registrarAumento(e,novoTotal,fichas){e.ultimoAumento=Math.max(0,Number(novoTotal)-Number(e.apostaAtual));e.apostaAtual=Number(novoTotal);e.pote+=Number(fichas)||0;return e}
 function registrarCall(e,fichas){e.pote+=Number(fichas)||0;return e}
 function aplicarMinhaAcao(e,total){const t=Number(total)||0,f=t-Number(e.minhaAposta||0);e.stack-=f;e.pote+=f;e.minhaAposta=t;if(t>e.apostaAtual){e.ultimoAumento=t-e.apostaAtual;e.apostaAtual=t}return e}
