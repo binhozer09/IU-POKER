@@ -2214,7 +2214,7 @@ function lobby(){
    const sel=selectedBuy===b&&selectedMode===m;
    const prizeText=fmt$(b*10000);
    const online=Math.max(18,Math.round(307*Math.pow(.68,levels.indexOf(b))*(m===3?1:.78)));
-   return `<div class="game-card type-${m}max ${sel?'selected':''}" onclick="selectLevel(${b},${m})"><div class="mode-tag mode-real">CONTA REAL · ACESSO EM VALIDAÇÃO</div><div class="info-badge" onclick="event.stopPropagation();alert('${m}-Max · Buy-in ${fmt$(b)}')">i</div><div class="mine-structure"><div class="mine-top">${m} Max</div><div class="buyin-banner">Buy-in <strong>${fmt$(b)}</strong></div><div class="mine-body"><span class="win-label">Ganhe até</span><span class="prize-amount">${prizeText}</span><div class="players-count">♟ ${online} jogadores</div></div></div><div class="check-badge">✓</div></div>`;
+   return `<div class="game-card type-${m}max ${sel?'selected':''}" onclick="selectLevel(${b},${m})"><div class="info-badge" onclick="event.stopPropagation();alert('${m}-Max · Buy-in ${fmt$(b)}')">i</div><div class="mine-structure"><div class="mine-top">${m} Max</div><div class="buyin-banner">Buy-in <strong>${fmt$(b)}</strong></div><div class="mine-body"><span class="win-label">Ganhe até</span><span class="prize-amount">${prizeText}</span><div class="players-count">♟ ${online} jogadores</div></div></div><div class="check-badge">✓</div></div>`;
   })).join('');
  }
  document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
