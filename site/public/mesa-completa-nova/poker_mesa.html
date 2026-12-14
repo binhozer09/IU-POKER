@@ -412,7 +412,17 @@ function showdown(){
     w.forEach((p,k)=>{p.chips+=share+(k===0?pot-share*w.length:0);won[P.indexOf(p)]=1});
   });
   winner=Object.keys(won).map(Number);
-  render();later(newHand,3800);
+  // Encerra a partida imediatamente após distribuir o pote, sem esperar outra mão.
+  const remaining=P.map((p,i)=>({p,i})).filter(x=>x.p.chips>0);
+  if(P[0].chips<=0){
+    over='lose';
+    place=1+remaining.filter(x=>x.i!==0).length;
+  }else if(remaining.length===1&&remaining[0].i===0){
+    over='win';
+    place=1;
+  }
+  render();
+  if(!over)later(newHand,3800);
 }
 
 function card(c){return `<div class="c ${c.s===1||c.s===2?'r':''}">${R(c.r)}<span>${SUITS[c.s]}</span></div>`}
