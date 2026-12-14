@@ -2083,7 +2083,7 @@ function profileWalletNotice(type){alert('A área de '+type+' já está no perfi
 
 const LV=[[1,2],[2,4],[3,6],[5,10],[10,20],[15,30],[25,50],[40,80],[60,120],[100,200]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
-const WS=[3,6,3,12,6,3,6,0],WT={3:50,6:49.6666666,12:.3333333,0:.0000001};
+const WS=[3,6,9,12,0],WT={3:1,6:1,9:1/20,12:1/100,0:1/1000000};
 const DEMO_WHEEL_VALUES=[500,1000,2000,3000,6000,10000];
 const fmtChips=n=>Number(n||0).toLocaleString('pt-BR')+' fichas';
 const T={
@@ -2356,7 +2356,7 @@ async function iuPokerShowRealWheel(state){
  if(sector<0){iuPokerApplyServerState(state);return}
  void w.getBoundingClientRect();
  w.style.transition='transform 4.8s cubic-bezier(.15,.7,.1,1)';
- w.style.transform=`rotate(${360*6-sector*45}deg)`;
+ w.style.transform=`rotate(${360*6-sector*(360/WS.length)}deg)`;
  await new Promise(resolve=>setTimeout(resolve,5100));
  $('wr').textContent=T[L].prz+' '+fmt$(prize);
  await new Promise(resolve=>setTimeout(resolve,900));
