@@ -328,7 +328,7 @@ function step(){
   if(cur===0&&pre){const tc=curBet-P[0].bet,k=pre;pre=null;if(k==='cf')return act(0,tc>0?'fold':'call');if(k==='ck'&&tc===0)return act(0,'call')}
   acting=true;render();
   if(cur===0)later(()=>{if(turnId===id&&acting&&cur===0)act(0,curBet-P[0].bet>0?'fold':'call')},25000);
-  else later(()=>{if(turnId===id)botAct(cur)},P[0].folded?350:10000);
+  else later(()=>{if(turnId===id)botAct(cur)},P[0].folded?350:5000);
 }
 
 function endRound(){
