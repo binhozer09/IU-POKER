@@ -309,11 +309,16 @@ window.addEventListener('message',event=>{
  }
 });
 
-let lastStartedMatchId='';
+let lastStartedMatchId='',prizeResultSent=false;
+function notifyTournamentResult(){
+ if(matchAccountMode!=='demo'||over!=='win'||prizeResultSent||!lastStartedMatchId||!(matchPrize>0))return;
+ prizeResultSent=true;
+ if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_DEMO_PRIZE_WON',match_id:lastStartedMatchId,amount:matchPrize},location.origin);
+}
 function restartTableForMatch(matchId){
  const id=String(matchId||'');
  if(id&&id===lastStartedMatchId)return;
- lastStartedMatchId=id;
+ lastStartedMatchId=id;prizeResultSent=false;
  gen++;
  P=[['Você',''],['Falcão_07',AV[0]],['Corvo_21',AV[1]]].map(([n,a],i)=>({name:n,av:a,chips:300,hand:[],folded:false,out:false,allIn:false,bet:0,total:0,acted:false,tag:'',ag:i?0.8+Math.random()*.5:1}));
  dealer=Math.floor(Math.random()*3);lvl=0;t0=Date.now();lvEnd=t0+120000;over=null;ended=false;tableClosed=false;showBets=true;showSlider=false;
@@ -415,7 +420,7 @@ function newHand(){
   ended=false;acting=false;reveal=false;winner=null;pre=null;board=[];
   const alive=P.filter(p=>!p.out).length;
   if(P[0].out){over='lose';place=alive+1;return render()}
-  if(alive===1){over='win';return render()}
+  if(alive===1){over='win';place=1;notifyTournamentResult();return render()}
   while(Date.now()>=lvEnd&&lvl<LV.length-1){lvl++;lvEnd+=120000}
   SB=LV[lvl][0];BB=LV[lvl][1];
   deck=newDeck();phase=0;
@@ -534,6 +539,7 @@ function showdown(){
     over='win';
     place=1;
   }
+  if(over==='win')notifyTournamentResult();
   render();
   if(!over)later(newHand,3800);
 }
