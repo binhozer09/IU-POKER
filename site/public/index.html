@@ -2818,7 +2818,6 @@ function startDemo(tableSize){
  spin(selectedBuy)
 }
 function lobbyMainAction(){if(accountMode==='real'){startSelected();return}startDemo()}
-function openRealMode(){accountMode='real';try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}updateAccountHeader();lobby()}
 function setMode(m){mode=m;selectedMode=m;lobby()}
 function lobbyInfo(kind,el){
  if(el){document.querySelectorAll('.lobby-tab').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
