@@ -258,6 +258,7 @@ function applyMatchPrize(data){
  const amount=Number(data.prize_amount),entry=Number(data.buy_in),second=Number(data.second_place_amount||0),size=Number(data.table_size||3);
  if(!Number.isFinite(amount)||amount<0||!Number.isFinite(entry)||entry<=0)return;
  matchPrize=amount;matchBuyIn=entry;matchSecondPlacePrize=Number.isFinite(second)&&second>0?second:0;matchTableSize=size;matchAccountMode=data.account_mode==='real'?'real':'demo';
+ try{localStorage.setItem('iuPokerActiveTablePrizeConfig',JSON.stringify({match_id:String(data.match_id||''),prize_amount:amount,buy_in:entry,second_place_amount:matchSecondPlacePrize,table_size:size,account_mode:matchAccountMode,updated_at:Date.now()}))}catch(e){}
  const el=$('#wm');
  if(el){
   if(matchAccountMode==='real'&&matchTableSize===6&&matchSecondPlacePrize>0){
@@ -269,6 +270,7 @@ function applyMatchPrize(data){
   }
  }
  const tip=$('#tip');if(tip)tip.textContent=matchAccountMode==='real'?(matchTableSize===6?'Mesa real · Prêmio para 1º e cashback para 2º':'Mesa de saldo real · Prêmio confirmado pela roleta'):'Mesa demo · Prêmio definido pela roleta';
+ if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_PRIZE_APPLIED',prize_amount:matchPrize,account_mode:matchAccountMode},location.origin);
 }
 window.addEventListener('message',event=>{if(event.origin===location.origin)applyMatchPrize(event.data)});
 function later(f,ms){const g=gen;setTimeout(()=>{if(g===gen)f()},ms)}
@@ -736,6 +738,10 @@ $('#app').addEventListener('click',e=>{
 });
 setInterval(()=>{if(P)tick()},1000);
 makeTextures();
+try{
+ const savedPrize=JSON.parse(localStorage.getItem('iuPokerActiveTablePrizeConfig')||'null');
+ if(savedPrize&&Number(savedPrize.prize_amount)>0)applyMatchPrize({...savedPrize,type:'IU_POKER_SET_PRIZE'});
+}catch(e){console.warn('Não foi possível restaurar o prêmio da mesa.',e)}
 if(restoreSession()){
  render();
  // Dentro do lobby, a miniatura continua mostrando a mesa; o recolhimento é controlado pelo pai.
