@@ -2168,14 +2168,30 @@ function show(id) {
  });
 }
 function iuPokerMinimizeTable(){
- if(cur!=='game'&&cur!=='gameOld')return;
+ if(cur!=='game'&&cur!=='gameOld'&&!iuPokerTableMinimized)return;
  iuPokerTableMinimized=true;
+ try{localStorage.setItem('iuPokerTableShouldFloat','1')}catch(e){}
  show('lobby');
 }
 function iuPokerRestoreTable(){
  iuPokerTableMinimized=false;
+ try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
  show('game');
 }
+function iuPokerCheckSavedIframeTable(){
+ const frame=document.querySelector('#gameOld iframe');
+ if(!frame?.contentWindow)return;
+ try{frame.contentWindow.postMessage({type:'IU_POKER_CHECK_SAVED_TABLE'},location.origin)}catch(e){}
+}
+function iuPokerRememberTableOnExit(){
+ if(cur==='game'||cur==='gameOld'||iuPokerTableMinimized){
+  try{localStorage.setItem('iuPokerTableShouldFloat','1')}catch(e){}
+ }
+}
+window.addEventListener('pagehide',iuPokerRememberTableOnExit);
+window.addEventListener('beforeunload',iuPokerRememberTableOnExit);
+window.addEventListener('pageshow',()=>{setTimeout(iuPokerCheckSavedIframeTable,250);setTimeout(iuPokerCheckSavedIframeTable,1000)});
+
 let iuPokerForfeitBusy=false;
 async function iuPokerCloseTable(){
  if(iuPokerForfeitBusy)return;
@@ -2194,6 +2210,10 @@ async function iuPokerCloseTable(){
   }else{
    G=null;S=null;
   }
+  const frame=document.querySelector('#gameOld iframe');
+  if(frame?.contentWindow)frame.contentWindow.postMessage({type:'IU_POKER_CLOSE_TABLE_ACK'},location.origin);
+  try{localStorage.removeItem('iuPokerTableShouldFloat');localStorage.removeItem('iuPokerActiveDemoMatchId');localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){}
+  iuPokerDemoMatchId=null;
   iuPokerTableMinimized=false;
   lobby();
  }catch(e){
@@ -2206,7 +2226,18 @@ window.addEventListener('message',event=>{
  if(event.data.type==='IU_POKER_MINIMIZE_TABLE'){iuPokerMinimizeTable();return}
  if(event.data.type==='IU_POKER_RESTORE_TABLE'){iuPokerRestoreTable();return}
  if(event.data.type==='IU_POKER_CLOSE_TABLE_CONFIRMED'||event.data.type==='IU_POKER_CLOSE_TABLE'){iuPokerCloseTable();return}
- if(event.data.type==='IU_POKER_SAVED_TABLE_STATUS'&&event.data.active&&!IU_POKER_POPUP_MODE){iuPokerTableMinimized=true;show('lobby')}
+ if(event.data.type==='IU_POKER_SAVED_TABLE_STATUS'&&!IU_POKER_POPUP_MODE){
+  if(event.data.active){
+   try{localStorage.setItem('iuPokerTableShouldFloat','1')}catch(e){}
+   iuPokerTableMinimized=true;show('lobby');
+   if(accountMode==='real'){
+    let id='';try{id=localStorage.getItem(IU_POKER_MATCH_KEY)||''}catch(e){}
+    if(id&&!iuPokerServerBusy){iuPokerRealMatchId=id;iuPokerServerRequest('state',{match_id:id}).then(r=>{if(r?.state&&!r.state.completed){iuPokerApplyServerState(r.state);iuPokerTableMinimized=true;show('lobby')}}).catch(e=>console.warn('[IU POKER] Retomada da partida:',e.message||e))}
+   }
+  }else{
+   try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
+  }
+ }
 });
 /* ---------- LOBBY + WHEEL ---------- */
 let selectedBuy=1,selectedMode=3;
@@ -2669,6 +2700,12 @@ function renderOld(){
 renderProfile();
 updateAccountHeader();
 lobby();
+const iuSavedTableFrame=document.querySelector('#gameOld iframe');
+if(iuSavedTableFrame){
+ iuSavedTableFrame.addEventListener('load',()=>{iuPokerCheckSavedIframeTable();setTimeout(iuPokerCheckSavedIframeTable,700)});
+ setTimeout(iuPokerCheckSavedIframeTable,300);
+ setTimeout(iuPokerCheckSavedIframeTable,1200);
+}
 iuPokerStartPopupMode();
 
 </script>
