@@ -25,8 +25,14 @@ body{display:flex;justify-content:center;font:12px/1.2 "Segoe UI",Roboto,system-
 #wheelWrap{position:relative;width:min(78vw,330px)}
 #wheelResult{min-height:30px;color:#f5d16b;font-size:22px;font-weight:900;text-align:center}
 
-#tbl{position:absolute;left:-24%;right:-24%;top:25%;height:62%;border-radius:50%/40%;background:linear-gradient(180deg,rgba(255,235,200,.22),rgba(0,0,0,.4)),var(--wood,#5a3a22);box-shadow:0 24px 40px rgba(0,0,0,.65),inset 0 2px 3px rgba(255,220,170,.45)}
-#tbl::before{content:"";position:absolute;inset:calc(var(--w)*.045);border-radius:50%/38%;background:radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.12),rgba(0,0,0,.55) 92%),var(--felt,#46643a);box-shadow:inset 0 0 calc(var(--w)*.08) rgba(0,0,0,.75),0 0 0 2px rgba(0,0,0,.5)}
+.mesa-poker{position:absolute;inset:0;width:100%;max-width:440px;height:100%;max-height:100%;margin:0 auto;overflow:hidden;z-index:2;isolation:isolate}
+.mesa-rail{position:absolute;z-index:0;left:0;right:0;top:6%;bottom:5%;border-radius:50%;background:var(--wood,linear-gradient(150deg,#6a4026,#2b170a 55%,#573420)),linear-gradient(150deg,#6a4026,#2b170a 55%,#573420);box-shadow:0 16px 36px #000,inset 0 2px 3px rgba(255,255,255,.3),inset 0 -3px 6px #000}
+.mesa-leather{position:absolute;z-index:1;left:2.2%;right:2.2%;top:8.4%;bottom:7.4%;border-radius:50%;background:var(--leather,linear-gradient(170deg,#3b2a22,#150e0b 60%,#2a1d17)),linear-gradient(170deg,#3b2a22,#150e0b 60%,#2a1d17);background-blend-mode:soft-light,normal;box-shadow:inset 0 7px 9px rgba(255,255,255,.2),inset 0 -9px 12px rgba(0,0,0,.7),0 3px 6px #000}
+.mesa-leather::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px dashed rgba(255,235,200,.28)}
+.mesa-felt{position:absolute;z-index:2;left:5.6%;right:5.6%;top:10.8%;bottom:9.8%;border-radius:50%;box-shadow:inset 0 0 34px 9px rgba(0,0,0,.75),inset 0 4px 7px rgba(0,0,0,.85),inset 0 -2px 3px rgba(255,255,255,.1);background:var(--felt,linear-gradient(180deg,#2f9a52,#0e4023)),var(--grain,none),radial-gradient(ellipse at 50% 40%,#2f9a52 0%,#1c6e38 55%,#0e4023 100%);background-blend-mode:soft-light,overlay,normal}
+.mesa-felt::before{content:"";position:absolute;inset:7%;border-radius:50%;border:2px solid rgba(255,255,255,.10)}
+.mesa-light{position:absolute;z-index:3;left:1%;right:1%;top:7%;bottom:6%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 32%,rgba(255,255,225,.38) 0%,rgba(255,255,225,0) 55%),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.35) 100%);mix-blend-mode:soft-light}
+#tip,#wm,#bl,#clk,#stage,#deal,#ctl{z-index:4}#deal{z-index:5}#ctl{z-index:6}
 #tip{position:absolute;top:36.5%;left:0;right:0;text-align:center;font-size:9px;color:rgba(255,255,255,.4)}
 #wm{position:absolute;top:38%;left:0;right:0;text-align:center;font-size:calc(var(--w)*.14);font-weight:700;line-height:1.25;color:rgba(255,255,255,.16);pointer-events:none}#wm.two-prizes{font-size:calc(var(--w)*.075);line-height:1.35}
 #bl{position:absolute;top:53%;left:0;right:0;text-align:center;font-size:10px;color:rgba(255,255,255,.4)}
@@ -61,7 +67,9 @@ body{display:flex;justify-content:center;font:12px/1.2 "Segoe UI",Roboto,system-
 .hp{display:inline-block;background:#2a5d9f;border-radius:8px;font-size:10px;padding:1px 7px;margin-top:3px}
 .dl{position:absolute;right:-6px;bottom:26px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#222;font-size:10px;line-height:18px;font-weight:700}
 .bet{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px}
-.bet i{width:12px;height:12px;border-radius:50%;background:#d22;border:2px solid rgba(255,255,255,.35)}
+.bet .ficha{width:22px;height:22px;flex:0 0 22px;border:0}
+.ficha{--c:#2a6fd6;width:22px;height:22px;border-radius:50%;display:inline-block;background:radial-gradient(circle,var(--c) 0 44%,#f3f3f3 45% 52%,transparent 53%),repeating-conic-gradient(#f3f3f3 0 14deg,var(--c) 14deg 45deg);box-shadow:0 2px 0 #1a3f80,0 4px 0 #f3f3f3,0 5px 0 #1a3f80,0 8px 5px rgba(0,0,0,.6)}
+.ficha.roxa{--c:#6b2bd1;box-shadow:0 2px 0 #3d1680,0 4px 0 #f3f3f3,0 5px 0 #3d1680,0 8px 5px rgba(0,0,0,.6)}
 .b1{left:24%;top:27%}.b2{right:24%;top:27%}.b0{left:42%;top:60%}
 #pot{position:absolute;left:50%;top:31%;transform:translateX(-50%);background:rgba(15,15,15,.88);border-radius:12px;padding:2px 14px;text-align:center;font-size:10px}
 #pot b{display:block;color:var(--gold);font-size:13px}
@@ -174,14 +182,19 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
  </svg></div>
  <div id="wheelResult">A roleta vai definir o prêmio desta partida...</div>
 </div>
-  <div id="tbl"></div>
-  <div id="tip">Mesa de Dinheiro Fictício</div>
-  <div id="wm">Prêmio: aguardando roleta</div>
-  <div id="bl"></div>
-  <div id="clk">00:00</div>
-  <div id="stage"></div>
-  <div id="deal"></div>
-  <div id="ctl"></div>
+  <div class="mesa-poker" id="mesaPoker">
+    <div class="mesa-rail"></div>
+    <div class="mesa-leather"></div>
+    <div class="mesa-felt"></div>
+    <div class="mesa-light"></div>
+    <div id="tip">Mesa de Dinheiro Fictício</div>
+    <div id="wm">Prêmio: aguardando roleta</div>
+    <div id="bl"></div>
+    <div id="clk">00:00</div>
+    <div id="stage"></div>
+    <div id="deal"></div>
+    <div id="ctl"></div>
+  </div>
 </div>
 
 <script>
@@ -267,6 +280,18 @@ if(window.parent!==window)document.addEventListener('pointerdown',()=>{
  if(window.innerWidth<200&&window.innerHeight<300)window.parent.postMessage({type:'IU_POKER_RESTORE_TABLE'},location.origin);
 },{capture:true});
 
+
+function aplicarTexturasMesa() {
+  const U = (s) => 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")';
+  const luz = (id, freq, oct, relevo, cor, seed) =>
+    "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='"+id+"' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='"+freq+"' numOctaves='"+oct+"' seed='"+seed+"' stitchTiles='stitch' result='n'/><feDiffuseLighting in='n' surfaceScale='"+relevo+"' lighting-color='"+cor+"' diffuseConstant='1.1'><feDistantLight azimuth='45' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(#"+id+")'/></svg>";
+  const r = document.documentElement.style;
+  r.setProperty('--felt', U(luz('f', '.8', 4, 2.4, '#fff', 3)));
+  r.setProperty('--leather', U(luz('l', '.35', 3, 3.2, '#cbb', 5)));
+  r.setProperty('--wood', U("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.012 .32' numOctaves='3' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .30  0 0 0 0 .16  0 0 0 0 .08  1.7 0 0 0 -.35'/></filter><rect width='100%' height='100%' filter='url(#w)'/></svg>"));
+  r.setProperty('--grain', U("<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>"));
+}
+aplicarTexturasMesa();
 
 function newDeck(){const d=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 function score5(c){
@@ -479,7 +504,7 @@ function render(){
   $('#pv').innerHTML=me.hand.length&&!me.out?me.hand.map(c=>`<span class="${c.s===1||c.s===2?'rd':''}">${R(c.r)}${SUITS[c.s]}</span>`).join(' '):'– –';
   $('#st').textContent=acting&&cur===0?'A sua vez':'A aguardar';
   let h=[1,2,0].map(seat).join('');
-  h+=P.map((p,i)=>p.bet?`<div class="bet b${i}"><i></i>${p.bet}</div>`:'').join('');
+  h+=P.map((p,i)=>p.bet?`<div class="bet b${i}"><i class="ficha ${p.bet>=500?'roxa':''}"></i>${p.bet}</div>`:'').join('');
   h+=`<div id="pot">Pote total<b>${potTotal()}</b></div><div id="board">${board.map(card).join('')}</div>`;
   if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: '+money(matchPrize)+'</div>':''}<div class="ov-actions"><button class="ab" data-a="again">JOGAR NOVAMENTE</button><button class="ab end-lobby" data-a="lobby">VOLTAR PRO LOBBY</button></div></div>`;
   $('#stage').innerHTML=h;
