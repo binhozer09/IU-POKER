@@ -2526,12 +2526,51 @@ function updateAccountHeader(){
  if(action)action.textContent=accountMode==='real'?'JOGAR':'JOGAR GRÁTIS';
  if(learn){learn.textContent=accountMode==='real'?'APRENDER':'REAL';learn.classList.toggle('is-real',accountMode==='demo');learn.setAttribute('aria-label',accountMode==='real'?'Mudar para aprender':'Mudar para conta real');learn.setAttribute('aria-pressed',accountMode==='demo'?'true':'false');learn.style.opacity=accountMode==='demo'?'1':'.88'}
 }
-function toggleAccountMode(){if(accountMode==='real')openDemoMode();else openRealMode()}
-function openDemoMode(){
- accountMode='demo';
- try{localStorage.setItem('iuPokerAccountMode','demo')}catch(e){}
- updateAccountHeader();lobby();
+let iuPokerModeSwitchBusy=false;
+async function iuPokerReplaceActiveTable(nextMode){
+ if(iuPokerModeSwitchBusy)return false;
+ if(nextMode===accountMode)return true;
+ if(iuPokerPendingDemoResult||iuPokerPendingRealResult){
+  alert('Confirme primeiro o recebimento do prêmio antes de trocar de modo.');
+  return false;
+ }
+ iuPokerModeSwitchBusy=true;
+ try{
+  // Encerra a partida do modo anterior antes de liberar o próximo modo.
+  if(accountMode==='real'){
+   let oldMatch=iuPokerRealMatchId||'';
+   try{oldMatch=oldMatch||localStorage.getItem(IU_POKER_MATCH_KEY)||''}catch(e){}
+   if(oldMatch){
+    const ended=await iuPokerServerRequest('forfeit',{match_id:oldMatch});
+    if(!ended?.state?.completed)throw new Error('Não foi possível encerrar a mesa REAL atual.');
+   }
+   iuPokerRealMatchId=null;
+   try{localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){}
+  }else{
+   G=null;S=null;iuPokerDemoMatchId=null;iuPokerActiveTableConfig=null;
+   try{
+    localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);
+    localStorage.removeItem('iuPokerActiveDemoMatchId');
+   }catch(e){}
+  }
+  // Nunca deixa a mesa anterior minimizada ou uma janela independente ativa.
+  iuPokerTableMinimized=false;
+  try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
+  if(iuPokerPopupPoll){clearInterval(iuPokerPopupPoll);iuPokerPopupPoll=null}
+  if(iuPokerTablePopup&&!iuPokerTablePopup.closed){try{iuPokerTablePopup.close()}catch(e){}}
+  iuPokerTablePopup=null;
+  accountMode=nextMode;
+  try{localStorage.setItem('iuPokerAccountMode',nextMode)}catch(e){}
+  show('lobby');updateAccountHeader();lobby();
+  return true;
+ }catch(e){
+  alert(e.message||'Não foi possível trocar de modo com segurança.');
+  return false;
+ }finally{iuPokerModeSwitchBusy=false}
 }
+function toggleAccountMode(){if(accountMode==='real')openDemoMode();else openRealMode()}
+async function openDemoMode(){return iuPokerReplaceActiveTable('demo')}
+async function openRealMode(){return iuPokerReplaceActiveTable('real')}
 function requestRealDeposit(){
  openProfile();
  setTimeout(()=>{if(typeof openDepositForm==='function')openDepositForm()},80);
@@ -2668,7 +2707,10 @@ async function iuPokerShowRealWheel(state){
  iuPokerApplyServerState(state);
 }
 async function iuPokerStartRealMatch(){
- if(iuPokerServerBusy)return;
+ if(iuPokerServerBusy||iuPokerModeSwitchBusy)return;
+ // Uma partida demo antiga nunca pode coexistir com a partida REAL.
+ try{localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);localStorage.removeItem('iuPokerActiveDemoMatchId')}catch(e){}
+ G=null;S=null;iuPokerDemoMatchId=null;
  if(readRealBalance()<selectedBuy){requestRealDeposit();return}
  iuPokerServerBusy=true;
  try{
@@ -2766,7 +2808,10 @@ function iuPokerPlayAgain(){
  startDemo();
 }
 function startDemo(tableSize){
+ if(iuPokerModeSwitchBusy)return;
  if(accountMode==='real'){requestRealDeposit();return}
+ // Ao iniciar APRENDER, descarta qualquer identificador REAL antigo.
+ iuPokerRealMatchId=null;try{localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){}
  if(tableSize===3||tableSize===6)selectedMode=tableSize;
  mode=selectedMode;
  if(bal<selectedBuy){bal=10000;walletState.demoBalance=bal;updBal();alert('Seu saldo demo foi recarregado com 10.000 fichas.')}
