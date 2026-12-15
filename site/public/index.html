@@ -2752,7 +2752,7 @@ function renderOld(){
  });
  const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
  PokerTableUI.setDealer(dealerVisual);
- const presets=o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\'r\','+i+')">'+x.l+'</button>').join('');
+ const presets=o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\'r\','+i+')"><span>'+x.l+'</span><b>'+fmt(x.to)+'</b></button>').join('');
  old$('betPresets').innerHTML=presets;
  old$('btnFold').textContent=t.fold;
  old$('btnCall').textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):t.chk;
