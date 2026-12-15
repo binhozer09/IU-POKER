@@ -1068,6 +1068,10 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 
 </style>
 
+<style id="iu-restore-original-table">
+#gameOld>iframe{display:block!important}
+#gameOld>.app-viewport{display:none!important}
+</style>
 <style id="iu-poker-reference-table">
 #gameOld .app-viewport{
       position: relative;
@@ -1621,6 +1625,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  </div>
  <div class='scr' id='game'><div id='stage'><div class='rim'></div><div class='felt'></div><div class='gb' style='left:15px;top:12px;width:70px;height:70px' onclick='lobby()'><b>☰</b></div><div class='gb ib' id='mesa' style='left:95px;top:14px;width:190px;height:66px'></div><div class='gb ib' id='prz' style='left:300px;top:22px;width:170px;height:52px'></div><div class='gb ib' id='balp' style='left:840px;top:22px;width:160px;height:52px;font-size:22px;font-weight:800;color:#ffcf3a'></div><div class='gb ib' style='left:1015px;top:22px;width:170px;height:52px;color:#3ddc5a;font-size:22px;font-weight:800'>📶 32ms</div><div class='gb' style='left:1199px;top:12px;width:66px;height:66px' onclick='setLang()'><b style='font-size:30px'>⚙</b><small class='lg' style='font-size:11px;color:#ffc21a'></small></div><div class='pot2'><span id='potl'></span> <b id='pot'></b></div><div id='chips'></div><div id='board'></div><div class='mg' id='msg'></div><div id='seats'></div><div id='bets'></div><div class='chest' id='chest'></div><div class='gb' style='left:15px;top:608px;width:96px;height:100px' onclick='say()'><b>💬</b><span>Chat</span></div><div class='gb' style='left:128px;top:608px;width:96px;height:100px' onclick='react()'><b>😊</b><span data-i='rea'></span></div><button class='ab rd' id='bf' style='left:320px' onclick='goF()'></button><button class='ab bu' id='bc' style='left:541px' onclick='goC()'></button><button class='ab gr' id='br' style='left:760px' onclick='goR()'></button><div id='pre'></div><div class='gb' style='left:1164px;top:608px;width:96px;height:100px' onclick='lista()'><b>👥</b><span data-i='lst'></span></div><div id='lst'></div><div id='end'><div id='endt'></div><button class='big' onclick='lobby()' data-i='lobby'></button></div></div></div>
   <div class="scr" id="gameOld">
+  <iframe src="/mesa-completa-nova/poker_mesa.html?v=restore-original-20261215" title="Mesa original IU POKER" style="position:absolute;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#090a0c" allow="fullscreen"></iframe>
   <div class="app-viewport">
    <div class="top-bar">
     <div class="top-left">
@@ -2333,6 +2338,7 @@ function updatePrizeDisplay(){
 }
 function iuPokerApplyServerState(state){
  if(!state)return;
+ const realScreen=$('gameOld');if(realScreen)realScreen.classList.add('iu-real-server-mode');
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
  if(state.G?.st)state.G.st=state.G.st.map(cap500);
  if(state.S?.st)state.S.st=state.S.st.map(cap500);
@@ -2346,6 +2352,8 @@ function iuPokerApplyServerState(state){
  if(prizeBox)prizeBox.innerHTML=N===6
   ? '<b style="font-size:18px;color:#ffd24a">🏆 1º LUGAR '+fmt$(prize)+'</b><span style="display:block;font-size:14px;color:#e8c878">🥈 2º LUGAR '+fmt$(secondPlaceAmount)+'</span>'
   : '<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO FINAL '+fmt$(prize)+'</b><span style="display:block;font-size:12px">Valor definido pela roleta · Conta real</span>';
+ const frame=document.querySelector('#gameOld iframe');
+ if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),table_size:N,account_mode:'real'},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:String(state.match_id||'real-'+Date.now()),table_size:N},location.origin)}
  if(S)renderOld();
  if(state.completed){
   const won=state.winner_user_id===window.iuPokerAuthUserId;
@@ -2502,6 +2510,8 @@ function startTour(){
  iuPokerDemoMatchId='demo-'+Date.now();try{localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
  G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};
  show('game');newHand();
+ const frame=document.querySelector('#gameOld iframe');
+ if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:accountMode,table_size:N},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:iuPokerDemoMatchId,table_size:N},location.origin)}
 }
 function newHand(){
  if(G?.st)G.st=G.st.map(v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0))));
