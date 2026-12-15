@@ -1743,6 +1743,21 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  white-space:normal!important;
 }
 #gameOld #prz strong{font-weight:900!important;letter-spacing:.2px!important}
+</style><style id="iu-native-prize-display-style">
+#gameOld .native-prize-display{
+ position:absolute!important;left:50%!important;top:clamp(82px,16%,150px)!important;
+ transform:translateX(-50%)!important;z-index:12!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;text-align:center!important;gap:3px!important;
+ min-width:142px!important;max-width:min(76%,260px)!important;
+ padding:9px 15px!important;border-radius:13px!important;
+ background:rgba(8,12,10,.86)!important;border:1px solid rgba(211,169,73,.75)!important;
+ box-shadow:0 3px 14px #0008!important;line-height:1.12!important;
+ color:#fff!important;pointer-events:none!important;
+}
+#gameOld .native-prize-display:empty{display:none!important}
+#gameOld .native-prize-display b{font-size:clamp(14px,3.8vw,18px)!important;color:#ffd24a!important}
+#gameOld .native-prize-display strong{font-size:clamp(17px,4.6vw,22px)!important;color:#fff!important;font-weight:900!important}
 </style></head>
 <body>
 <div id="iu-withdraw-success-toast" class="iu-withdraw-success-toast" role="status" aria-live="polite" hidden>
@@ -1777,6 +1792,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div class="poker-rail"><div class="poker-felt">
      <div class="table-watermark"><div class="brand"><span>IU</span> POKER</div><div class="sub">Texas Hold’em</div></div>
      <div class="center-info">
+      <div class="native-prize-display" id="nativePrizeDisplay" aria-live="polite"></div>
       <div class="blinds-label" id="blindsLabel">Hold’em</div>
       <div class="pot-badge"><span class="label">Pote total</span><span class="amount" id="potAmount">0</span></div>
       <div class="board-cards" id="boardCards"></div>
@@ -2492,7 +2508,8 @@ function iuPokerHandleDemoPrize(data){
  // O resultado e a confirmação são exibidos primeiro na própria mesa.
 }
 function updatePrizeDisplay(){
- const box=$('prz');if(!box)return;
+ // A premiação é desenhada dentro da mesa nativa (#gameOld), nunca na mesa antiga.
+ const box=$('nativePrizeDisplay');if(!box)return;
  const amount=Math.max(0,Number(prize)||0);
  if(accountMode==='demo'){
   box.innerHTML=`<b style="display:block;font-size:clamp(16px,4.5vw,21px);color:#ffd24a">🏆 1º PRÊMIO</b><strong style="display:block;font-size:clamp(18px,5vw,24px);color:#fff;margin-top:4px">${fmtChips(amount)}</strong>`;
