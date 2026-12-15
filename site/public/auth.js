@@ -156,7 +156,7 @@
       if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível consultar o saque.');
       if (data.status === 'DONE') {
         if (status && !options.silent) status.textContent = 'Saque de ' + Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' confirmado pelo Asaas.';
-        if (options.notify) showWithdrawalSuccess(data, user);
+
       } else if (data.status === 'FAILED' || data.status === 'CANCELLED') {
         if (status && !options.silent) status.textContent = 'O Asaas não concluiu o saque. O estorno foi processado na carteira. ' + (data.failReason || '');
       } else if (data.status === 'PROCESSING') {
@@ -173,27 +173,11 @@
   }
 
   let withdrawalToastTimer = null;
-  function showWithdrawalSuccess(data, user) {
-    const id = String(data.withdrawalId || data.id || '');
-    if (!id) return;
-    const userId = String(user?.id || window.iuPokerAuthUserId || '');
-    if (!userId) return;
-    const key = 'iuPokerWithdrawalSuccess:v2:' + userId;
-    const legacyKey = 'iuPokerWithdrawalSuccess:' + userId;
+  function showWithdrawalSuccess(data) {
+    if (!data || !data.withdrawalId) return;
     const toast = $('iu-withdraw-success-toast');
     const value = $('iu-withdraw-success-value');
     if (!toast || !value) return;
-    try {
-      const seen = JSON.parse(localStorage.getItem(key) || '[]');
-      if (Array.isArray(seen) && seen.includes(id)) return;
-      if (localStorage.getItem(legacyKey) === id) {
-        localStorage.setItem(key, JSON.stringify([id]));
-        return;
-      }
-      const updated = Array.isArray(seen) ? seen.filter(Boolean) : [];
-      updated.push(id);
-      localStorage.setItem(key, JSON.stringify(updated.slice(-100)));
-    } catch (_) {}
     value.textContent = Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     toast.hidden = false;
     toast.classList.remove('show');
@@ -205,6 +189,7 @@
       setTimeout(() => { toast.hidden = true; }, 350);
     }, 6500);
   }
+  let withdrawalNotificationBusy = false;
   function isPokerTableVisible() {
     return ['game', 'gameOld'].some(id => {
       const el = $(id);
@@ -212,8 +197,24 @@
     });
   }
   async function checkWithdrawalCompletion() {
-    if (!session?.access_token || document.visibilityState === 'hidden' || isPokerTableVisible()) return;
-    await refreshWithdrawalStatus(undefined, { silent: true, notify: true });
+    if (!session?.access_token || withdrawalNotificationBusy || document.visibilityState === 'hidden' || isPokerTableVisible()) return;
+    withdrawalNotificationBusy = true;
+    try {
+      const user = await currentUser();
+      if (!user || !session?.access_token) return;
+      const response = await fetch(SUPABASE_URL + '/functions/v1/iu-withdrawal-notification', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível consultar a notificação.');
+      if (data.notification) showWithdrawalSuccess(data.notification);
+    } catch (e) {
+      console.warn('[IU POKER] Notificação de saque:', e.message || e);
+    } finally {
+      withdrawalNotificationBusy = false;
+    }
   }
 
   function openWithdrawForm() {
@@ -372,6 +373,7 @@
     if (wallet) wallet.textContent = 'Carteira: carregando...';
     refreshWallet(user);
     refreshIdentity();
+    checkWithdrawalCompletion();
   }
   async function refreshUI() {
     try {
