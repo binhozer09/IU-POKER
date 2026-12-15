@@ -1667,6 +1667,71 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  #gameOld .main-action-btns .act-btn{min-height:50px!important}
 }
 </style>
+<style id="iu-native-table-card-seat-fix">
+/* Cartas comunitárias: manter as cinco cartas inteiras, com espaço e altura fixos. */
+#gameOld .center-info{overflow:visible!important}
+#gameOld .board-cards{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ justify-content:center!important;gap:clamp(3px,1.2vw,7px)!important;
+ width:100%!important;min-width:0!important;min-height:72px!important;
+ height:72px!important;padding:4px 3px!important;box-sizing:border-box!important;
+ overflow:visible!important;position:relative!important;z-index:8!important;
+}
+#gameOld .board-cards .card{
+ display:flex!important;flex:0 0 clamp(37px,10.5vw,48px)!important;
+ width:clamp(37px,10.5vw,48px)!important;min-width:clamp(37px,10.5vw,48px)!important;
+ max-width:48px!important;height:66px!important;min-height:66px!important;
+ max-height:66px!important;aspect-ratio:auto!important;box-sizing:border-box!important;
+ overflow:visible!important;padding:4px 4px!important;border-radius:5px!important;
+ position:relative!important;flex-direction:column!important;justify-content:space-between!important;
+}
+#gameOld .board-cards .card .card-top{position:relative!important;left:auto!important;top:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ font-size:clamp(12px,3.2vw,15px)!important;line-height:1!important}
+#gameOld .board-cards .card .card-top small{font-size:clamp(10px,2.7vw,13px)!important;line-height:1!important}
+#gameOld .board-cards .card .card-center{position:relative!important;right:auto!important;bottom:auto!important;
+ display:block!important;align-self:center!important;margin:auto 0 1px!important;
+ font-size:clamp(22px,5.6vw,28px)!important;line-height:1!important}
+#gameOld .board-cards .card.deal{animation:iuRefFlip .5s ease-out both!important}
+/* Cartas privadas também ficam inteiras e sem serem cortadas pelo avatar/placa. */
+#gameOld .seat .hole-cards-open{
+ position:absolute!important;left:50%!important;top:-72px!important;
+ transform:translateX(-50%)!important;display:none;flex-flow:row nowrap!important;
+ align-items:center!important;justify-content:center!important;gap:3px!important;
+ width:max-content!important;height:66px!important;overflow:visible!important;z-index:20!important;
+}
+#gameOld .seat .hole-cards-open[style*="display: flex"]{display:flex!important}
+#gameOld .seat .hole-cards-open .card{
+ display:flex!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;
+ max-width:40px!important;height:58px!important;min-height:58px!important;max-height:58px!important;
+ aspect-ratio:auto!important;box-sizing:border-box!important;overflow:visible!important;
+ padding:4px!important;border-radius:5px!important;position:relative!important;
+ flex-direction:column!important;justify-content:space-between!important;
+}
+#gameOld .seat .hole-cards-open .card .card-top{position:relative!important;left:auto!important;top:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ font-size:13px!important;line-height:1!important}
+#gameOld .seat .hole-cards-open .card .card-top small{font-size:11px!important}
+#gameOld .seat .hole-cards-open .card .card-center{position:relative!important;right:auto!important;bottom:auto!important;
+ display:block!important;align-self:center!important;margin:auto 0 1px!important;font-size:24px!important;line-height:1!important}
+#gameOld .seat .hole-cards-open .card:first-child{transform:rotate(-5deg) translateY(1px)!important}
+#gameOld .seat .hole-cards-open .card:last-child{transform:rotate(5deg) translateY(1px)!important}
+/* Assento esquerdo recuado para dentro da mesa, sem sair da tela. */
+#gameOld .seat-5,#gameOld .seat-4{
+ left:3%!important;right:auto!important;width:clamp(76px,22vw,96px)!important;
+}
+#gameOld .seat-5{top:23%!important}
+#gameOld .seat-4{top:auto!important;bottom:23%!important}
+@media(max-width:380px){
+ #gameOld .board-cards{gap:2px!important}
+ #gameOld .board-cards .card{flex-basis:35px!important;width:35px!important;min-width:35px!important;height:58px!important;min-height:58px!important}
+ #gameOld .seat-5,#gameOld .seat-4{left:2%!important;width:74px!important}
+}
+@media(max-height:700px){
+ #gameOld .seat .hole-cards-open{top:-64px!important;height:58px!important}
+ #gameOld .seat .hole-cards-open .card{flex-basis:36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:52px!important;min-height:52px!important;max-height:52px!important}
+}
+</style>
 </head>
 <body>
 <div id="iu-withdraw-success-toast" class="iu-withdraw-success-toast" role="status" aria-live="polite" hidden>
