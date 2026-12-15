@@ -2159,7 +2159,10 @@ let iuPokerActiveTableConfig=null;
 function iuPokerSendTableConfig(){
  const frame=document.querySelector('#gameOld iframe');
  if(!frame?.contentWindow||!iuPokerActiveTableConfig)return false;
- frame.contentWindow.postMessage({...iuPokerActiveTableConfig,type:'IU_POKER_RESTART_TABLE'},location.origin);
+ const cfg=iuPokerActiveTableConfig;
+ const prizeMessage={type:'IU_POKER_SET_PRIZE',prize_amount:Number(cfg.prize_amount)||0,buy_in:Number(cfg.buy_in)||1,table_size:Number(cfg.table_size)||3,account_mode:cfg.account_mode||'demo'};
+ frame.contentWindow.postMessage(prizeMessage,location.origin);
+ frame.contentWindow.postMessage({...cfg,type:'IU_POKER_RESTART_TABLE'},location.origin);
  return true;
 }
 
@@ -2532,7 +2535,7 @@ function spin(b){
   prize=DEMO_WHEEL_VALUES[si];
   void w.getBoundingClientRect();
   w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*(360/DEMO_WHEEL_VALUES.length)}deg)`;
-  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmtChips(prize);updatePrizeDisplay();$('go').style.display='none';setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
+  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmtChips(prize);updatePrizeDisplay();$('go').style.display='none';iuPokerActiveTableConfig={match_id:'',table_size:N,prize_amount:Number(prize),buy_in:Number(buy)||1,account_mode:accountMode};setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
  },1800)}
 /* ---------- POKER ENGINE ---------- */
 function mkDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<15;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
@@ -2547,9 +2550,11 @@ const catOf=s=>Math.floor(s/1e10),sumTot=()=>S.tot.reduce((a,b)=>a+b,0);
 const nxt=(i,f)=>{for(let k=1;k<=N;k++){const j=(i+k)%N;if(f(j))return j}return -1};
 const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
 function startTour(){
+ const prizeFromWheel=Number(prize);
+ if(!Number.isFinite(prizeFromWheel)||prizeFromWheel<=0){alert('A roleta ainda não confirmou o prêmio. Gire novamente antes de iniciar a mesa.');return}
  iuPokerDemoMatchId='demo-'+Date.now();try{localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
  G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};
- iuPokerActiveTableConfig={match_id:iuPokerDemoMatchId,table_size:N,prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:accountMode};
+ iuPokerActiveTableConfig={match_id:iuPokerDemoMatchId,table_size:N,prize_amount:prizeFromWheel,buy_in:Number(buy)||1,account_mode:accountMode};
  show('game');newHand();
  iuPokerSendTableConfig();
 }
