@@ -2235,6 +2235,9 @@ window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!event.data)return;
  if(event.data.type==='IU_POKER_TABLE_READY'){iuPokerSendTableConfig();return}
  if(event.data.type==='IU_POKER_DEMO_PRIZE_WON'){iuPokerHandleDemoPrize(event.data);return}
+ if(event.data.type==='IU_POKER_RESULT_CONFIRMED'){return}
+ if(event.data.type==='IU_POKER_PLAY_AGAIN'){iuPokerPlayAgain();return}
+ if(event.data.type==='IU_POKER_RESULT_LOBBY'){iuPokerTableMinimized=false;lobby();return}
  if(event.data.type==='IU_POKER_MINIMIZE_TABLE'){iuPokerMinimizeTable();return}
  if(event.data.type==='IU_POKER_RESTORE_TABLE'){iuPokerRestoreTable();return}
  if(event.data.type==='IU_POKER_CLOSE_TABLE_CONFIRMED'||event.data.type==='IU_POKER_CLOSE_TABLE'){iuPokerCloseTable();return}
@@ -2372,7 +2375,7 @@ function iuPokerHandleDemoPrize(data){
  updateAccountHeader();
  const label=$('endt'),end=$('end');
  if(label)label.innerHTML='Você ficou em 1º lugar! Prêmio recebido: '+fmtPrize(amount)+' 🏆<br><small style="font-size:16px">'+fmtChips(bal)+'</small>';
- if(end)end.style.display='flex';
+ // O resultado e a confirmação são exibidos primeiro na própria mesa.
 }
 function updatePrizeDisplay(){
  const box=$('prz');if(!box)return;
@@ -2408,7 +2411,7 @@ function iuPokerApplyServerState(state){
    : secondPlace
     ? 'Você ficou em 2º lugar! Cashback: '+fmt$(buy)+' 🥈<br><small style="font-size:16px">Devolução da entrada · Confirmando crédito...</small>'
     : 'Você ficou em '+(finishPlace||'')+'º lugar.<br><small style="font-size:16px">Partida encerrada.</small>';
-  if(end)end.style.display='flex';
+  if(end)end.style.display='none';
   const matchId=String(state.match_id||'');
   if(matchId&&!iuPokerSettlementStarted.has(matchId)){
    iuPokerSettlementStarted.add(matchId);
