@@ -1718,14 +1718,15 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .seat .hole-cards-open .card:last-child{transform:rotate(5deg) translateY(1px)!important}
 /* Assento esquerdo recuado para dentro da mesa, sem sair da tela. */
 #gameOld .seat-5,#gameOld .seat-4{
- left:3%!important;right:auto!important;width:clamp(76px,22vw,96px)!important;
+ left:14%!important;right:auto!important;width:clamp(76px,19vw,88px)!important;
+ transform:translate(-50%,-38%)!important;
 }
 #gameOld .seat-5{top:23%!important}
 #gameOld .seat-4{top:auto!important;bottom:23%!important}
 @media(max-width:380px){
  #gameOld .board-cards{gap:2px!important}
  #gameOld .board-cards .card{flex-basis:35px!important;width:35px!important;min-width:35px!important;height:58px!important;min-height:58px!important}
- #gameOld .seat-5,#gameOld .seat-4{left:2%!important;width:74px!important}
+ #gameOld .seat-5,#gameOld .seat-4{left:15%!important;width:72px!important}
 }
 @media(max-height:700px){
  #gameOld .seat .hole-cards-open{top:-64px!important;height:58px!important}
