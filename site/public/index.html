@@ -1600,6 +1600,73 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .iu-demo-spin-card>strong{font-size:27px;font-weight:1000;letter-spacing:1px;color:#ffdf80;text-shadow:0 2px 8px #000}
 .iu-demo-spin-card>small{font-size:10px;font-weight:800;letter-spacing:1px;color:#d7c49a;text-align:center}
 </style>
+<style id="iu-native-table-card-controls-fix">
+/* Cartas da mesa nativa: dimensões próprias, sem herdar proporções do feltro antigo. */
+#gameOld .seat .hole-cards-open{
+ position:absolute!important;left:50%!important;top:-64px!important;right:auto!important;
+ transform:translateX(-50%)!important;display:none;flex-direction:row!important;
+ align-items:flex-start!important;justify-content:center!important;gap:3px!important;
+ width:max-content!important;height:60px!important;z-index:30!important;overflow:visible!important;
+}
+#gameOld .seat .hole-cards-open[style*="display: flex"]{display:flex!important}
+#gameOld .seat .hole-cards-open .card{
+ position:relative!important;display:flex!important;flex:0 0 40px!important;
+ width:40px!important;min-width:40px!important;max-width:40px!important;
+ height:58px!important;min-height:58px!important;max-height:58px!important;
+ aspect-ratio:auto!important;box-sizing:border-box!important;overflow:hidden!important;
+ padding:4px 4px!important;border:1px solid #d8d8d8!important;border-radius:5px!important;
+ background:linear-gradient(160deg,#fff,#f0f0f0)!important;color:#151515!important;
+ box-shadow:0 3px 7px #0009!important;transform:none!important;
+ flex-direction:column!important;justify-content:space-between!important;
+}
+#gameOld .seat .hole-cards-open .card:first-child{transform:rotate(-5deg) translateY(1px)!important}
+#gameOld .seat .hole-cards-open .card:last-child{transform:rotate(5deg) translateY(1px)!important}
+#gameOld .seat .hole-cards-open .card-top{
+ position:static!important;display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;font:800 14px/1 Georgia,serif!important;color:inherit!important;
+}
+#gameOld .seat .hole-cards-open .card-top small{font-size:12px!important;line-height:1!important}
+#gameOld .seat .hole-cards-open .card-center{
+ position:static!important;display:block!important;align-self:center!important;
+ margin:auto 0 1px!important;font:24px/1 Georgia,serif!important;color:inherit!important;
+}
+#gameOld .seat .hole-cards-open .card.hearts,
+#gameOld .seat .hole-cards-open .card.diamonds{color:#d21e2b!important}
+/* Controles no formato da mesa de referência: presets verticais à direita. */
+#gameOld .bottom-controls{position:relative!important;padding:10px 14px max(14px,env(safe-area-inset-bottom))!important;gap:8px!important}
+#gameOld .hero-actions.visible{display:flex!important;flex-direction:column!important;gap:8px!important}
+#gameOld .bet-presets{
+ position:absolute!important;right:12px!important;bottom:calc(100% + 10px)!important;
+ width:31%!important;display:flex!important;flex-direction:column!important;
+ gap:6px!important;z-index:25!important;
+}
+#gameOld .bet-presets .preset-btn{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:2px!important;width:100%!important;min-height:58px!important;
+ padding:6px 3px!important;border:1px solid #555!important;border-radius:10px!important;
+ background:#292929!important;color:#f4ca45!important;font-size:clamp(17px,4vw,22px)!important;
+ font-weight:800!important;line-height:1.05!important;white-space:normal!important;
+ box-shadow:0 2px 5px #0008!important;
+}
+#gameOld .bet-presets .preset-btn:first-child{
+ border-color:#9b4a4a!important;color:#ffd34d!important;background:#302929!important;
+}
+#gameOld .main-action-btns{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#gameOld .main-action-btns .act-btn{
+ min-width:0!important;min-height:58px!important;padding:10px 5px!important;
+ border-radius:12px!important;font-size:clamp(13px,3.5vw,17px)!important;
+ font-weight:700!important;white-space:normal!important;
+}
+#gameOld .main-action-btns .act-btn.fold{background:linear-gradient(180deg,#9e2a2b,#6e1819)!important}
+#gameOld .main-action-btns .act-btn.call{background:linear-gradient(180deg,#287b3d,#1b5227)!important}
+#gameOld .main-action-btns .act-btn.raise{background:linear-gradient(180deg,#d48817,#9c610b)!important}
+@media(max-height:700px){
+ #gameOld .seat .hole-cards-open{top:-56px!important;height:52px!important}
+ #gameOld .seat .hole-cards-open .card{flex-basis:35px!important;width:35px!important;min-width:35px!important;max-width:35px!important;height:51px!important;min-height:51px!important;max-height:51px!important}
+ #gameOld .bet-presets .preset-btn{min-height:48px!important}
+ #gameOld .main-action-btns .act-btn{min-height:50px!important}
+}
+</style>
 </head>
 <body>
 <div id="iu-withdraw-success-toast" class="iu-withdraw-success-toast" role="status" aria-live="polite" hidden>
@@ -2626,8 +2693,10 @@ function bot(){
  else if(b.can&&((s>.6&&r<.7)||r<.12))act(i,'r',Math.max(S.bb,sz()));
  else act(i,'c')}
 function opts(){
- const b=bounds(0),call=S.cur-S.bet[0],pot=sumTot();
- return{b,list:[[T[L].pt,S.cur+pot+call],['4BB',4*S.bb],['3BB',3*S.bb],['2BB',2*S.bb]].map(([l,t])=>{const to=Math.max(b.minTo,Math.min(t,b.maxTo));return{l,to,all:to>=b.maxTo}})}}
+ const b=bounds(0),call=S.cur-S.bet[0],pot=sumTot(),potTarget=S.cur+pot+call;
+ const targets=[['All-in',b.maxTo],['100%',potTarget],['75%',S.cur+Math.round((pot+call)*.75)],['50%',S.cur+Math.round((pot+call)*.5)],['33%',S.cur+Math.round((pot+call)*.33)]];
+ return{b,list:targets.map(([l,t])=>{const to=Math.max(b.minTo,Math.min(Number(t),b.maxTo));return{l,to,all:to>=b.maxTo}})};
+}
 function go(t,i){
  if(S.turn!=0||S.over)return;
  const call=S.cur-S.bet[0];
@@ -2685,7 +2754,7 @@ function renderOld(){
  PokerTableUI.setDealer(dealerVisual);
  const presets=o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\'r\','+i+')">'+x.l+'</button>').join('');
  old$('betPresets').innerHTML=presets;
- old$('btnFold').textContent=call>0?t.fold:t.cf;
+ old$('btnFold').textContent=t.fold;
  old$('btnCall').textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):t.chk;
  old$('btnRaise').textContent=t.raise||'Apostar';
  old$('btnFold').disabled=!my;old$('btnCall').disabled=!my;old$('btnRaise').disabled=!(my&&o.b.can);
