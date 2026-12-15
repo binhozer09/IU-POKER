@@ -2155,6 +2155,14 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
 document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
 
 let iuPokerTableMinimized=false;
+let iuPokerActiveTableConfig=null;
+function iuPokerSendTableConfig(){
+ const frame=document.querySelector('#gameOld iframe');
+ if(!frame?.contentWindow||!iuPokerActiveTableConfig)return false;
+ frame.contentWindow.postMessage({...iuPokerActiveTableConfig,type:'IU_POKER_RESTART_TABLE'},location.origin);
+ return true;
+}
+
 function show(id) {
  cur = id;
  if(id==='game'||id==='wheel')iuPokerTableMinimized=false;
@@ -2222,6 +2230,7 @@ async function iuPokerCloseTable(){
 }
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!event.data)return;
+ if(event.data.type==='IU_POKER_TABLE_READY'){iuPokerSendTableConfig();return}
  if(event.data.type==='IU_POKER_DEMO_PRIZE_WON'){iuPokerHandleDemoPrize(event.data);return}
  if(event.data.type==='IU_POKER_MINIMIZE_TABLE'){iuPokerMinimizeTable();return}
  if(event.data.type==='IU_POKER_RESTORE_TABLE'){iuPokerRestoreTable();return}
@@ -2384,7 +2393,7 @@ function iuPokerApplyServerState(state){
   ? '<b style="font-size:18px;color:#ffd24a">🏆 1º LUGAR '+fmt$(prize)+'</b><span style="display:block;font-size:14px;color:#e8c878">🥈 2º LUGAR '+fmt$(secondPlaceAmount)+'</span>'
   : '<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO FINAL '+fmt$(prize)+'</b><span style="display:block;font-size:12px">Valor definido pela roleta · Conta real</span>';
  const frame=document.querySelector('#gameOld iframe');
- if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),table_size:N,account_mode:'real'},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:String(state.match_id||'real-'+Date.now()),table_size:N},location.origin)}
+ if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),table_size:N,account_mode:'real'},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:String(state.match_id||'real-'+Date.now()),table_size:N,prize_amount:Number(prize)||0,buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),account_mode:'real'},location.origin)}
  if(S)renderOld();
  if(state.completed){
   const won=state.winner_user_id===window.iuPokerAuthUserId;
@@ -2540,9 +2549,9 @@ const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
 function startTour(){
  iuPokerDemoMatchId='demo-'+Date.now();try{localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
  G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};
+ iuPokerActiveTableConfig={match_id:iuPokerDemoMatchId,table_size:N,prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:accountMode};
  show('game');newHand();
- const frame=document.querySelector('#gameOld iframe');
- if(frame){frame.contentWindow.postMessage({type:'IU_POKER_SET_PRIZE',prize_amount:Number(prize)||0,buy_in:Number(buy)||1,account_mode:accountMode,table_size:N},location.origin);frame.contentWindow.postMessage({type:'IU_POKER_RESTART_TABLE',match_id:iuPokerDemoMatchId,table_size:N},location.origin)}
+ iuPokerSendTableConfig();
 }
 function newHand(){
  if(G?.st)G.st=G.st.map(v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0))));
