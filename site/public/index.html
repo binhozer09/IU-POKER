@@ -1732,7 +1732,18 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  #gameOld .seat .hole-cards-open .card{flex-basis:36px!important;width:36px!important;min-width:36px!important;max-width:36px!important;height:52px!important;min-height:52px!important;max-height:52px!important}
 }
 </style>
-</head>
+<style id="iu-native-table-prize-label-fix">
+#gameOld #prz{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;text-align:center!important;gap:2px!important;
+ min-width:132px!important;max-width:min(78vw,250px)!important;
+ padding:10px 14px!important;border-radius:13px!important;
+ background:rgba(8,12,10,.88)!important;border:1px solid #b58b32!important;
+ box-shadow:0 3px 14px #0008!important;line-height:1.12!important;
+ white-space:normal!important;
+}
+#gameOld #prz strong{font-weight:900!important;letter-spacing:.2px!important}
+</style></head>
 <body>
 <div id="iu-withdraw-success-toast" class="iu-withdraw-success-toast" role="status" aria-live="polite" hidden>
  <span class="iu-withdraw-success-check" aria-hidden="true">✓</span>
@@ -2483,7 +2494,14 @@ function iuPokerHandleDemoPrize(data){
 function updatePrizeDisplay(){
  const box=$('prz');if(!box)return;
  const amount=Math.max(0,Number(prize)||0);
- box.innerHTML=`<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO DA ROLETA ${fmtPrize(amount)}</b><span style="display:block;font-size:12px">Valor que caiu na roleta</span>`;
+ if(accountMode==='demo'){
+  box.innerHTML=`<b style="display:block;font-size:clamp(16px,4.5vw,21px);color:#ffd24a">🏆 1º PRÊMIO</b><strong style="display:block;font-size:clamp(18px,5vw,24px);color:#fff;margin-top:4px">${fmtChips(amount)}</strong>`;
+  return;
+ }
+ const second=Number(iuPokerActiveTableConfig?.second_place_amount)||amount/2;
+ box.innerHTML=N===6
+  ? `<b style="display:block;font-size:clamp(16px,4.5vw,20px);color:#ffd24a">🏆 1º PRÊMIO</b><strong style="display:block;font-size:clamp(18px,5vw,23px);color:#fff;margin:2px 0 8px">${fmt$(amount)}</strong><b style="display:block;font-size:clamp(15px,4vw,18px);color:#e8c878">🏆 2º PRÊMIO</b><strong style="display:block;font-size:clamp(17px,4.5vw,21px);color:#fff;margin-top:2px">${fmt$(second)}</strong>`
+  : `<b style="display:block;font-size:clamp(16px,4.5vw,21px);color:#ffd24a">🏆 1º PRÊMIO</b><strong style="display:block;font-size:clamp(18px,5vw,24px);color:#fff;margin-top:4px">${fmt$(amount)}</strong>`;
 }
 function iuPokerApplyServerState(state){
  if(!state)return;
@@ -2492,16 +2510,12 @@ function iuPokerApplyServerState(state){
  if(state.G?.st)state.G.st=state.G.st.map(cap500);
  if(state.S?.st)state.S.st=state.S.st.map(cap500);
  N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize_amount??state.prize??0);
+ iuPokerActiveTableConfig={match_id:String(state.match_id||'real-'+Date.now()),table_size:N,prize_amount:Number(prize),buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),account_mode:'real'};
  updatePrizeDisplay();
  G=state.G;S=state.S;bal=readRealBalance();
  if(S){S.rt=null;S.msg=()=>{const r=S.result;if(!r)return '';const rank=r.hand_rank>=0?' · '+(T[L].hn[r.hand_rank]||''):'';return (r.winner_seats||[]).map(i=>i===0?T[L].you:NM[i]).join(' & ')+' '+T[L].won+' '+(r.total||0)+rank;};}
  show('game');
- const prizeBox=$('prz');
- const secondPlaceAmount=Number(state.second_place_amount??(N===6?buy:0));
- if(prizeBox)prizeBox.innerHTML=N===6
-  ? '<b style="font-size:18px;color:#ffd24a">🏆 1º LUGAR '+fmt$(prize)+'</b><span style="display:block;font-size:14px;color:#e8c878">🥈 2º LUGAR '+fmt$(secondPlaceAmount)+'</span>'
-  : '<b style="font-size:20px;color:#ffd24a">🏆 PRÊMIO FINAL '+fmt$(prize)+'</b><span style="display:block;font-size:12px">Valor definido pela roleta · Conta real</span>';
- iuPokerActiveTableConfig={match_id:String(state.match_id||'real-'+Date.now()),table_size:N,prize_amount:Number(prize),buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),account_mode:'real'};
+ updatePrizeDisplay();
  iuPokerSendTableConfig();
  if(S)renderOld();
  if(state.completed){
