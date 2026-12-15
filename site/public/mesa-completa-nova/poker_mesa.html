@@ -251,7 +251,7 @@ const SUITS=['♠','♥','♦','♣'],RANKS='23456789TJQKA';
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]];
 const $=s=>document.querySelector(s),R=v=>RANKS[v]==='T'?'10':RANKS[v];
 let P,deck,board,dealer,phase,cur,curBet,minRaise,acting,reveal,ended,over,place,lvl,t0,lvEnd,pre,winner,SB=10,BB=20,gen=0,turnId=0,showBets=true,showSlider=false;
-let matchPrize=0,matchBuyIn=1,matchSecondPlacePrize=0,matchTableSize=3,matchAccountMode='demo';
+let matchPrize=0,matchBuyIn=1,matchSecondPlacePrize=0,matchTableSize=3,matchAccountMode='demo',resultConfirmed=false;
 const money=v=>matchAccountMode==='real'?'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):Number(v||0).toLocaleString('pt-BR')+' fichas';
 function applyMatchPrize(data){
  if(!data||data.type!=='IU_POKER_SET_PRIZE')return;
@@ -318,7 +318,7 @@ function notifyTournamentResult(){
 function restartTableForMatch(matchId){
  const id=String(matchId||'');
  if(id&&id===lastStartedMatchId)return;
- lastStartedMatchId=id;prizeResultSent=false;
+ lastStartedMatchId=id;prizeResultSent=false;resultConfirmed=false;
  gen++;
  P=[['Você',''],['Falcão_07',AV[0]],['Corvo_21',AV[1]]].map(([n,a],i)=>({name:n,av:a,chips:300,hand:[],folded:false,out:false,allIn:false,bet:0,total:0,acted:false,tag:'',ag:i?0.8+Math.random()*.5:1}));
  dealer=Math.floor(Math.random()*3);lvl=0;t0=Date.now();lvEnd=t0+120000;over=null;ended=false;tableClosed=false;showBets=true;showSlider=false;
@@ -419,8 +419,8 @@ function newHand(){
   P.forEach(p=>{p.out=p.chips<=0;p.hand=[];p.folded=p.out;p.allIn=false;p.bet=0;p.total=0;p.acted=false;p.tag=''});
   ended=false;acting=false;reveal=false;winner=null;pre=null;board=[];
   const alive=P.filter(p=>!p.out).length;
-  if(P[0].out){over='lose';place=alive+1;return render()}
-  if(alive===1){over='win';place=1;notifyTournamentResult();return render()}
+  if(P[0].out){over='lose';place=alive+1;resultConfirmed=false;return render()}
+  if(alive===1){over='win';place=1;resultConfirmed=false;notifyTournamentResult();return render()}
   while(Date.now()>=lvEnd&&lvl<LV.length-1){lvl++;lvEnd+=120000}
   SB=LV[lvl][0];BB=LV[lvl][1];
   deck=newDeck();phase=0;
@@ -577,6 +577,7 @@ function showdown(){
     over='win';
     place=1;
   }
+  if(over){resultConfirmed=false}
   if(over==='win')notifyTournamentResult();
   render();
   if(!over)later(newHand,3800);
@@ -600,7 +601,7 @@ function render(){
   let h=[1,2,0].map(seat).join('');
   h+=P.map((p,i)=>p.bet?`<div class="bet b${i}"><i class="ficha ${p.bet>=500?'roxa':''}"></i>${p.bet}</div>`:'').join('');
   h+=`<div id="pot">Pote total<b>${potTotal()}</b></div><div id="board">${board.map(card).join('')}</div>`;
-  if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: '+money(matchPrize)+'</div>':''}<div class="ov-actions"><button class="ab" data-a="again">JOGAR NOVAMENTE</button><button class="ab end-lobby" data-a="lobby">VOLTAR PRO LOBBY</button></div></div>`;
+  if(over)h+=`<div class="ov"><h2>${over==='win'?'Vitória!':'Você ficou em '+place+'º lugar'}</h2>${over==='win'?'<div>Prêmio: '+money(matchPrize)+'</div>':''}${resultConfirmed?'<div class="ov-actions"><button class="ab" data-a="again">JOGAR NOVAMENTE</button><button class="ab end-lobby" data-a="lobby">VOLTAR PRO LOBBY</button></div>':'<div style="margin-top:18px"><button class="ab" data-a="confirm-result">CONFIRMAR</button></div>'}</div>`;
   $('#stage').innerHTML=h;
   controls();tick();saveSession();
 }
@@ -719,8 +720,9 @@ $('#app').addEventListener('click',e=>{
   const d=b.dataset;
   if(b.id==='minTable'){if(window.parent!==window){tableHidden=true;tableClosed=false;saveSession();window.parent.postMessage({type:'IU_POKER_MINIMIZE_TABLE'},location.origin);return}hideTable(false);return}
   if(b.id==='closeTable'){requestCloseTable();return}
-  if(d.a==='again')return init();
-  if(d.a==='lobby')return closeTableAndReturnLobby();
+  if(d.a==='confirm-result'){resultConfirmed=true;render();if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_RESULT_CONFIRMED'},location.origin);return}
+  if(d.a==='again'){if(window.parent!==window){window.parent.postMessage({type:'IU_POKER_PLAY_AGAIN'},location.origin);return}return init()}
+  if(d.a==='lobby'){if(window.parent!==window){window.parent.postMessage({type:'IU_POKER_RESULT_LOBBY'},location.origin);return}return closeTableAndReturnLobby()}
   if(d.a==='pcf'){pre=pre==='cf'?null:'cf';return controls()}
   if(d.a==='pck'){pre=pre==='ck'?null:'ck';return controls()}
   if(d.a==='allin'){act(0,'raise',P[0].chips+P[0].bet);return}
