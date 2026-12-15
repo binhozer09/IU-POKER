@@ -200,44 +200,49 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <script>
 // Sit &amp; Go fictício: 3 jogadores, 300 fichas cada, blinds sobem a cada 2 minutos.
 
-// Efeitos sonoros locais (Web Audio): não dependem de arquivos ou serviços externos.
+// Áudio de mesa de poker: efeitos originais com textura de cartas, fichas e feltro.
 let somContexto=null,somAtivo=true;
 try{somAtivo=localStorage.getItem('iuPokerSound')!=='off'}catch(e){}
 function atualizarBotaoSom(){
  const b=$('#toggleSound');if(!b)return;
- b.textContent=somAtivo?'♪':'🔇';
- b.title=somAtivo?'Sons ligados':'Sons desligados';
+ b.textContent=somAtivo?'♪':'🔇';b.title=somAtivo?'Sons ligados':'Sons desligados';
  b.setAttribute('aria-label',somAtivo?'Silenciar sons':'Ativar sons');
 }
 function audioPronto(){
  if(!somAtivo)return null;
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return null;
-  if(!somContexto)somContexto=new AC();
-  if(somContexto.state==='suspended')somContexto.resume();
-  return somContexto;
- }catch(e){return null}
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!somContexto)somContexto=new AC();if(somContexto.state==='suspended')somContexto.resume();return somContexto}catch(e){return null}
 }
-function tomJogo(freq=440,dur=.09,tipo='sine',volume=.045,atraso=0,fim=null){
+function ruidoJogo(dur=.08,volume=.035,atraso=0,filtro=1200,tipo='bandpass',freqFim=null){
  const c=audioPronto();if(!c)return;
- const iniciar=()=>{if(!somAtivo||!somContexto)return;const t=somContexto.currentTime,o=somContexto.createOscillator(),g=somContexto.createGain();o.type=tipo;o.frequency.setValueAtTime(freq,t);if(fim)o.frequency.exponentialRampToValueAtTime(Math.max(1,fim),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(somContexto.destination);o.start(t);o.stop(t+dur+.02)};
+ const iniciar=()=>{if(!somAtivo||!somContexto)return;const n=Math.max(1,Math.floor(somContexto.sampleRate*dur)),buf=somContexto.createBuffer(1,n,somContexto.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++){const env=Math.pow(1-i/n,2);d[i]=(Math.random()*2-1)*env}const src=somContexto.createBufferSource(),f=somContexto.createBiquadFilter(),g=somContexto.createGain(),t=somContexto.currentTime;src.buffer=buf;f.type=tipo;f.frequency.setValueAtTime(filtro,t);if(freqFim)f.frequency.exponentialRampToValueAtTime(freqFim,t+dur);f.Q.value=tipo==='bandpass'?0.8:0.55;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(f);f.connect(g);g.connect(somContexto.destination);src.start(t);src.stop(t+dur+.01)};
  if(atraso>0)setTimeout(iniciar,atraso);else iniciar();
 }
-function ruidoJogo(dur=.075,volume=.035,atraso=0,filtro=1500){
+function tomJogo(freq=440,dur=.1,tipo='sine',volume=.025,atraso=0,fim=null){
  const c=audioPronto();if(!c)return;
- const iniciar=()=>{if(!somAtivo||!somContexto)return;const n=Math.max(1,Math.floor(somContexto.sampleRate*dur)),buf=somContexto.createBuffer(1,n,somContexto.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=somContexto.createBufferSource(),f=somContexto.createBiquadFilter(),g=somContexto.createGain();src.buffer=buf;f.type='highpass';f.frequency.value=filtro;g.gain.value=volume;src.connect(f);f.connect(g);g.connect(somContexto.destination);src.start()};
+ const iniciar=()=>{if(!somAtivo||!somContexto)return;const t=somContexto.currentTime,o=somContexto.createOscillator(),g=somContexto.createGain(),f=somContexto.createBiquadFilter();o.type=tipo;o.frequency.setValueAtTime(freq,t);if(fim)o.frequency.exponentialRampToValueAtTime(Math.max(1,fim),t+dur);f.type='lowpass';f.frequency.value=2600;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(f);f.connect(g);g.connect(somContexto.destination);o.start(t);o.stop(t+dur+.015)};
  if(atraso>0)setTimeout(iniciar,atraso);else iniciar();
 }
-function somCarta(atraso=0){ruidoJogo(.065,.025,atraso,900);tomJogo(620,.045,'triangle',.012,atraso+8,420)}
-function somFicha(){ruidoJogo(.11,.045,0,700);tomJogo(880,.055,'triangle',.018,25,620);tomJogo(1175,.045,'sine',.012,65)}
-function somDesistir(){tomJogo(330,.12,'triangle',.035);tomJogo(220,.18,'sine',.025,90)}
-function somSuaVez(){tomJogo(660,.10,'sine',.025);tomJogo(880,.13,'sine',.025,125)}
-function somVitoria(){[523,659,784,1047].forEach((f,i)=>tomJogo(f,.32,'triangle',.045,i*115))}
-function somDerrota(){tomJogo(330,.22,'sine',.035);tomJogo(247,.32,'sine',.03,180)}
-function somClique(){tomJogo(520,.035,'square',.012)}
+function somCarta(atraso=0){
+ ruidoJogo(.115,.055,atraso,2100,'bandpass',850);
+ ruidoJogo(.045,.022,atraso+48,4300,'highpass');
+}
+function somFicha(){
+ // Pequeno conjunto de impactos cerâmicos, com ressonâncias diferentes e queda curta.
+ [0,34,69].forEach((d,i)=>{ruidoJogo(.075,.045,d,1050+i*330,'bandpass');tomJogo(1450+i*270,.055,'sine',.014,d+5,920+i*160)});
+ ruidoJogo(.12,.018,90,520,'lowpass');
+}
+function somDesistir(){ruidoJogo(.22,.045,0,1150,'bandpass',430);ruidoJogo(.09,.018,95,2600,'highpass')}
+function somSuaVez(){ruidoJogo(.055,.025,0,1700,'bandpass',950);tomJogo(740,.16,'sine',.018,35,620);tomJogo(980,.12,'sine',.012,135,820)}
+function somVitoria(){
+ // Brilho curto de cassino, sem fanfarra eletrônica exagerada.
+ [[784,0],[988,85],[1175,170],[1568,260]].forEach(([f,d])=>{tomJogo(f,.48,'sine',.025,d,f*.985);tomJogo(f*2,.22,'sine',.008,d+12)});
+ ruidoJogo(.22,.012,245,3600,'highpass');
+}
+function somDerrota(){ruidoJogo(.17,.025,0,780,'bandpass',350);tomJogo(392,.24,'sine',.018,45,294);tomJogo(294,.32,'sine',.014,190,220)}
+function somClique(){ruidoJogo(.025,.012,0,2600,'highpass');tomJogo(1250,.025,'sine',.006)}
 function somRoleta(){
- for(let i=0;i<18;i++){const atraso=i*245;tomJogo(520+(i%3)*90,.045,'square',.012,atraso);if(i%3===0)ruidoJogo(.035,.012,atraso,1800)}
+ // Cliques mecânicos que ficam mais próximos conforme a roleta desacelera.
+ for(let i=0;i<23;i++){const p=i/22,atraso=Math.round(5100*(1-Math.pow(1-p,2.15)));ruidoJogo(.035,.022,atraso,1900+p*900,'bandpass',900);tomJogo(1150+(i%3)*180,.025,'sine',.008,atraso)}
 }
 document.addEventListener('pointerdown',()=>{audioPronto()},{once:true});
 document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#toggleSound'))somClique()},true);
