@@ -2678,7 +2678,7 @@ function iuPokerApplyServerState(state){
   if(end)end.style.display='flex';
   const endActions=end?.querySelector('.end-actions');
   if(endActions)endActions.style.display='none';
-  if(label)label.innerHTML=(won?'Você venceu! Prêmio: '+fmt$(prize)+' 🏆':secondPlace?'Você ficou em 2º lugar! Cashback: '+fmt$(buy)+' 🥈':'Partida encerrada.')+'<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR</button>';
+  if(label)label.innerHTML=(won?'Você venceu! Prêmio: '+fmt$(prize)+' 🏆':secondPlace?'Você ficou em 2º lugar! Cashback: '+fmt$(buy)+' 🥈':'Partida encerrada.')+'<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>';
   const matchId=String(state.match_id||'');
   if(matchId){
    iuPokerPendingRealResult={matchId,won,secondPlace,prize:Number(prize)||0,buy:Number(buy)||0,finishPlace};
