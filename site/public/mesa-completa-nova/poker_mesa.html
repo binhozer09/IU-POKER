@@ -108,7 +108,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.emo i,.win,#deal.go{animation:none}}
 
 #windowActions{margin-left:4px;display:flex;gap:5px}
-#windowActions button{width:28px;height:26px;border:1px solid #666;border-radius:6px;background:#242426;color:#fff;font-size:17px;line-height:1}
+#windowActions button{width:28px;height:26px;border:1px solid #666;border-radius:6px;background:#242426;color:#fff;font-size:17px;line-height:1}#windowActions #toggleSound{color:#f3d47b;border-color:#8b7542;font-size:16px}
 #windowActions #closeTable{color:#ff7777;border-color:#8b4545}
 #closeConfirm{position:absolute;inset:0;z-index:80;display:none;place-items:center;padding:24px;background:#000c}
 #closeConfirm.show{display:grid}
@@ -165,7 +165,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 </head>
 <body>
 <div id="app">
-  <div id="bar"><div class="pill" id="pv"></div><div class="pill dim" id="st">A aguardar</div><div id="windowActions"><button id="minTable" type="button" aria-label="Minimizar mesa" title="Minimizar">—</button><button id="closeTable" type="button" aria-label="Fechar mesa" title="Fechar mesa">×</button></div></div>
+  <div id="bar"><div class="pill" id="pv"></div><div class="pill dim" id="st">A aguardar</div><div id="windowActions"><button id="toggleSound" type="button" aria-label="Silenciar sons" title="Sons ligados">♪</button><button id="minTable" type="button" aria-label="Minimizar mesa" title="Minimizar">—</button><button id="closeTable" type="button" aria-label="Fechar mesa" title="Fechar mesa">×</button></div></div>
 <div id="closeConfirm" aria-hidden="true">
  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="closeConfirmTitle">
   <strong id="closeConfirmTitle">Encerrar partida?</strong>
@@ -199,6 +199,49 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 <script>
 // Sit &amp; Go fictício: 3 jogadores, 300 fichas cada, blinds sobem a cada 2 minutos.
+
+// Efeitos sonoros locais (Web Audio): não dependem de arquivos ou serviços externos.
+let somContexto=null,somAtivo=true;
+try{somAtivo=localStorage.getItem('iuPokerSound')!=='off'}catch(e){}
+function atualizarBotaoSom(){
+ const b=$('#toggleSound');if(!b)return;
+ b.textContent=somAtivo?'♪':'🔇';
+ b.title=somAtivo?'Sons ligados':'Sons desligados';
+ b.setAttribute('aria-label',somAtivo?'Silenciar sons':'Ativar sons');
+}
+function audioPronto(){
+ if(!somAtivo)return null;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  if(!somContexto)somContexto=new AC();
+  if(somContexto.state==='suspended')somContexto.resume();
+  return somContexto;
+ }catch(e){return null}
+}
+function tomJogo(freq=440,dur=.09,tipo='sine',volume=.045,atraso=0,fim=null){
+ const c=audioPronto();if(!c)return;
+ const iniciar=()=>{if(!somAtivo||!somContexto)return;const t=somContexto.currentTime,o=somContexto.createOscillator(),g=somContexto.createGain();o.type=tipo;o.frequency.setValueAtTime(freq,t);if(fim)o.frequency.exponentialRampToValueAtTime(Math.max(1,fim),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(somContexto.destination);o.start(t);o.stop(t+dur+.02)};
+ if(atraso>0)setTimeout(iniciar,atraso);else iniciar();
+}
+function ruidoJogo(dur=.075,volume=.035,atraso=0,filtro=1500){
+ const c=audioPronto();if(!c)return;
+ const iniciar=()=>{if(!somAtivo||!somContexto)return;const n=Math.max(1,Math.floor(somContexto.sampleRate*dur)),buf=somContexto.createBuffer(1,n,somContexto.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=somContexto.createBufferSource(),f=somContexto.createBiquadFilter(),g=somContexto.createGain();src.buffer=buf;f.type='highpass';f.frequency.value=filtro;g.gain.value=volume;src.connect(f);f.connect(g);g.connect(somContexto.destination);src.start()};
+ if(atraso>0)setTimeout(iniciar,atraso);else iniciar();
+}
+function somCarta(atraso=0){ruidoJogo(.065,.025,atraso,900);tomJogo(620,.045,'triangle',.012,atraso+8,420)}
+function somFicha(){ruidoJogo(.11,.045,0,700);tomJogo(880,.055,'triangle',.018,25,620);tomJogo(1175,.045,'sine',.012,65)}
+function somDesistir(){tomJogo(330,.12,'triangle',.035);tomJogo(220,.18,'sine',.025,90)}
+function somSuaVez(){tomJogo(660,.10,'sine',.025);tomJogo(880,.13,'sine',.025,125)}
+function somVitoria(){[523,659,784,1047].forEach((f,i)=>tomJogo(f,.32,'triangle',.045,i*115))}
+function somDerrota(){tomJogo(330,.22,'sine',.035);tomJogo(247,.32,'sine',.03,180)}
+function somClique(){tomJogo(520,.035,'square',.012)}
+function somRoleta(){
+ for(let i=0;i<18;i++){const atraso=i*245;tomJogo(520+(i%3)*90,.045,'square',.012,atraso);if(i%3===0)ruidoJogo(.035,.012,atraso,1800)}
+}
+document.addEventListener('pointerdown',()=>{audioPronto()},{once:true});
+document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#toggleSound'))somClique()},true);
+
 const SUITS=['♠','♥','♦','♣'],RANKS='23456789TJQKA';
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]];
 const $=s=>document.querySelector(s),R=v=>RANKS[v]==='T'?'10':RANKS[v];
@@ -374,10 +417,12 @@ function newHand(){
   dealer=nextAlive(dealer);
   const sb=alive===2?dealer:nextAlive(dealer),bb=nextAlive(sb);
   const jogadoresAtivos=P.filter(p=>!p.out).length;
+  let atrasoCarta=0;
   for(let volta=0;volta<2;volta++){
     let pos=sb;
     for(let n=0;n<jogadoresAtivos;n++){
       P[pos].hand.push(deck.pop());
+      somCarta(atrasoCarta);atrasoCarta+=105;
       pos=nextAlive(pos);
     }
   }
@@ -405,7 +450,7 @@ function step(){
   if(done)return endRound();
   const id=++turnId;
   if(cur===0&&pre){const tc=curBet-P[0].bet,k=pre;pre=null;if(k==='cf')return act(0,tc>0?'fold':'call');if(k==='ck'&&tc===0)return act(0,'call')}
-  acting=true;render();
+  acting=true;if(cur===0)somSuaVez();render();
   if(cur===0)later(()=>{if(turnId===id&&acting&&cur===0)act(0,curBet-P[0].bet>0?'fold':'call')},25000);
   else later(()=>{if(turnId===id)botAct(cur)},Math.random()<.5?3000:5000);
 }
@@ -416,7 +461,7 @@ function endRound(){
   novaRodada(estadoBotoes);sincronizarEstadoBotoes();
   if(phase===3)return showdown();
   phase++;deck.pop();
-  if(phase===1)board.push(deck.pop(),deck.pop(),deck.pop());else board.push(deck.pop());
+  if(phase===1){board.push(deck.pop(),deck.pop(),deck.pop());somCarta(0);somCarta(120);somCarta(240)}else{board.push(deck.pop());somCarta()}
   const can=P.filter(p=>!p.folded&&!p.out&&!p.allIn);
   cur=nextActor(dealer);
   render();
@@ -426,9 +471,9 @@ function endRound(){
 function act(i,type,to){
  const p=P[i],betAntes=Number(p.bet)||0,apostaAntes=Number(curBet)||0;sincronizarEstadoBotoes();
  acting=false;if(i===0)showSlider=false;
- if(type==='fold'){p.folded=true;p.tag='Desistir'}
+ if(type==='fold'){somDesistir();p.folded=true;p.tag='Desistir'}
  else if(type==='call'){const c=Math.min(curBet-p.bet,p.chips);put(i,c);p.acted=true;p.tag=c?'Pagar':'Passar';if(i===0)aplicarMinhaAcao(estadoBotoes,p.bet);else registrarCall(estadoBotoes,c)}
- else{to=Math.min(to,p.chips+p.bet);const had=curBet>0;put(i,to-p.bet);if(to>curBet){minRaise=Math.max(minRaise,to-curBet);curBet=to;pre=null;P.forEach(q=>{if(q!==p)q.acted=false})}p.acted=true;p.tag=had?'Aumentar':'Aposta';const colocadas=Math.max(0,p.bet-betAntes);if(i===0)aplicarMinhaAcao(estadoBotoes,p.bet);else if(curBet>apostaAntes)registrarAumento(estadoBotoes,curBet,colocadas);else registrarCall(estadoBotoes,colocadas)}
+ else{somFicha();to=Math.min(to,p.chips+p.bet);const had=curBet>0;put(i,to-p.bet);if(to>curBet){minRaise=Math.max(minRaise,to-curBet);curBet=to;pre=null;P.forEach(q=>{if(q!==p)q.acted=false})}p.acted=true;p.tag=had?'Aumentar':'Aposta';const colocadas=Math.max(0,p.bet-betAntes);if(i===0)aplicarMinhaAcao(estadoBotoes,p.bet);else if(curBet>apostaAntes)registrarAumento(estadoBotoes,curBet,colocadas);else registrarCall(estadoBotoes,colocadas)}
  if(p.allIn)p.tag='All-in';sincronizarEstadoBotoes();cur=nextActor(i);step();
 }
 
@@ -474,11 +519,11 @@ function showdown(){
     const share=Math.floor(pot/w.length);
     w.forEach((p,k)=>{p.chips+=share+(k===0?pot-share*w.length:0);won[P.indexOf(p)]=1});
   });
-  winner=Object.keys(won).map(Number);
+  winner=Object.keys(won).map(Number);if(winner.includes(0))somVitoria();
   // Encerra a partida imediatamente após distribuir o pote, sem esperar outra mão.
   const remaining=P.map((p,i)=>({p,i})).filter(x=>x.p.chips>0);
   if(P[0].chips<=0){
-    over='lose';
+    somDerrota();over='lose';
     place=1+remaining.filter(x=>x.i!==0).length;
   }else if(remaining.length===1&&remaining[0].i===0){
     over='win';
@@ -588,7 +633,7 @@ function showAutomaticPrizeWheel(onComplete){
 }
 function spinPrizeWheel(onComplete){
  if(wheelBusy)return;
- wheelBusy=true;$('#wheelResult').textContent='Girando...';
+ wheelBusy=true;somRoleta();$('#wheelResult').textContent='Girando...';
  const draw=Math.floor(Math.random()*999000000);
  const mult=draw===0?0:draw<=3330000?12:(Math.random()<.5?3:6);
  const choices=WHEEL_VALUES.map((v,i)=>v===mult?i:-1).filter(i=>i>=0);
@@ -607,6 +652,8 @@ function spinPrizeWheel(onComplete){
  },5100);
 }
 buildPrizeWheel();
+atualizarBotaoSom();
+$('#toggleSound')?.addEventListener('click',e=>{e.stopPropagation();somAtivo=!somAtivo;try{localStorage.setItem('iuPokerSound',somAtivo?'on':'off')}catch(err){}if(somAtivo){audioPronto();somClique()}atualizarBotaoSom()});
 window.addEventListener('pagehide',saveSession);
 window.addEventListener('beforeunload',saveSession);
 function tick(){
