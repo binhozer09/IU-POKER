@@ -740,8 +740,7 @@ if(restoreSession()){
  document.body.classList.remove('table-hidden');
  if(!over){if(ended)later(newHand,1200);else later(step,250)}
 }else init();
+if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_TABLE_READY'},location.origin);
 </script>
 </body>
 </html>
-
-if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_TABLE_READY'},location.origin);
