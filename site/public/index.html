@@ -2411,7 +2411,10 @@ function iuPokerApplyServerState(state){
    : secondPlace
     ? 'Você ficou em 2º lugar! Cashback: '+fmt$(buy)+' 🥈<br><small style="font-size:16px">Devolução da entrada · Confirmando crédito...</small>'
     : 'Você ficou em '+(finishPlace||'')+'º lugar.<br><small style="font-size:16px">Partida encerrada.</small>';
-  if(end)end.style.display='none';
+  if(end)end.style.display='flex';
+  const endActions=end?.querySelector('.end-actions');
+  if(endActions)endActions.style.display='none';
+  if(label)label.innerHTML=(won?'Você venceu! Prêmio: '+fmt$(prize)+' 🏆':secondPlace?'Você ficou em 2º lugar! Cashback: '+fmt$(buy)+' 🥈':'Partida encerrada.')+'<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR</button>';
   const matchId=String(state.match_id||'');
   if(matchId&&!iuPokerSettlementStarted.has(matchId)){
    iuPokerSettlementStarted.add(matchId);
@@ -2500,6 +2503,11 @@ function confirmStartMatch(){
  closeStartConfirm();startSelected();
 }
 function startSelected(){if(accountMode==='real'){iuPokerStartRealMatch();return}startDemo()}
+function iuPokerConfirmResult(){
+ const end=$('end'),actions=end?.querySelector('.end-actions'),label=$('endt');
+ const confirm=label?.querySelector('.end-confirm-prize');if(confirm)confirm.remove();
+ if(actions)actions.style.display='flex';
+}
 function iuPokerPlayAgain(){
  $('end').style.display='none';
  selectedBuy=Number(buy)||selectedBuy;selectedMode=Number(mode)||selectedMode;
