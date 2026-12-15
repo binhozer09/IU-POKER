@@ -472,7 +472,7 @@ function act(i,type,to){
  const p=P[i],betAntes=Number(p.bet)||0,apostaAntes=Number(curBet)||0;sincronizarEstadoBotoes();
  acting=false;if(i===0)showSlider=false;
  if(type==='fold'){somDesistir();p.folded=true;p.tag='Desistir'}
- else if(type==='call'){const c=Math.min(curBet-p.bet,p.chips);put(i,c);p.acted=true;p.tag=c?'Pagar':'Passar';if(i===0)aplicarMinhaAcao(estadoBotoes,p.bet);else registrarCall(estadoBotoes,c)}
+ else if(type==='call'){const c=Math.min(curBet-p.bet,p.chips);if(c>0)somFicha();put(i,c);p.acted=true;p.tag=c?'Pagar':'Passar';if(i===0)aplicarMinhaAcao(estadoBotoes,p.bet);else registrarCall(estadoBotoes,c)}
  else{somFicha();to=Math.min(to,p.chips+p.bet);const had=curBet>0;put(i,to-p.bet);if(to>curBet){minRaise=Math.max(minRaise,to-curBet);curBet=to;pre=null;P.forEach(q=>{if(q!==p)q.acted=false})}p.acted=true;p.tag=had?'Aumentar':'Aposta';const colocadas=Math.max(0,p.bet-betAntes);if(i===0)aplicarMinhaAcao(estadoBotoes,p.bet);else if(curBet>apostaAntes)registrarAumento(estadoBotoes,curBet,colocadas);else registrarCall(estadoBotoes,colocadas)}
  if(p.allIn)p.tag='All-in';sincronizarEstadoBotoes();cur=nextActor(i);step();
 }
