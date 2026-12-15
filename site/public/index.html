@@ -1069,8 +1069,8 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 </style>
 
 <style id="iu-restore-original-table">
-#gameOld>iframe{display:block!important}
-#gameOld>.app-viewport{display:none!important}
+#gameOld>iframe{display:none!important}
+#gameOld>.app-viewport{display:flex!important;visibility:visible!important;pointer-events:auto!important}
 </style>
 <style id="iu-poker-reference-table">
 #gameOld .app-viewport{
@@ -2696,12 +2696,6 @@ function renderOld(){
 renderProfile();
 updateAccountHeader();
 lobby();
-const iuSavedTableFrame=document.querySelector('#gameOld iframe');
-if(iuSavedTableFrame){
- iuSavedTableFrame.addEventListener('load',()=>{iuPokerCheckSavedIframeTable();setTimeout(iuPokerCheckSavedIframeTable,700)});
- setTimeout(iuPokerCheckSavedIframeTable,300);
- setTimeout(iuPokerCheckSavedIframeTable,1200);
-}
 iuPokerStartPopupMode();
 
 </script>
