@@ -2388,7 +2388,13 @@ async function iuPokerRestoreNativeSession(){
    iuPokerActiveTableConfig=demo.config||{match_id:iuPokerDemoMatchId,table_size:N,prize_amount:prize,buy_in:buy,account_mode:'demo'};
    iuPokerPendingDemoResult=demo.pendingDemoResult||null;
    iuPokerTableMinimized=true;
-   updatePrizeDisplay();renderOld();$('end').style.display=iuPokerPendingDemoResult?'flex':'none';show('lobby');lobby();
+   lobby();updatePrizeDisplay();renderOld();show('lobby');
+   $('end').style.display=iuPokerPendingDemoResult?'flex':'none';
+   if(iuPokerPendingDemoResult){
+    const label=$('endt'),actions=$('end')?.querySelector('.end-actions');
+    if(actions)actions.style.display='none';
+    if(label)label.innerHTML=(iuPokerPendingDemoResult.won?'Você venceu! Prêmio: '+fmtChips(iuPokerPendingDemoResult.amount)+' 🏆':'Você perdeu.')+'<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>';
+   }
    return;
   }
   if(accountMode==='real'&&!iuPokerRealMatchId){
@@ -2398,7 +2404,14 @@ async function iuPokerRestoreNativeSession(){
    const result=await iuPokerServerRequest('state',{match_id:iuPokerRealMatchId});
    if(result?.state){
     iuPokerApplyServerState(result.state);
-    if(!result.state.completed){iuPokerTableMinimized=true;try{localStorage.setItem('iuPokerTableShouldFloat','1')}catch(e){}show('lobby');lobby()}
+    iuPokerTableMinimized=true;try{localStorage.setItem('iuPokerTableShouldFloat','1')}catch(e){}
+    lobby();show('lobby');
+    if(result.state.completed){
+     const label=$('endt'),actions=$('end')?.querySelector('.end-actions');
+     $('end').style.display='flex';if(actions)actions.style.display='none';
+     const pending=iuPokerPendingRealResult;
+     if(label&&pending)label.innerHTML=(pending.won?'Você venceu! Prêmio: '+fmt$(pending.prize)+' 🏆':pending.secondPlace?'Você ficou em 2º lugar! Cashback: '+fmt$(pending.buy)+' 🥈':'Partida encerrada.')+'<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>';
+    }
    }
   }
  }catch(e){console.warn('[IU POKER] Restauração da mesa:',e.message||e)}
