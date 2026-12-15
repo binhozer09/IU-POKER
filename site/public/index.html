@@ -2143,7 +2143,7 @@ function selectProfileAvatar(index){
 }
 function profileWalletNotice(type){alert('A área de '+type+' já está no perfil. Será ativada quando a carteira estiver conectada.');}
 
-const LV=[[1,2],[2,4],[3,6],[5,10],[10,20],[15,30],[25,50],[40,80],[60,120],[100,200]];
+const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]];
 const P3=[[50,84],[17,24],[83,24]],P6=[[50,85],[12,66],[12,32],[50,11],[88,32],[88,66]];
 const WT={3:1,6:1,9:1/20,12:1/100,0:1/1000000};
 const realWheelValues=(table=mode)=>{const base=Number(table)||3;return [base,base*2,base*3,base*4,0]};
@@ -2616,6 +2616,9 @@ function newHand(){
  $('chest').className='chest';G.hands++;const[sb,bb]=LV[Math.min((G.hands-1)/5|0,LV.length-1)],d=mkDeck();
  G.btn=nxt(G.btn,j=>G.st[j]>0);
  S={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map(s=>s<=0),acted:Array(N).fill(false),h:G.st.map(s=>s>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1};
+ // Regra da mesa anterior: ante de 20 fichas por jogador, antes dos blinds.
+ // Com 3 jogadores, o pote começa em 60; com 6, começa em 120.
+ G.st.forEach((stack,i)=>{if(stack<=0)return;const ante=Math.min(20,stack);S.st[i]-=ante;S.tot[i]+=ante});
  const s=al.length==2?G.btn:nxt(G.btn,j=>G.st[j]>0),b=nxt(s,j=>G.st[j]>0);
  post(s,sb);post(b,bb);S.cur=Math.max(S.bet[s],S.bet[b]);
  S.turn=nxt(b,canAct);render();next();
@@ -2693,9 +2696,10 @@ function bot(){
  else if(b.can&&((s>.6&&r<.7)||r<.12))act(i,'r',Math.max(S.bb,sz()));
  else act(i,'c')}
 function opts(){
- const b=bounds(0),call=S.cur-S.bet[0],pot=sumTot(),potTarget=S.cur+pot+call;
- const targets=[['All-in',b.maxTo],['100%',potTarget],['75%',S.cur+Math.round((pot+call)*.75)],['50%',S.cur+Math.round((pot+call)*.5)],['33%',S.cur+Math.round((pot+call)*.33)]];
- return{b,list:targets.map(([l,t])=>{const to=Math.max(b.minTo,Math.min(Number(t),b.maxTo));return{l,to,all:to>=b.maxTo}})};
+ const b=bounds(0),call=Math.min(Math.max(S.cur-S.bet[0],0),S.st[0]),pot=sumTot();
+ const potAfterCall=pot+call,apostaAtual=S.cur;
+ const targets=[['All-in',b.maxTo],['100%',apostaAtual+potAfterCall],['75%',apostaAtual+Math.round(potAfterCall*.75)],['50%',apostaAtual+Math.round(potAfterCall*.5)],['33%',apostaAtual+Math.round(potAfterCall*.33)]];
+ return{b,list:targets.map(([l,t])=>{const to=Math.min(b.maxTo,Math.max(b.minTo,Math.round(Number(t))));return{l,to,all:to>=b.maxTo}})};
 }
 function go(t,i){
  if(S.turn!=0||S.over)return;
