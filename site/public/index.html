@@ -1574,6 +1574,17 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld.iu-table-mini{pointer-events:none!important}
 #gameOld.iu-table-mini>.app-viewport{visibility:visible!important;display:flex!important}
 </style>
+<style id="iu-native-table-window-controls">
+#gameOld .top-bar{position:relative;z-index:10004;flex:0 0 auto;min-height:58px}
+#gameOld .top-left{position:relative;z-index:10005;gap:9px}
+#gameOld .btn-icon{position:relative;z-index:10006;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;border:1px solid #ffffff40;border-radius:50%;background:#17191def;color:#fff;font-size:21px;font-weight:800;line-height:1;box-shadow:0 2px 9px #0009;touch-action:manipulation}
+#gameOld .btn-minimize-table{color:#f2cf78;border-color:#c6a24d99}
+#gameOld .btn-close-table{color:#ff8585;border-color:#b84a4a;background:#291719}
+#gameOld.iu-table-mini>.app-viewport{display:flex!important;flex-direction:column!important}
+#gameOld.iu-table-mini .top-bar{width:100%;padding:7px 8px!important;min-height:49px;background:linear-gradient(180deg,#090a0df5,#090a0d99);border-radius:14px 14px 0 0}
+#gameOld.iu-table-mini .btn-icon{width:31px;height:31px;min-width:31px;min-height:31px;flex-basis:31px;font-size:19px}
+#gameOld.iu-table-mini .btn-aguardar{font-size:10px;padding:5px 8px}
+</style>
 
 <style id="iu-start-confirm-style">
 .iu-start-confirm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:22px;background:#000b;backdrop-filter:blur(5px)}
@@ -1794,7 +1805,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   <div class="app-viewport">
    <div class="top-bar">
     <div class="top-left">
-     <button class="btn-icon" onclick="iuPokerMinimizeTable()" title="Minimizar mesa">—</button><button class="btn-icon" onclick="iuPokerCloseTable()" title="Encerrar partida">×</button>
+     <button class="btn-icon btn-minimize-table" type="button" onclick="iuPokerMinimizeTable()" title="Minimizar mesa" aria-label="Minimizar mesa">−</button><button class="btn-icon btn-close-table" type="button" onclick="iuPokerCloseTable()" title="Fechar mesa e encerrar partida" aria-label="Fechar mesa">×</button>
      <button class="btn-aguardar" id="btnStatusMesa">IU POKER</button>
     </div>
     <div class="menu-dots" onclick="togglePokerFullscreen()" title="Tela cheia">⛶</div>
@@ -2360,6 +2371,13 @@ function iuPokerRestoreTable(){
  try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
  show('game');
 }
+document.addEventListener('click',event=>{
+ const mini=document.getElementById('gameOld');
+ if(!mini?.classList.contains('iu-table-mini'))return;
+ if(event.target.closest('#gameOld .top-bar button'))return;
+ if(event.target.closest('#gameOld .end-confirm-prize,#gameOld .end-actions button'))return;
+ if(event.target.closest('#gameOld .app-viewport'))iuPokerRestoreTable();
+},true);
 function iuPokerCheckSavedIframeTable(){return false}
 const IU_POKER_NATIVE_SESSION_KEY='iuPokerNativeTableSessionV2';
 let iuPokerPendingDemoResult=null,iuPokerPendingRealResult=null,iuPokerRestoreBusy=false;
@@ -2381,7 +2399,7 @@ async function iuPokerRestoreNativeSession(){
  iuPokerRestoreBusy=true;
  try{
   let demo=null;try{demo=JSON.parse(localStorage.getItem(IU_POKER_NATIVE_SESSION_KEY)||'null')}catch(e){}
-  if(demo?.version===2&&demo.accountMode==='demo'&&demo.G&&demo.S&&demo.matchId){
+  if(accountMode==='demo'&&demo?.version===2&&demo.accountMode==='demo'&&demo.G&&demo.S&&demo.matchId){
    accountMode='demo';try{localStorage.setItem('iuPokerAccountMode','demo')}catch(e){}
    N=Number(demo.N)||3;mode=N;buy=Number(demo.buy)||500;prize=Number(demo.prize)||0;
    G=demo.G;S=demo.S;iuPokerDemoMatchId=String(demo.matchId);
@@ -2427,6 +2445,7 @@ async function iuPokerCloseTable(){
   return;
  }
  if(iuPokerForfeitBusy)return;
+ if(!window.confirm('Deseja realmente encerrar esta partida? Ela será considerada perdida e não poderá ser retomada.'))return;
  iuPokerForfeitBusy=true;
  try{
   if(accountMode==='real'){
@@ -2436,6 +2455,7 @@ async function iuPokerCloseTable(){
     const result=await iuPokerServerRequest('forfeit',{match_id:matchId});
     if(!result?.state?.completed)throw new Error('O servidor não confirmou o encerramento da partida.');
     iuPokerApplyServerState(result.state);
+    iuPokerPendingRealResult=null;
     try{localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){}
     iuPokerRealMatchId=null;
    }
@@ -2565,14 +2585,12 @@ function iuPokerHandleDemoPrize(data){
  const id=String(data?.match_id||''),amount=Number(data?.amount);
  if(accountMode!=='demo'||!id||id!==iuPokerDemoMatchId||!Number.isFinite(amount)||amount<=0||Math.abs(amount-Number(prize))>0.001)return;
  if(iuPokerDemoPaidMatches.has(id))return;
- const key='iuPokerDemoPrizePaid:'+id;
- try{if(localStorage.getItem(key)==='1')return;localStorage.setItem(key,'1')}catch(e){}
- iuPokerDemoPaidMatches.add(id);
- creditWinnings(amount);
- updateAccountHeader();
- const label=$('endt'),end=$('end');
- if(label)label.innerHTML='Você ficou em 1º lugar! Prêmio recebido: '+fmtPrize(amount)+' 🏆<br><small style="font-size:16px">'+fmtChips(bal)+'</small>';
- // O resultado e a confirmação são exibidos primeiro na própria mesa.
+ iuPokerPendingDemoResult={matchId:id,won:true,amount,confirmed:false};
+ iuPokerPersistNativeSession();
+ const label=$('endt'),end=$('end'),actions=end?.querySelector('.end-actions');
+ if(actions)actions.style.display='none';
+ if(label)label.innerHTML='Você venceu! Prêmio: '+fmtPrize(amount)+' 🏆<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>';
+ if(end)end.style.display='flex';
 }
 function updatePrizeDisplay(){
  // A premiação é desenhada dentro da mesa nativa (#gameOld), nunca na mesa antiga.
@@ -2968,7 +2986,7 @@ lobby();
 iuPokerStartPopupMode();
 iuPokerRestoreNativeSession();
 setInterval(iuPokerPersistNativeSession,1000);
-window.addEventListener('iuPokerAccountAuthenticated',()=>{if(!G&&!iuPokerRealMatchId)iuPokerRestoreNativeSession()});
+window.addEventListener('iuPokerAccountAuthenticated',()=>{if(accountMode==='real'&&iuPokerRealMatchId)iuPokerRestoreNativeSession();else if(accountMode==='demo'&&!G)iuPokerRestoreNativeSession()});
 
 </script>
 
