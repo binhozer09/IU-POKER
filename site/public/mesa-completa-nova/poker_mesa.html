@@ -327,7 +327,7 @@ function restartTableForMatch(matchId){
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||!event.data)return;
  if(event.data.type==='IU_POKER_CHECK_SAVED_TABLE')window.parent.postMessage({type:'IU_POKER_SAVED_TABLE_STATUS',active:!!(P&&!over&&!tableClosed)},location.origin);
- if(event.data.type==='IU_POKER_RESTART_TABLE')restartTableForMatch(event.data.match_id);
+ if(event.data.type==='IU_POKER_RESTART_TABLE'){if('prize_amount' in event.data)applyMatchPrize({...event.data,type:'IU_POKER_SET_PRIZE'});restartTableForMatch(event.data.match_id);}
 });
 if(window.parent!==window)document.addEventListener('pointerdown',()=>{
  if(window.innerWidth<200&&window.innerHeight<300)window.parent.postMessage({type:'IU_POKER_RESTORE_TABLE'},location.origin);
@@ -743,3 +743,5 @@ if(restoreSession()){
 </script>
 </body>
 </html>
+
+if(window.parent!==window)window.parent.postMessage({type:'IU_POKER_TABLE_READY'},location.origin);
