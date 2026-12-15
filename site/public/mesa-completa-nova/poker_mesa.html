@@ -487,31 +487,69 @@ function act(i,type,to){
  if(p.allIn)p.tag='All-in';sincronizarEstadoBotoes();cur=nextActor(i);step();
 }
 
+function estimarEquidade(botIndex,iteracoes=110){
+  const ativos=P.map((p,i)=>({p,i})).filter(x=>x.i!==botIndex&&!x.p.folded&&!x.p.out);
+  if(!ativos.length)return 1;
+  const conhecidas=[...board,...P.filter((p,i)=>i===botIndex||(!p.folded&&!p.out)).flatMap(p=>p.hand)];
+  const chave=c=>c.r+'-'+c.s;
+  const usadas=new Set(conhecidas.map(chave));
+  const base=[];for(let s=0;s<4;s++)for(let r=0;r<13;r++){const c={r,s};if(!usadas.has(chave(c)))base.push(c)}
+  let pontos=0;
+  for(let rodada=0;rodada<iteracoes;rodada++){
+    const pool=base.slice();
+    for(let k=pool.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}
+    let pos=0;
+    const mesa=board.slice();
+    while(mesa.length<5)mesa.push(pool[pos++]);
+    const minha=best([...P[botIndex].hand,...mesa]);
+    let melhor=null,empates=0;
+    for(const x of ativos){
+      const mao=best([...x.p.hand,pool[pos++],pool[pos++] ,...mesa]);
+      const c=melhor===null?1:cmp(mao,melhor);
+      if(melhor===null||c>0){melhor=mao;empates=1}
+      else if(c===0)empates++;
+    }
+    const c=cmp(minha,melhor);
+    if(c>0)pontos+=1;else if(c===0)pontos+=1/(empates+1);
+  }
+  return pontos/iteracoes;
+}
 function botAct(i){
   if(cur!==i||!acting)return;
-  const p=P[i],toCall=curBet-p.bet,pot=potTotal(),max=p.chips+p.bet;
-  let s;
-  if(!board.length){
-    const [a,b]=p.hand.map(c=>c.r).sort((x,y)=>y-x);
-    s=(a+b)/48+(a===b?.35:0)+(p.hand[0].s===p.hand[1].s?.05:0)+(a-b===1?.04:0);
-  }else{
-    const sc=best([...p.hand,...board]);
-    s=[.1,.4,.6,.72,.8,.85,.93,.98,1][sc[0]];
-    if(sc[0]<2)s+=sc[1]/70;
-  }
-  s+=(Math.random()-.5)*.2;
-  const need=toCall/(pot+toCall||1);
-  const rt=Math.min(curBet+Math.max(minRaise,Math.round(pot*(.4+Math.random()*.6)/5)*5),max);
-  const canRaise=rt>curBet;
-  if(toCall===0){
-    if(canRaise&&((s*p.ag>.62&&Math.random()<.7)||Math.random()<.04))return act(i,'raise',rt);
+  const p=P[i],toCall=Math.max(0,curBet-p.bet),pot=potTotal(),max=p.chips+p.bet;
+  const equity=estimarEquidade(i,110);
+  const callAmount=Math.min(toCall,p.chips);
+  const potOdds=callAmount/(pot+callAmount||1);
+  const agressividade=Math.max(.78,Math.min(1.28,Number(p.ag)||1));
+  const custoRelativo=callAmount/Math.max(1,p.chips);
+  const premium=equity-potOdds;
+  const podeRaise=max>curBet+minRaise;
+  const pressao=custoRelativo>.65?.045:custoRelativo>.35?.025:0;
+  // Bots pagam all-in quando a equidade e as odds justificam; não desistem só pelo tamanho da aposta.
+  const margem=.035+pressao+(agressividade<.9?.025:agressividade>1.15?-.012:0);
+  if(toCall>0){
+    if(equity+0.015<potOdds+margem){
+      // Mesmo uma mão média pode pagar barato, mas não deve perseguir qualquer preço.
+      if(!(toCall<=BB&&equity>.28))return act(i,'fold');
+    }
+    if(podeRaise&&equity>.78&&Math.random()<(.12+(agressividade-1)*.25)){
+      const alvo=Math.min(max,curBet+Math.max(minRaise,Math.round(pot*.45/5)*5));
+      if(alvo>curBet)return act(i,'raise',alvo);
+    }
     return act(i,'call');
   }
-  if(canRaise&&s*p.ag>.78&&Math.random()<.45)return act(i,'raise',rt);
-  if(s>need*.85+.08||(toCall<=BB&&s>.3))return act(i,'call');
-  act(i,'fold');
+  // Sem aposta a enfrentar: variar entre check, aposta por valor e blefe ocasional.
+  if(podeRaise){
+    const valor=equity>.72;
+    const blefe=equity>.38&&Math.random()<(.025+(agressividade-0.8)*.045);
+    if((valor&&Math.random()<(.38+(agressividade-1)*.22))||blefe){
+      const fator=valor?.45:.32;
+      const alvo=Math.min(max,curBet+Math.max(minRaise,Math.round(Math.max(BB,pot*fator)/5)*5));
+      if(alvo>curBet)return act(i,'raise',alvo);
+    }
+  }
+  return act(i,'call');
 }
-
 function showdown(){
   acting=false;ended=true;phase=4;
   P.forEach(p=>p.bet=0);
