@@ -2591,26 +2591,8 @@ function go(t,i){
  if(t=='f')act(0,call>0?'f':'c');else if(t=='c')act(0,'c');
  else{const o=opts();if(o.b.can)act(0,'r',o.list[i].to)}
 }
-function desenharCartaIgualVideo(c) {
- if (!c) return '<div class="c bk"></div>';
- const valores = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
- const naipes = ['♠', '♥', '♦', '♣'];
- const valor = valores[c.r] || c.r;
- const naipe = naipes[c.s];
- const cor = (c.s === 1 || c.s === 2) ? 'vermelha' : 'preta';
- return `<div class="c carta-gg ${cor}">
-  <div class="canto">
-   <span class="valor">${valor}</span>
-   <span class="naipe-pequeno">${naipe}</span>
-  </div>
-  <div class="naipe-gigante">${naipe}</div>
- </div>`;
-}
-const cardH=c=>desenharCartaIgualVideo(c,false);
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
-const SP6=[[505,505,'r',655,478],[83,322,'r',138,402],[222,138,'r',276,188],[540,65,'r',612,124],[988,138,'r',1040,188],[1199,325,'l',1150,402]],SP3=[SP6[0],[222,150,'r',276,200],[988,150,'r',1040,200]];
 const fmtc=n=>n.toLocaleString('de-DE');
-const fc=(c,n)=>cardH(c).replace('class="c carta-gg','class="c carta-gg'+(n?' new':''));
 function fit(){const w=innerWidth,h=innerHeight,p=h>w,s=Math.min((p?h:w)/1280,(p?w:h)/720),st=$('stage');st.style.transform=p?`translate(${(w+720*s)/2}px,${(h-1280*s)/2}px) rotate(90deg) scale(${s})`:`translate(${(w-1280*s)/2}px,${(h-720*s)/2}px) scale(${s})`}
 addEventListener('resize',()=>{if(cur=='game')fit()});
 function goF(){if(S.turn!=0||S.over)return;act(0,'f')}
@@ -2621,45 +2603,6 @@ function say(){const e=document.createElement('div');e.className='bub';e.textCon
 function react(){const e=document.createElement('div');e.className='bub';e.style.fontSize='48px';e.textContent=['😂','👍','🔥','😮','😎'][Math.random()*5|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
 function lista(){const e=$('lst');e.style.display=e.style.display=='flex'?'none':'flex';e.innerHTML=G.st.map((s,i)=>`<div>${AV2[i]} ${i?NM[i]:T[L].you} — <b style='color:#ffcf3a'>${fmtc(s)}</b></div>`).join('')}
 function render(){return renderOld();}
-function renderWide(){
- const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
- if(G?.st)G.st=G.st.map(cap500);
- if(S?.st)S.st=S.st.map(cap500);
- const t=T[L],P=N==3?SP3:SP6,my=S.turn==0&&!S.over,call=S.cur-S.bet[0],b=bounds(0),pot=sumTot();
- $('mesa').innerHTML=`<b style='font-size:24px'>Mesa #${G.tn}</b><span style='color:#ffc21a;font-size:18px;font-weight:700'>${t.blinds}: ${S.sb} / ${S.bb}</span>`;
- $('prz').innerHTML=`<b style='font-size:24px;color:#ffd24a'>🏆 ${fmt$(prize)}</b><span style='font-size:13px'>${t.left} ${G.st.filter(x=>x>0).length}/${N}</span>`;
- $('balp').textContent='💰 '+fmt$(bal);
- $('potl').textContent=t.pt+':';$('pot').textContent=fmtc(pot);
- document.querySelectorAll('#game [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
- const bn=S.pn||0;$('board').innerHTML=S.board.map((c,i)=>fc(c,i>=bn)).join('');S.pn=S.board.length;
- $('msg').innerHTML=S.msg&&S.over?`<span>${S.msg()}</span>`:'';
- $('chips').innerHTML=pot>0?[['#c62828',596],['#1f5bd6',640],['#222',684]].map(([c,x],k)=>{const h=Math.min(60,10+pot/14|0)-k*4;return `<div class='stk' style='left:${x-22}px;top:${420-h}px;height:${h}px;background:repeating-linear-gradient(${c} 0 5px,#fff 5px 7px)'></div>`}).join(''):'';
- $('seats').innerHTML=P.map((p,i)=>{
-  const[ax,ay,sd,cx,cy]=p,out=!S.h[i].length,fd=S.fold[i]&&!out,me=i==0,px=sd=='r'?ax+38:ax-228,py=me?ay+8:ay-18;
-  const animate=!S.dealt&&!out&&!fd;
-  let cd='';
-  if(!out&&!fd){
-   if(me||S.show){cd=S.h[i].map(c=>fc(c)).join('');if(animate)cd=cd.replace(/class='cf /g,"class='cf deal-in ")}
-   else{const anim=animate?' deal-in':'';cd='<div class="cb'+anim+'"></div><div class="cb'+anim+'"></div>'}
-  }
-  const tags=(!out&&!fd&&S.eq&&S.eq[i]?`<span class='eq'>${S.eq[i]}%</span>`:'')+(!out&&!fd&&S.st[i]==0&&!S.over?'<span class="ai">All-In</span>':'')+(S.over&&S.ws&&S.ws.includes(i)?'<span class="win">WIN</span>':'');
-  return `<div class='pl ${out||fd?'dm':''}'><div class='cs ${me?'me':''}' style='left:${cx-(me?75:40)}px;top:${cy-(me?60:38)}px'>${cd}</div><div class='ava ${S.turn==i?'act':''}' style='left:${ax-55}px;top:${ay-55}px'>${AV2[i]}</div><div class='plate' style='left:${px}px;top:${py}px;padding:6px ${sd=='r'?'12px 0 30px':'30px 0 12px'}'><b>${me?t.you:NM[i]}</b><span><i class='chp'></i>${fmtc(S.st[i])}</span><div class='tb ${S.turn==i&&!S.over?'active':''}' id='tb-${i}'><div class='tb-fill' id='tb-fill-${i}'></div></div></div>${G.btn==i&&!out?`<div class='dl' style='left:${ax+(sd=='r'?40:-70)}px;top:${ay+42}px'>D</div>`:''}<div class='tg' style='left:${px}px;top:${py+88}px'>${tags}</div></div>`}).join('');
- S.dealt=true;
- $('bets').innerHTML=P.map((p,i)=>S.bet[i]>0?`<div class='bt' style='left:${i?p[0]+(640-p[0])*.45:470}px;top:${i?p[1]+(330-p[1])*.45:425}px'><i></i>${S.bet[i]}</div>`:'').join('');
- const rt=Math.max(b.minTo,Math.min(S.rt==null?b.minTo:S.rt,b.maxTo)),all=rt>=b.maxTo;
- $('bf').textContent=t.fold.toUpperCase();$('bf').className='ab rd'+(my?' on':'');
- $('bc').innerHTML=call>0?`${t.call.toUpperCase()}<small>(${Math.min(call,S.st[0])})</small>`:t.chk.toUpperCase();$('bc').className='ab bu'+(my?' on':'');
- $('br').innerHTML=(all?t.all:call>0?t.raise:t.bet).toUpperCase()+`<small>(${rt})</small>`;$('br').className='ab gr'+(my&&b.can?' on':'');
- const tg=[b.minTo,3*S.bb,S.cur+pot+call,b.maxTo].map(x=>Math.max(b.minTo,Math.min(x,b.maxTo)));
- $('pre').innerHTML=['Mín','3BB',t.pt,t.all].map((l,i)=>`<button class='pp ${my&&b.can?'on':''} ${tg[i]==rt?'sel':''}' onclick='pre(${i})'>${l}</button>`).join('');
- syncTimebank();
-}
-function mpCard(c,back,deal){
- const suits=['♠','♥','♦','♣'],rank=c?( {11:'J',12:'Q',13:'K',14:'A'}[c.r]||c.r):'';
- if(back||!c)return '<div class="card back"></div>';
- const suit=suits[c.s]||'♠',red=c.s===1||c.s===2;
- return '<div class="card '+(red?'red':'blk')+(deal?' deal':'')+'"><span class="r">'+rank+'<br>'+suit+'</span><span class="s">'+suit+'</span></div>';
-}
 function renderOld(){
  updatePrizeDisplay();
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
