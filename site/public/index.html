@@ -2661,7 +2661,11 @@ function iuPokerApplyServerState(state){
   }
   const matchId=String(state.match_id||'');
   iuPokerPendingRealResult=needsConfirmation&&matchId?{matchId,won,secondPlace,prize:Number(prize)||0,buy:Number(buy)||0,finishPlace}:null;
-  if(matchId)iuPokerPersistNativeSession();
+  if(matchId){
+   iuPokerPersistNativeSession();
+   // Derrota sem prêmio: fecha a liquidação no servidor sem pedir confirmação nem bloquear o lobby.
+   if(!needsConfirmation)iuPokerServerRequest('settle',{match_id:matchId}).catch(e=>console.warn('[IU POKER] Fechamento do resultado sem prêmio:',e.message||e));
+  }
  }
 }
 async function iuPokerShowRealWheel(state){
