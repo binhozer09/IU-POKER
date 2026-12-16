@@ -2004,7 +2004,7 @@ body.iu-modal-open{overflow:hidden!important}
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261216-password-eye-1"></script>
+<script src="./auth.js?v=20261216-password-eye-2"></script>
 <script>
 
     /**
@@ -3382,11 +3382,11 @@ if ("serviceWorker" in navigator) {
 #gameOld #end .end-actions button:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
 </style>
 <style id="iu-password-toggle-style">
-.iu-password-field{position:relative;width:100%;display:flex;align-items:center}
-.iu-password-field>input{width:100%;padding-right:48px!important}
-.iu-password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:1px solid #52756b;border-radius:9px;background:#0b3029;color:#e8d29a;padding:7px;cursor:pointer;z-index:2}
-.iu-password-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.iu-password-toggle[aria-pressed="true"]{background:#3b3020;border-color:#b99a60;color:#f5d58d}
+.iu-auth-fields .iu-password-field{position:relative!important;display:block!important;width:100%!important;min-width:0!important}
+.iu-auth-fields .iu-password-field>input{display:block!important;box-sizing:border-box!important;width:100%!important;padding-right:52px!important;margin:0!important}
+.iu-auth-fields .iu-password-field>.iu-password-toggle{position:absolute!important;right:8px!important;top:50%!important;left:auto!important;bottom:auto!important;transform:translateY(-50%)!important;width:34px!important;height:34px!important;min-width:34px!important;max-width:34px!important;display:grid!important;place-items:center!important;margin:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#d9c18c!important;padding:7px!important;cursor:pointer!important;z-index:5!important;box-shadow:none!important}
+.iu-auth-fields .iu-password-field>.iu-password-toggle svg{display:block!important;width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.iu-auth-fields .iu-password-field>.iu-password-toggle[aria-pressed="true"]{background:#b99a6020!important;color:#f5d58d!important}
 </style>
 <script>
 window.toggleAuthPassword=function(id,button){
