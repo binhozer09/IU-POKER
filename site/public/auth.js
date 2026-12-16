@@ -245,6 +245,8 @@
       $('iu-auth-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    const depositPanel = $('iu-deposit-panel');
+    if (depositPanel) depositPanel.hidden = true;
     const panel = $('iu-withdraw-panel');
     if (panel) panel.hidden = false;
     refreshIdentity();
@@ -313,6 +315,8 @@
       $('iu-auth-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    const withdrawPanel = $('iu-withdraw-panel');
+    if (withdrawPanel) withdrawPanel.hidden = true;
     const panel = $('iu-deposit-panel');
     if (panel) panel.hidden = false;
     refreshIdentity();
