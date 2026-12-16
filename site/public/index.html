@@ -3052,8 +3052,8 @@ function renderOld(){
  foldBtn.textContent=t.fold;
  callBtn.textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):'Passar';
  raiseBtn.textContent=t.raise||'Apostar';
- foldBtn.disabled=false;
- callBtn.disabled=waitingForOther?call>0:!my;
+ foldBtn.disabled=!(my||waitingForOther);
+ callBtn.disabled=!(my||(waitingForOther&&call<=0));
  raiseBtn.disabled=!(my&&o.b.can);
  foldBtn.onclick=()=>my?go('f'):iuPokerQueuePreAction('fold');
  callBtn.onclick=()=>my?go('c'):iuPokerQueuePreAction('check');
