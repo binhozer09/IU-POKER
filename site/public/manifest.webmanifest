@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "IU POKER",
+  "short_name": "IU POKER",
+  "description": "IU POKER — aplicativo oficial",
+  "lang": "pt-BR",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen"],
+  "orientation": "any",
+  "background_color": "#090909",
+  "theme_color": "#111111",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/iu-poker-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
