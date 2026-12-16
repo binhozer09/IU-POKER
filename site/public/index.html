@@ -1862,6 +1862,42 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #profile-modal.is-authenticated .iu-auth-box{display:none!important}
 #profile-modal.is-authenticated .iu-deposit-panel{margin-top:0}
 </style>
+
+<style id="iu-wallet-professional-v2">
+/* Carteira IU POKER — layout refinado e espaçamento corrigido */
+#profile-modal:not(.auth-gate) .profile-shell{width:min(100%,440px)!important;max-height:90dvh!important;overflow-y:auto!important;border-radius:20px!important;background:#101a18!important;border:1px solid #34463d!important;box-shadow:0 24px 80px #000c!important}
+#profile-modal:not(.auth-gate) .profile-card{padding:22px!important;background:linear-gradient(160deg,#17231f 0%,#101a17 58%,#0d1513 100%)!important;border-radius:20px!important}
+#profile-modal:not(.auth-gate) .profile-head{padding-bottom:17px!important;border-bottom:1px solid #ffffff14!important}
+#profile-modal:not(.auth-gate) .profile-name{font-family:Inter,system-ui,sans-serif!important;font-size:20px!important;font-weight:750!important;letter-spacing:-.35px!important;color:#f4f5f2!important}
+#profile-modal:not(.auth-gate) .profile-id{margin-top:5px!important;color:#a8b6ae!important;font-size:11px!important}
+#profile-modal:not(.auth-gate) .profile-wallet{display:inline-flex!important;align-items:center!important;gap:6px!important;margin-top:9px!important;padding:7px 10px!important;border:1px solid #47735e!important;border-radius:8px!important;background:#173326!important;color:#b9e4c9!important;font-size:12px!important}
+#profile-modal:not(.auth-gate) .profile-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin:20px 0 22px!important}
+#profile-modal:not(.auth-gate) .profile-action{min-height:49px!important;border-radius:10px!important;border:1px solid #39785e!important;background:#174b37!important;color:#e9f5ed!important;font-family:Inter,system-ui,sans-serif!important;font-size:13px!important;font-weight:750!important;letter-spacing:0!important;box-shadow:0 3px 8px #0003!important}
+#profile-modal:not(.auth-gate) .profile-action.deposit{border-color:#9b7a42!important;background:#70552b!important;color:#fff4dc!important}
+#profile-modal:not(.auth-gate) .iu-deposit-panel,
+#profile-modal.is-authenticated .iu-deposit-panel{display:block!important;box-sizing:border-box!important;width:100%!important;margin:24px 0 0!important;padding:20px!important;border:1px solid #354b40!important;border-radius:15px!important;background:linear-gradient(145deg,#1a2923,#111c18)!important;box-shadow:0 12px 28px #0004!important}
+#profile-modal:not(.auth-gate) .iu-deposit-panel .iu-auth-title{margin:0 0 17px!important;padding-bottom:12px!important;border-bottom:1px solid #ffffff14!important;font-family:Inter,system-ui,sans-serif!important;font-size:16px!important;font-weight:750!important;letter-spacing:-.2px!important;color:#f1dfb8!important}
+#profile-modal:not(.auth-gate) .iu-deposit-panel .iu-auth-fields{display:grid!important;gap:13px!important}
+#profile-modal:not(.auth-gate) .iu-deposit-panel input[type=number]{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:54px!important;margin:0!important;padding:0 15px!important;border:1px solid #43594e!important;border-radius:10px!important;background:#0b1411!important;color:#f5f7f4!important;font-family:Inter,system-ui,sans-serif!important;font-size:16px!important;font-weight:600!important;outline:none!important;box-shadow:inset 0 1px 3px #0005!important}
+#profile-modal:not(.auth-gate) .iu-deposit-panel input[type=number]:focus{border-color:#b69a61!important;box-shadow:0 0 0 3px #b69a6124!important}
+#profile-modal:not(.auth-gate) .iu-deposit-panel input::placeholder{color:#819188!important;font-size:13px!important;font-weight:400!important}
+#profile-modal:not(.auth-gate) .iu-deposit-panel .profile-note{margin:0!important;color:#9eafa5!important;font-size:11px!important;line-height:1.5!important}
+#profile-modal:not(.auth-gate) .iu-deposit-submit{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:50px!important;margin:17px 0 0!important;border:1px solid #c8aa70!important;border-radius:10px!important;background:linear-gradient(180deg,#c7a66a,#a78349)!important;color:#17150f!important;font-family:Inter,system-ui,sans-serif!important;font-size:13px!important;font-weight:800!important;letter-spacing:.15px!important;box-shadow:0 5px 12px #0004!important}
+#profile-modal:not(.auth-gate) #iu-request-withdrawal{border-color:#4b9974!important;background:linear-gradient(180deg,#26734f,#19583d)!important;color:#f3fff7!important}
+#profile-modal:not(.auth-gate) #iu-withdraw-cpf{box-sizing:border-box!important;margin-top:7px!important;padding:12px!important;border:1px solid #3a5547!important;border-radius:9px!important;background:#0d1712!important;color:#e8d4a8!important;font-size:16px!important}
+#profile-modal:not(.auth-gate) #iu-pix-payload{box-sizing:border-box!important;width:100%!important;margin-top:12px!important;padding:12px!important;border:1px solid #3a5547!important;border-radius:10px!important;background:#0b1411!important;color:#e8eee9!important}
+#profile-modal:not(.auth-gate) .iu-pix-qr{margin:16px auto!important;padding:10px!important;border-radius:12px!important}
+#profile-modal:not(.auth-gate) .iu-withdraw-history-trigger{margin-top:7px!important;padding:8px 10px!important;border:1px solid #536b5c!important;border-radius:8px!important;background:#17251e!important;color:#d6e5d9!important;font-size:11px!important;font-weight:700!important}
+#profile-modal:not(.auth-gate) .profile-note{color:#9eafa5!important}
+@media(max-width:480px){
+ #profile-modal:not(.auth-gate){padding:10px!important}
+ #profile-modal:not(.auth-gate) .profile-card{padding:17px!important}
+ #profile-modal:not(.auth-gate) .profile-actions{margin:17px 0 20px!important;gap:8px!important}
+ #profile-modal:not(.auth-gate) .profile-action{min-height:47px!important;font-size:12px!important}
+ #profile-modal:not(.auth-gate) .iu-deposit-panel,#profile-modal.is-authenticated .iu-deposit-panel{margin-top:22px!important;padding:16px!important}
+}
+</style>
+
 </head>
 <body>
 <div id="iu-withdraw-history-modal" class="iu-withdraw-history-modal" role="dialog" aria-modal="true" aria-labelledby="iu-withdraw-history-title" hidden>
