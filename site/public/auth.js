@@ -358,6 +358,8 @@
     const signed = $('iu-auth-signed');
     const form = $('iu-auth-form');
     if (signed) { signed.hidden = true; signed.style.display = 'none'; }
+    const logout = $('iu-auth-logout'); if (logout) { logout.hidden = true; logout.style.display = 'none'; }
+    if (modal) modal.classList.remove('is-authenticated');
     if (form) { form.hidden = false; form.style.display = 'block'; }
     showAuthPanel('iu-auth-register');
     const email = $('profile-user-email');
@@ -389,7 +391,9 @@
     const signed = $('iu-auth-signed');
     const form = $('iu-auth-form');
     if (form) { form.hidden = true; form.style.display = 'none'; }
-    if (signed) { signed.hidden = false; signed.style.display = 'block'; }
+    if (signed) { signed.hidden = false; signed.style.display = 'none'; }
+    const logout = $('iu-auth-logout'); if (logout) { logout.hidden = false; logout.style.display = 'block'; }
+    if (modal) modal.classList.add('is-authenticated');
     const label = $('iu-auth-user');
     if (label) label.textContent = user.user_metadata?.full_name || user.email || 'Conta IU POKER';
     const email = $('profile-user-email');
