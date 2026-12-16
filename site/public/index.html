@@ -787,7 +787,12 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .profile-avatar-grid{margin:10px 0 14px;padding:10px;border:1px solid #b99a604d;border-radius:12px;background:#0e1715}
 .profile-info{min-width:0;display:flex;flex-direction:column;gap:6px}
 .profile-name{font-size:18px;font-weight:700;overflow-wrap:anywhere}
-.profile-id{font-size:12px;color:#d1fae5}
+.profile-id{font-size:12px;color:#d1fae5;overflow-wrap:anywhere}
+.profile-cpf-row{display:flex;align-items:center;gap:7px;min-width:0;color:#d1fae5;font-size:12px}
+.profile-cpf-label{color:#a9b9b2;font-weight:700}
+.profile-cpf-value{font-variant-numeric:tabular-nums;letter-spacing:.4px}
+.profile-cpf-toggle{width:27px;height:25px;display:grid;place-items:center;border:1px solid #52756b;border-radius:7px;background:#0b3029;color:#e8d29a;padding:4px;flex:none;cursor:pointer}
+.profile-cpf-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .profile-wallet{margin-top:3px;color:#facc15;font-size:13px;font-weight:700}
 .profile-close{position:absolute;right:12px;top:8px;border:0;background:transparent;color:white;font-size:26px;cursor:pointer}
 .profile-section-title{font-size:13px;font-weight:800;color:#f3d27a;margin:16px 0 9px}
@@ -1912,7 +1917,7 @@ body.iu-modal-open{overflow:hidden!important}
      <div class="profile-avatar" id="profile-current-avatar"></div>
      <button type="button" id="profile-avatar-toggle" class="profile-avatar-toggle" aria-expanded="false" onclick="toggleProfileAvatarPicker()">Mudar avatar</button>
     </div>
-    <div class="profile-info"><div class="profile-name">Meu Perfil</div><div class="profile-id">ID: <span id="profile-user-id">Aguardando conta</span></div><div class="profile-wallet">Carteira: não conectada</div></div>
+    <div class="profile-info"><div class="profile-name">Meu Perfil</div><div class="profile-id" id="profile-user-email">E-mail: aguardando conta</div><div class="profile-cpf-row"><span class="profile-cpf-label">CPF</span><span id="profile-user-cpf" class="profile-cpf-value">•••.•••.•••-••</span><button type="button" id="profile-cpf-toggle" class="profile-cpf-toggle" onclick="toggleProfileCpfVisibility()" aria-label="Mostrar CPF" aria-pressed="false" title="Mostrar CPF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="profile-wallet">Carteira: não conectada</div></div>
    </div>
    <div class="profile-avatar-grid" id="profile-avatar-grid" hidden></div>
    <div class="profile-actions">
