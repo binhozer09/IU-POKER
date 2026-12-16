@@ -1579,7 +1579,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 </style>
 <style id="iu-poker-mini-table-style">
 #gameOld.iu-table-mini{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:10000!important;display:block!important;background:transparent!important;pointer-events:none!important}
-#gameOld.iu-table-mini>.app-viewport{position:fixed!important;left:auto!important;top:auto!important;right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;width:min(38vw,170px)!important;height:min(48vh,250px)!important;min-width:126px!important;min-height:190px!important;max-width:none!important;max-height:none!important;border:2px solid #d8b45e!important;border-radius:16px!important;box-shadow:0 8px 28px #000d!important;z-index:10001!important;pointer-events:auto!important;background:#090a0c!important;overflow:hidden!important;cursor:pointer!important}
+#gameOld.iu-table-mini>.app-viewport{position:fixed!important;left:auto!important;right:12px!important;top:auto!important;bottom:calc(86px + env(safe-area-inset-bottom,0px))!important;inset-inline-start:auto!important;inset-inline-end:12px!important;transform:none!important;margin:0!important;width:min(38vw,170px)!important;height:min(48vh,250px)!important;min-width:126px!important;min-height:190px!important;max-width:none!important;max-height:none!important;border:2px solid #d8b45e!important;border-radius:16px!important;box-shadow:0 8px 28px #000d!important;z-index:10001!important;pointer-events:auto!important;background:#090a0c!important;overflow:hidden!important;cursor:pointer!important;touch-action:pan-y!important}
 #gameOld.iu-table-mini{pointer-events:none!important}
 #gameOld.iu-table-mini>.app-viewport{visibility:visible!important;display:flex!important}
 </style>
@@ -3256,9 +3256,11 @@ if ("serviceWorker" in navigator) {
 #gameOld #end .end-actions button{min-height:54px;font-size:13px;border-radius:11px}
 </style>
 
+<style id="iu-poker-result-buttons-fixed">
 /* IU POKER — botões de resultado mais visíveis e com estados claros */
 #gameOld #end .end-actions button{opacity:1!important;filter:none!important;font-weight:950!important;border-width:2px!important;box-shadow:0 5px 16px #000b,inset 0 1px 0 #ffffff35!important;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease!important}
 #gameOld #end .end-lobby{background:linear-gradient(180deg,#565656,#303030)!important;border-color:#e0bd62!important;color:#fff2c5!important;text-shadow:0 1px 2px #000!important}
 #gameOld #end .end-again{background:linear-gradient(180deg,#f2d16b,#c18b25)!important;border-color:#ffe49a!important;color:#171006!important;text-shadow:0 1px 0 #ffffff55!important}
 #gameOld #end .end-actions button:active{transform:scale(.97)!important;filter:brightness(1.12)!important}
 #gameOld #end .end-actions button:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
+</style>
