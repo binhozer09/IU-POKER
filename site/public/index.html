@@ -1891,6 +1891,18 @@ body.iu-modal-open{overflow:hidden!important}
 @media(min-width:600px){.iu-close-match-actions{flex-direction:row}.iu-close-match-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){.iu-close-match-overlay,.iu-close-match-card{transition:none}}
 </style>
+<div id="iu-mode-switch-modal" class="iu-close-match-overlay" aria-hidden="true" onclick="if(event.target===this)iuPokerCancelModeSwitch()">
+ <section class="iu-close-match-card" role="dialog" aria-modal="true" aria-labelledby="iu-mode-switch-title" aria-describedby="iu-mode-switch-description">
+  <div class="iu-close-match-icon" aria-hidden="true"><span>!</span></div>
+  <div class="iu-close-match-eyebrow">IU POKER · TROCA DE MODO</div>
+  <h2 id="iu-mode-switch-title">Trocar de modo?</h2>
+  <p id="iu-mode-switch-description">A partida atual será encerrada e registrada como perdida. Deseja continuar?</p>
+  <div class="iu-close-match-actions">
+   <button type="button" class="iu-close-match-cancel" onclick="iuPokerCancelModeSwitch()">CONTINUAR NA MESA</button>
+   <button type="button" class="iu-close-match-confirm" onclick="iuPokerConfirmModeSwitch()">ENCERRAR E TROCAR</button>
+  </div>
+ </section>
+</div>
 <div id="profile-modal" onclick="if(event.target===this)closeProfile()">
  <div class="profile-shell">
   <div class="profile-card">
@@ -2649,13 +2661,33 @@ function updateAccountHeader(){
  if(learn){learn.textContent=accountMode==='real'?'APRENDER':'REAL';learn.classList.toggle('is-real',accountMode==='demo');learn.setAttribute('aria-label',accountMode==='real'?'Mudar para aprender':'Mudar para conta real');learn.setAttribute('aria-pressed',accountMode==='demo'?'true':'false');learn.style.opacity=accountMode==='demo'?'1':'.88'}
 }
 let iuPokerModeSwitchBusy=false;
+let iuPokerPendingModeSwitch=null,iuPokerModeSwitchConfirmed=false;
+function iuPokerAskModeSwitch(nextMode){
+ iuPokerPendingModeSwitch=nextMode;
+ const modal=document.getElementById('iu-mode-switch-modal');
+ const desc=document.getElementById('iu-mode-switch-description');
+ if(desc)desc.textContent='Para mudar para '+(nextMode==='demo'?'APRENDER':'REAL')+', a partida atual será encerrada e registrada como perdida. Deseja continuar?';
+ if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('iu-modal-open');}
+}
+function iuPokerCancelModeSwitch(){
+ const modal=document.getElementById('iu-mode-switch-modal');
+ if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+ document.body.classList.remove('iu-modal-open');iuPokerPendingModeSwitch=null;
+}
+async function iuPokerConfirmModeSwitch(){
+ const next=iuPokerPendingModeSwitch;if(!next)return;
+ iuPokerCancelModeSwitch();iuPokerModeSwitchConfirmed=true;
+ try{await iuPokerReplaceActiveTable(next)}finally{iuPokerModeSwitchConfirmed=false}
+}
 async function iuPokerReplaceActiveTable(nextMode){
  if(iuPokerModeSwitchBusy)return false;
  if(nextMode===accountMode)return true;
  if(iuPokerHasPendingPayout()){
-  alert('Confirme primeiro o recebimento do prêmio antes de trocar de modo.');
+  iuPokerShowCloseNotice('Confirme primeiro o recebimento do prêmio antes de trocar de modo.');
   return false;
  }
+ const hasActiveMatch=cur==='game'||!!iuPokerRealMatchId||!!iuPokerDemoMatchId||!!S;
+ if(hasActiveMatch&&!iuPokerModeSwitchConfirmed){iuPokerAskModeSwitch(nextMode);return false}
  iuPokerModeSwitchBusy=true;
  try{
   // Encerra a partida do modo anterior antes de liberar o próximo modo.
