@@ -1969,6 +1969,7 @@ body.iu-modal-open{overflow:hidden!important}
      <input id="iu-deposit-amount" type="number" inputmode="decimal" min="5" max="5000" step="0.01" placeholder="Valor em reais (R$ 5 a R$ 5.000)">
      <p class="profile-note">CPF do cadastro será usado automaticamente.</p>
     </div>
+    <p class="profile-note">Rollover 1x: cada depósito confirmado exige apostas no modo REAL no mesmo valor. Ex.: R$ 10 depositados = uma entrada de R$ 10 ou dez entradas de R$ 1. Cada entrada de mesa iniciada conta pelo valor integral.</p>
     <button type="button" id="iu-create-pix" class="iu-deposit-submit" data-iu-auth-submit>Gerar Pix</button>
     <div id="iu-pix-result" hidden>
      <img id="iu-pix-qr" alt="QR Code Pix" class="iu-pix-qr">
@@ -1988,13 +1989,14 @@ body.iu-modal-open{overflow:hidden!important}
     </div>
     <button type="button" id="iu-request-withdrawal" class="iu-deposit-submit" data-iu-auth-submit>Solicitar saque Pix</button>
     <button type="button" id="iu-refresh-withdrawal-status" class="iu-deposit-submit">Atualizar status do saque</button>
+    <p id="iu-rollover-status" class="profile-note" aria-live="polite">Consultando progresso do rollover...</p>
     <p id="iu-withdraw-status" class="profile-note" aria-live="polite"></p>
    </div>
    <p class="profile-note">Seu CPF fica vinculado à sua conta. Depósitos e saques Pix usam o CPF cadastrado, com confirmação segura pelo servidor e pelo Asaas.</p>
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261216-exclusive-wallet-panels-1"></script>
+<script src="./auth.js?v=20261216-rollover-1x-1"></script>
 <script>
 
     /**
