@@ -1851,6 +1851,37 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 </div>
 
 
+<div id="iu-close-match-modal" class="iu-close-match-overlay" aria-hidden="true" onclick="if(event.target===this)iuPokerCancelCloseTable()">
+ <section class="iu-close-match-card" role="dialog" aria-modal="true" aria-labelledby="iu-close-match-title" aria-describedby="iu-close-match-description">
+  <div class="iu-close-match-icon" aria-hidden="true"><span>!</span></div>
+  <div class="iu-close-match-eyebrow">IU POKER · CONFIRMAÇÃO</div>
+  <h2 id="iu-close-match-title">Encerrar partida?</h2>
+  <p id="iu-close-match-description">Se você encerrar agora, a partida será registrada como perdida e não poderá ser retomada.</p>
+  <div class="iu-close-match-actions">
+   <button type="button" class="iu-close-match-cancel" onclick="iuPokerCancelCloseTable()">CONTINUAR JOGANDO</button>
+   <button type="button" id="iu-close-match-confirm" class="iu-close-match-confirm" onclick="iuPokerConfirmCloseTable()">ENCERRAR PARTIDA</button>
+  </div>
+ </section>
+</div>
+<style id="iu-close-match-styles">
+body.iu-modal-open{overflow:hidden!important}
+.iu-close-match-overlay{position:fixed;inset:0;z-index:200000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.iu-close-match-overlay.open{opacity:1;visibility:visible}
+.iu-close-match-card{width:min(100%,390px);padding:27px 23px 22px;border:1px solid rgba(220,183,96,.45);border-radius:23px;background:linear-gradient(155deg,#24201a 0%,#111214 70%);box-shadow:0 24px 80px #000c,0 0 0 1px #ffffff08 inset;text-align:center;transform:translateY(12px) scale(.98);transition:transform .2s ease}
+.iu-close-match-overlay.open .iu-close-match-card{transform:translateY(0) scale(1)}
+.iu-close-match-icon{width:54px;height:54px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;border:1px solid #d8ad54;background:linear-gradient(145deg,#49371c,#241b10);box-shadow:0 0 24px #d6a74320}
+.iu-close-match-icon span{font-size:27px;line-height:1;font-weight:900;color:#f3cc76}
+.iu-close-match-eyebrow{font-size:10px;letter-spacing:2px;font-weight:800;color:#c6a35c}
+.iu-close-match-card h2{margin:9px 0 10px;color:#fff;font-size:25px;font-weight:850;letter-spacing:-.4px}
+.iu-close-match-card p{margin:0 auto;color:#c6c3bd;font-size:14px;line-height:1.55;max-width:310px}
+.iu-close-match-actions{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.iu-close-match-actions button{width:100%;min-height:49px;border-radius:12px;font-size:12px;font-weight:900;letter-spacing:.45px}
+.iu-close-match-cancel{border:1px solid #5c5548;background:linear-gradient(180deg,#353535,#222);color:#f3eee3}
+.iu-close-match-confirm{border:1px solid #9d443b;background:linear-gradient(180deg,#8f342d,#5c211d);color:#fff;box-shadow:0 5px 16px #0006}
+.iu-close-match-actions button:disabled{opacity:.65}
+@media(min-width:600px){.iu-close-match-actions{flex-direction:row}.iu-close-match-actions button{flex:1}}
+@media(prefers-reduced-motion:reduce){.iu-close-match-overlay,.iu-close-match-card{transition:none}}
+</style>
 <div id="profile-modal" onclick="if(event.target===this)closeProfile()">
  <div class="profile-shell">
   <div class="profile-card">
@@ -2486,14 +2517,37 @@ window.addEventListener('visibilitychange',()=>{if(document.visibilityState==='h
 window.addEventListener('freeze',iuPokerRememberTableOnExit);
 
 let iuPokerForfeitBusy=false;
-async function iuPokerCloseTable(){
+function iuPokerCloseTable(){
  if(iuPokerHasPendingPayout()){
-  alert('Confirme o recebimento do prêmio antes de fechar a mesa.');
+  iuPokerShowCloseNotice('Confirme o recebimento do prêmio antes de fechar a mesa.');
   return;
  }
  if(iuPokerForfeitBusy)return;
- if(!window.confirm('Deseja realmente encerrar esta partida? Ela será considerada perdida e não poderá ser retomada.'))return;
+ const modal=document.getElementById('iu-close-match-modal');
+ if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('iu-modal-open');}
+}
+function iuPokerCancelCloseTable(){
+ const modal=document.getElementById('iu-close-match-modal');
+ if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+ document.body.classList.remove('iu-modal-open');
+}
+function iuPokerShowCloseNotice(message){
+ const modal=document.getElementById('iu-close-match-modal');
+ const title=document.getElementById('iu-close-match-title');
+ const desc=document.getElementById('iu-close-match-description');
+ const confirm=document.getElementById('iu-close-match-confirm');
+ if(!modal||!title||!desc){alert(message);return}
+ title.textContent='Atenção';
+ desc.textContent=message;
+ if(confirm)confirm.style.display='none';
+ modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('iu-modal-open');
+}
+async function iuPokerConfirmCloseTable(){
+ if(iuPokerForfeitBusy)return;
+ iuPokerCancelCloseTable();
  iuPokerForfeitBusy=true;
+ const confirm=document.getElementById('iu-close-match-confirm');
+ if(confirm){confirm.disabled=true;confirm.textContent='ENCERRANDO...';}
  try{
   if(accountMode==='real'){
    let matchId=iuPokerRealMatchId||'';
@@ -2514,8 +2568,11 @@ async function iuPokerCloseTable(){
   iuPokerTableMinimized=false;
   lobby();
  }catch(e){
-  alert(e.message||'Não foi possível encerrar a partida. Tente novamente.');
- }finally{iuPokerForfeitBusy=false}
+  iuPokerShowCloseNotice(e.message||'Não foi possível encerrar a partida. Tente novamente.');
+ }finally{
+  iuPokerForfeitBusy=false;
+  if(confirm){confirm.disabled=false;confirm.textContent='ENCERRAR PARTIDA';}
+ }
 }
 
 /* ---------- LOBBY + WHEEL ---------- */
