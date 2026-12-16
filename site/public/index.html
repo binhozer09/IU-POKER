@@ -1069,6 +1069,24 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 
 
 /* Confirmação global de saque: fica fora da mesa e não bloqueia os controles. */
+
+/* Registro compacto de saques junto ao avatar */
+.iu-withdraw-history-trigger{border:1px solid #4c8877;border-radius:16px;background:#0b3029;color:#baf2d7;padding:5px 8px;font-size:9px;font-weight:800;line-height:1.1;white-space:nowrap;cursor:pointer}
+.iu-withdraw-history-modal{position:fixed;inset:0;z-index:21000;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+.iu-withdraw-history-modal[hidden]{display:none!important}
+.iu-withdraw-history-card{width:min(100%,360px);max-height:min(72vh,520px);overflow:hidden;border:1px solid #277b6b;border-radius:13px;background:#092b25;color:#fff;box-shadow:0 18px 48px #000b}
+.iu-withdraw-history-head{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid #ffffff1c;font-size:13px}
+.iu-withdraw-history-head button{border:0;background:transparent;color:#fff;font-size:23px;line-height:1;cursor:pointer}
+.iu-withdraw-history-list{max-height:calc(min(72vh,520px) - 45px);overflow:auto;padding:8px 11px}
+.iu-withdraw-history-item{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid #ffffff12}
+.iu-withdraw-history-mark{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:900}
+.iu-withdraw-history-item.done .iu-withdraw-history-mark{background:#1e9d59;color:#fff}
+.iu-withdraw-history-item.failed .iu-withdraw-history-mark{background:#8f302d;color:#fff}
+.iu-withdraw-history-item.pending .iu-withdraw-history-mark{background:#78602a;color:#ffe7a2}
+.iu-withdraw-history-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.iu-withdraw-history-copy strong{font-size:11px;font-weight:750;line-height:1.3}
+.iu-withdraw-history-copy small{font-size:9px;color:#9fbdb2}
+.iu-withdraw-history-empty{margin:5px 2px;padding:9px 0;color:#b7d6ca;font-size:11px;line-height:1.4}
 .iu-withdraw-success-toast{position:fixed;z-index:20000;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-18px);width:min( calc(100vw - 28px), 390px);display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid rgba(91,220,151,.45);border-radius:15px;background:linear-gradient(135deg,#102d22,#0a1d18);box-shadow:0 12px 34px #0009;color:#fff;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
 .iu-withdraw-success-toast[hidden]{display:none}
 .iu-withdraw-success-toast.show{opacity:1;transform:translate(-50%,0)}
@@ -1804,6 +1822,12 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 </style>
 </head>
 <body>
+<div id="iu-withdraw-history-modal" class="iu-withdraw-history-modal" role="dialog" aria-modal="true" aria-labelledby="iu-withdraw-history-title" hidden>
+ <section class="iu-withdraw-history-card">
+  <header class="iu-withdraw-history-head"><strong id="iu-withdraw-history-title">Registro de saque</strong><button type="button" onclick="closeWithdrawalHistory()" aria-label="Fechar registro">&times;</button></header>
+  <div id="iu-withdraw-history-list" class="iu-withdraw-history-list"><p class="iu-withdraw-history-empty">Carregando registros...</p></div>
+ </section>
+</div>
 <div id="iu-withdraw-success-toast" class="iu-withdraw-success-toast" role="status" aria-live="polite" hidden>
  <span class="iu-withdraw-success-check" aria-hidden="true">✓</span>
  <span class="iu-withdraw-success-copy"><strong>Saque efetuado com sucesso!</strong><small id="iu-withdraw-success-value">R$ 0,00</small></span>
@@ -1915,6 +1939,7 @@ body.iu-modal-open{overflow:hidden!important}
     <div class="profile-avatar-column">
      <div class="profile-avatar" id="profile-current-avatar"></div>
      <button type="button" id="profile-avatar-toggle" class="profile-avatar-toggle" aria-expanded="false" onclick="toggleProfileAvatarPicker()">Mudar avatar</button>
+     <button type="button" id="iu-open-withdraw-history" class="iu-withdraw-history-trigger" onclick="openWithdrawalHistory()">Registro de saque</button>
      <button type="button" id="iu-auth-logout" class="iu-auth-logout profile-logout" data-iu-auth-submit hidden>Sair da conta</button>
     </div>
     <div class="profile-info"><div class="profile-name">Meu Perfil</div><div class="profile-id" id="profile-user-email">E-mail: aguardando conta</div><div class="profile-cpf-row"><span class="profile-cpf-label">CPF</span><span id="profile-user-cpf" class="profile-cpf-value">•••.•••.•••-••</span><button type="button" id="profile-cpf-toggle" class="profile-cpf-toggle" onclick="toggleProfileCpfVisibility()" aria-label="Mostrar CPF" aria-pressed="false" title="Mostrar CPF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="profile-wallet">Carteira: não conectada</div></div>
@@ -1988,7 +2013,6 @@ body.iu-modal-open{overflow:hidden!important}
      <input id="iu-withdraw-amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Valor do saque em reais">
     </div>
     <button type="button" id="iu-request-withdrawal" class="iu-deposit-submit" data-iu-auth-submit>Solicitar saque Pix</button>
-    <button type="button" id="iu-refresh-withdrawal-status" class="iu-deposit-submit">Atualizar status do saque</button>
     <p id="iu-rollover-status" class="profile-note" aria-live="polite">Consultando progresso do rollover...</p>
     <p id="iu-withdraw-status" class="profile-note" aria-live="polite"></p>
    </div>
@@ -1996,7 +2020,8 @@ body.iu-modal-open{overflow:hidden!important}
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261216-rollover-1x-1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./auth.js?v=20261216-withdraw-history-1"></script>
 <script>
 
     /**
