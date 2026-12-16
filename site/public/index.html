@@ -2725,7 +2725,8 @@ async function iuPokerStartRealMatch(){
  // Uma partida demo antiga nunca pode coexistir com a partida REAL.
  try{localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);localStorage.removeItem('iuPokerActiveDemoMatchId')}catch(e){}
  G=null;S=null;iuPokerDemoMatchId=null;
- if(readRealBalance()<selectedBuy){requestRealDeposit();return}
+ // O saldo exibido no navegador pode estar desatualizado após a liquidação.
+ // A reserva no servidor é a fonte de verdade e debita a entrada atomicamente.
  iuPokerServerBusy=true;
  try{
   const reserve=await iuPokerServerRequest('reserve',{table_size:selectedMode,buy_in:selectedBuy,idempotency_key:'iu-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))});
@@ -2743,7 +2744,12 @@ async function iuPokerStartRealMatch(){
    await iuPokerServerRequest('cancel',{match_id:matchId}).catch(()=>{});
    iuPokerRealMatchId=null;throw e;
   }
- }catch(e){alert(e.message||'Não foi possível iniciar a partida.');}
+ }catch(e){
+  const code=String(e.message||'');
+  if(code==='INSUFFICIENT_FUNDS')alert('Saldo real insuficiente para uma nova entrada de '+fmt$(selectedBuy)+'. Faça um depósito e tente novamente.');
+  else if(code==='CPF_REQUIRED')alert('Complete o CPF da sua conta antes de iniciar uma partida REAL.');
+  else alert(code||'Não foi possível iniciar a partida.');
+ }
  finally{iuPokerServerBusy=false;}
 }
 async function iuPokerSendMove(kind,to){
