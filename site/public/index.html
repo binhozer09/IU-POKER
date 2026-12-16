@@ -2656,8 +2656,9 @@ function iuPokerApplyServerState(state){
  iuPokerSendTableConfig();
  if(S)renderOld();
  if(state.completed){
-  const won=state.winner_user_id===window.iuPokerAuthUserId;
   const finishPlace=Number(state.user_finish_place||0);
+  // Prioriza a colocação registrada para o próprio jogador; evita perder o modal se os IDs vierem em formatos diferentes.
+  const won=finishPlace===1||(!!state.winner_user_id&&String(state.winner_user_id)===String(window.iuPokerAuthUserId||''));
   const secondPlace=Number(state.table_size)===6&&finishPlace===2;
   const needsConfirmation=won||secondPlace;
   const end=$('end'),label=$('endt');
