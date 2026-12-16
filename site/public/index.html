@@ -2998,12 +2998,13 @@ let iuPokerPendingPreAction=null;
 function iuPokerQueuePreAction(kind){
  if(!S||S.over||S.turn<=0)return;
  if(kind==='check'&&S.cur>S.bet[0])return;
- iuPokerPendingPreAction=kind;
+ // Tocar novamente na mesma pré-ação cancela; tocar na outra troca a seleção.
+ iuPokerPendingPreAction=iuPokerPendingPreAction===kind?null:kind;
  const f=old$('btnFold'),c=old$('btnCall');
- if(f)f.classList.toggle('preselected',kind==='fold');
- if(c)c.classList.toggle('preselected',kind==='check');
+ if(f)f.classList.toggle('preselected',iuPokerPendingPreAction==='fold');
+ if(c)c.classList.toggle('preselected',iuPokerPendingPreAction==='check');
  const toast=old$('game-toast');
- if(toast)toast.textContent=kind==='fold'?'Desistir pré-selecionado — aguardando sua vez':'Passar pré-selecionado — aguardando sua vez';
+ if(toast)toast.textContent=iuPokerPendingPreAction==='fold'?'Desistir pré-selecionado — aguardando sua vez':iuPokerPendingPreAction==='check'?'Passar pré-selecionado — aguardando sua vez':'Aguardando ação dos jogadores';
 }
 function render(){return renderOld();}
 function renderOld(){
