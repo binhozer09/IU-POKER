@@ -1796,7 +1796,13 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  letter-spacing:.2px!important;
 }
 #gameOld .native-prize-display b+strong{margin-top:1px!important}
-</style></head>
+</style><style id="iu-profile-auth-layout">
+#profile-modal .profile-avatar-column .profile-logout{width:100%;min-width:82px;margin:0;padding:7px 9px;border:1px solid #a85b53;border-radius:18px;background:linear-gradient(180deg,#8b302a,#5b1c19);color:#fff;font-size:10px;font-weight:900;white-space:nowrap;}
+#profile-modal .iu-auth-box{transition:none}
+#profile-modal.is-authenticated .iu-auth-box{display:none!important}
+#profile-modal.is-authenticated .iu-deposit-panel{margin-top:0}
+</style>
+</head>
 <body>
 <div id="iu-withdraw-success-toast" class="iu-withdraw-success-toast" role="status" aria-live="polite" hidden>
  <span class="iu-withdraw-success-check" aria-hidden="true">✓</span>
@@ -1909,6 +1915,7 @@ body.iu-modal-open{overflow:hidden!important}
     <div class="profile-avatar-column">
      <div class="profile-avatar" id="profile-current-avatar"></div>
      <button type="button" id="profile-avatar-toggle" class="profile-avatar-toggle" aria-expanded="false" onclick="toggleProfileAvatarPicker()">Mudar avatar</button>
+     <button type="button" id="iu-auth-logout" class="iu-auth-logout profile-logout" data-iu-auth-submit hidden>Sair da conta</button>
     </div>
     <div class="profile-info"><div class="profile-name">Meu Perfil</div><div class="profile-id" id="profile-user-email">E-mail: aguardando conta</div><div class="profile-cpf-row"><span class="profile-cpf-label">CPF</span><span id="profile-user-cpf" class="profile-cpf-value">•••.•••.•••-••</span><button type="button" id="profile-cpf-toggle" class="profile-cpf-toggle" onclick="toggleProfileCpfVisibility()" aria-label="Mostrar CPF" aria-pressed="false" title="Mostrar CPF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><div class="profile-wallet">Carteira: não conectada</div></div>
    </div>
@@ -1953,11 +1960,7 @@ body.iu-modal-open{overflow:hidden!important}
       </div>
      </div>
     </div>
-    <div id="iu-auth-signed" hidden>
-     <div class="iu-auth-signed">Conta conectada</div>
-     <p id="iu-identity-status" class="profile-note">CPF do cadastro será utilizado automaticamente nos depósitos e saques Pix.</p>
-     <button type="button" id="iu-auth-logout" class="iu-auth-logout" data-iu-auth-submit>Sair da conta</button>
-    </div>
+    <div id="iu-auth-signed" hidden></div>
     <p id="iu-auth-message" class="iu-auth-message" aria-live="polite"></p>
    </div>
    <div id="iu-deposit-panel" class="iu-deposit-panel" hidden>
@@ -1991,7 +1994,7 @@ body.iu-modal-open{overflow:hidden!important}
   </div>
  </div>
 </div>
-<script src="./auth.js?v=20261216-email-only-header-1"></script>
+<script src="./auth.js?v=20261216-profile-clean-layout-1"></script>
 <script>
 
     /**
