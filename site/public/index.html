@@ -2366,12 +2366,20 @@ function iuPokerMinimizeTable(){
  iuPokerTableMinimized=true;
  iuPokerPersistNativeSession();
  try{localStorage.setItem('iuPokerTableShouldFloat','1')}catch(e){}
- show('lobby');
+ // A mesa mantém seu estado salvo; o lobby volta sempre para REAL.
+ accountMode='real';
+ try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}
+ lobby();updateAccountHeader();show('lobby');
 }
 function iuPokerRestoreTable(){
+ // Ao abrir a mesa flutuante, reativa o modo original daquela partida.
+ const savedDemo=(()=>{try{return JSON.parse(localStorage.getItem(IU_POKER_NATIVE_SESSION_KEY)||'null')}catch(e){return null}})();
+ if(savedDemo?.version===2&&savedDemo.accountMode==='demo'&&savedDemo.matchId===iuPokerDemoMatchId)accountMode='demo';
+ else if(iuPokerRealMatchId||localStorage.getItem(IU_POKER_MATCH_KEY))accountMode='real';
+ try{localStorage.setItem('iuPokerAccountMode',accountMode)}catch(e){}
  iuPokerTableMinimized=false;
  try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
- show('game');
+ updateAccountHeader();show('game');
 }
 document.addEventListener('click',event=>{
  const mini=document.getElementById('gameOld');
@@ -2401,14 +2409,16 @@ async function iuPokerRestoreNativeSession(){
  iuPokerRestoreBusy=true;
  try{
   let demo=null;try{demo=JSON.parse(localStorage.getItem(IU_POKER_NATIVE_SESSION_KEY)||'null')}catch(e){}
-  if(accountMode==='demo'&&demo?.version===2&&demo.accountMode==='demo'&&demo.G&&demo.S&&demo.matchId){
-   accountMode='demo';try{localStorage.setItem('iuPokerAccountMode','demo')}catch(e){}
+  if(demo?.version===2&&demo.accountMode==='demo'&&demo.G&&demo.S&&demo.matchId){
+   accountMode='demo';
    N=Number(demo.N)||3;mode=N;buy=Number(demo.buy)||500;prize=Number(demo.prize)||0;
    G=demo.G;S=demo.S;iuPokerDemoMatchId=String(demo.matchId);
    iuPokerActiveTableConfig=demo.config||{match_id:iuPokerDemoMatchId,table_size:N,prize_amount:prize,buy_in:buy,account_mode:'demo'};
    iuPokerPendingDemoResult=demo.pendingDemoResult||null;
    iuPokerTableMinimized=true;
-   lobby();updatePrizeDisplay();renderOld();show('lobby');
+   updatePrizeDisplay();renderOld();
+   accountMode='real';try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}
+   lobby();updateAccountHeader();show('lobby');
    $('end').style.display=iuPokerPendingDemoResult?'flex':'none';
    if(iuPokerPendingDemoResult){
     const pending=iuPokerPendingDemoResult,label=$('endt'),actions=$('end')?.querySelector('.end-actions');
@@ -2513,12 +2523,11 @@ function lobby(){
  document.querySelectorAll('.lg').forEach(e=>e.textContent=L.toUpperCase());
 }
 let accountMode='real';
-try{
- const savedAccountMode=localStorage.getItem('iuPokerAccountMode');
- if(savedAccountMode==='demo'||savedAccountMode==='real')accountMode=savedAccountMode;
- else localStorage.setItem('iuPokerAccountMode','real');
-}catch(e){}
-document.addEventListener('iuPokerAccountAuthenticated',()=>{updateAccountHeader();if(cur==='lobby')lobby();if(accountMode==='real'&&localStorage.getItem(IU_POKER_MATCH_KEY))iuPokerRestoreNativeSession()});
+try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}
+document.addEventListener('iuPokerAccountAuthenticated',()=>{
+ updateAccountHeader();if(cur==='lobby')lobby();
+ if(localStorage.getItem(IU_POKER_NATIVE_SESSION_KEY)||localStorage.getItem(IU_POKER_MATCH_KEY))iuPokerRestoreNativeSession();
+});
 function readRealBalance(){
  const userId=window.iuPokerAuthUserId;
  if(!userId||window.iuPokerWalletUserId!==userId)return 0;
