@@ -2947,11 +2947,19 @@ function showdown(){
  setTimeout(newHand,busted.length?5200:3200);
 }
 function finish(w){
- if(accountMode==='real')return;
+ // A mesa APRENDER pode estar visualmente flutuante enquanto a tela principal fica em REAL.
+ // Só bloquear o resultado quando houver uma partida REAL identificada.
+ let realMatchId=iuPokerRealMatchId||'';
+ try{realMatchId=realMatchId||localStorage.getItem(IU_POKER_MATCH_KEY)||''}catch(e){}
+ if(realMatchId)return;
+ if(!iuPokerDemoMatchId&&G&&S)iuPokerDemoMatchId='demo-'+Date.now();
+ accountMode='demo';
  const amount=w?Number(prize)||0:0;
  iuPokerPendingDemoResult={matchId:iuPokerDemoMatchId,won:!!w,amount,confirmed:!w};
  iuPokerPersistNativeSession();
- const label=$('endt'),actions=$('end')?.querySelector('.end-actions');
+ const end=document.querySelector('#gameOld #end')||$('end');
+ const label=end?.querySelector('#endt')||$('endt');
+ const actions=end?.querySelector('.end-actions');
  if(w){
   if(label)label.innerHTML='VOCÊ VENCEU!<br>Prêmio: '+fmtChips(amount)+' 🏆<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>';
   if(actions)actions.style.display='none';
@@ -2959,7 +2967,7 @@ function finish(w){
   if(label)label.innerHTML='VOCÊ PERDEU.<br><small>Suas fichas acabaram. A partida foi encerrada.</small>';
   if(actions)actions.style.display='flex';
  }
- $('end').style.display='flex';
+ if(end)end.style.display='flex';
 }
 const BOT_THINK_DELAYS=[8000,10000,15000];
 let botActionTimer=null,botTurnToken=0;
