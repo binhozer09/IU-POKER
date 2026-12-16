@@ -2415,6 +2415,21 @@ async function iuPokerRestoreNativeSession(){
  if(iuPokerRestoreBusy)return;
  iuPokerRestoreBusy=true;
  try{
+  // Encerramento único da sessão APRENDER, solicitado pelo usuário.
+  const forceCloseDemo=new URLSearchParams(location.search).get('iu-fechar-aprender')==='1';
+  if(forceCloseDemo){
+   try{
+    localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);
+    localStorage.removeItem('iuPokerActiveDemoMatchId');
+    localStorage.removeItem('iuPokerTableShouldFloat');
+    localStorage.setItem('iuPokerAccountMode','real');
+   }catch(e){}
+   G=null;S=null;iuPokerDemoMatchId=null;iuPokerPendingDemoResult=null;
+   iuPokerTableMinimized=false;accountMode='real';
+   history.replaceState(null,'',location.pathname+location.hash);
+   lobby();updateAccountHeader();show('lobby');
+   return;
+  }
   let demo=null;try{demo=JSON.parse(localStorage.getItem(IU_POKER_NATIVE_SESSION_KEY)||'null')}catch(e){}
   if(demo?.version===2&&demo.accountMode==='demo'&&demo.G&&demo.S&&demo.matchId){
    accountMode='demo';
