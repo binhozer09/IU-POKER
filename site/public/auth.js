@@ -7,6 +7,22 @@
   let session = null;
   let busy = false;
   let cpfSaved = false;
+  let profileCpfValue = '';
+  let profileCpfVisible = false;
+  function renderProfileCpf() {
+    const value = $('profile-user-cpf');
+    const button = $('profile-cpf-toggle');
+    if (value) value.textContent = profileCpfVisible && profileCpfValue ? profileCpfValue : '•••.•••.•••-••';
+    if (button) {
+      button.setAttribute('aria-label', profileCpfVisible ? 'Ocultar CPF' : 'Mostrar CPF');
+      button.setAttribute('aria-pressed', String(profileCpfVisible));
+      button.title = profileCpfVisible ? 'Ocultar CPF' : 'Mostrar CPF';
+    }
+  }
+  window.toggleProfileCpfVisibility = function() {
+    profileCpfVisible = !profileCpfVisible;
+    renderProfileCpf();
+  };
 
   function saveSession(value, remember = false) {
     session = value;
@@ -91,6 +107,9 @@
       const status = $('iu-identity-status');
       const withdrawCpf = $('iu-withdraw-cpf');
       const formattedCpf = formatCPF(data.cpf || '');
+      profileCpfValue = cpfSaved ? formattedCpf : '';
+      profileCpfVisible = false;
+      renderProfileCpf();
       if (withdrawCpf) withdrawCpf.textContent = cpfSaved && formattedCpf
         ? formattedCpf
         : 'CPF cadastrado não disponível para exibição.';
@@ -102,6 +121,9 @@
       return cpfSaved;
     } catch (_) {
       cpfSaved = false;
+      profileCpfValue = '';
+      profileCpfVisible = false;
+      renderProfileCpf();
       const panel = $('iu-identity-panel');
       if (panel) panel.hidden = true;
       const withdrawCpf = $('iu-withdraw-cpf');
@@ -338,8 +360,11 @@
     if (signed) { signed.hidden = true; signed.style.display = 'none'; }
     if (form) { form.hidden = false; form.style.display = 'block'; }
     showAuthPanel('iu-auth-register');
-    const id = $('profile-user-id');
-    if (id) id.textContent = 'Entre ou crie sua conta';
+    const email = $('profile-user-email');
+    if (email) email.textContent = 'E-mail: entre na sua conta';
+    profileCpfValue = '';
+    profileCpfVisible = false;
+    renderProfileCpf();
     window.iuPokerAuthUserId = null;
     window.iuPokerWalletUserId = null;
     window.iuPokerWalletBalance = null;
@@ -367,8 +392,11 @@
     if (signed) { signed.hidden = false; signed.style.display = 'block'; }
     const label = $('iu-auth-user');
     if (label) label.textContent = user.user_metadata?.full_name || user.email || 'Conta IU POKER';
-    const id = $('profile-user-id');
-    if (id) id.textContent = user.id;
+    const email = $('profile-user-email');
+    if (email) email.textContent = user.email || 'E-mail não disponível';
+    profileCpfValue = '';
+    profileCpfVisible = false;
+    renderProfileCpf();
     const wallet = document.querySelector('.profile-wallet');
     if (wallet) wallet.textContent = 'Carteira: carregando...';
     refreshWallet(user);
