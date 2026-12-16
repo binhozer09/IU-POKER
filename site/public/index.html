@@ -3067,5 +3067,40 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<style id="iu-bet-presets-visibility-fix">
+/* Atalhos 33%, 50%, 75%, 100% e ALL-IN: contraste alto durante a vez do jogador. */
+#gameOld .bet-presets .preset-btn{
+  opacity:1!important;
+  visibility:visible!important;
+  filter:none!important;
+  background:linear-gradient(180deg,#3c4b3d 0%,#1b2c20 100%)!important;
+  border:2px solid #c9a653!important;
+  color:#fff0b8!important;
+  text-shadow:0 1px 2px #000!important;
+  box-shadow:0 3px 0 #09130c,0 5px 12px #000b,inset 0 1px 0 #ffffff30!important;
+}
+#gameOld .bet-presets .preset-btn span{
+  color:#ffe18a!important;
+  font-weight:900!important;
+  opacity:1!important;
+}
+#gameOld .bet-presets .preset-btn b{
+  color:#fff!important;
+  font-weight:900!important;
+  opacity:1!important;
+  text-shadow:0 1px 3px #000!important;
+}
+#gameOld .bet-presets .preset-btn:first-child{
+  background:linear-gradient(180deg,#a94336 0%,#641e1b 100%)!important;
+  border-color:#f0a18a!important;
+  color:#fff!important;
+}
+#gameOld .bet-presets .preset-btn:active{
+  filter:brightness(1.12)!important;
+  transform:translateY(1px)!important;
+}
+</style>
+
 </body>
 </html>
