@@ -2,7 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Gold Spin Poker</title>
+<title>IU POKER</title>
+<meta name="theme-color" content="#111111">
+<meta name="application-name" content="IU POKER">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/iu-poker-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/iu-poker-icon.svg">
 <meta name="claude:search" content="Jogo de poker estilo Spin &amp; Go para celular. Lobby com baús de buy-in, mesas de 3 ou 6 jogadores contra bots, roleta de prêmios que gira sozinha com jackpot dourado raríssimo, torneio winner takes all. Português, inglês e espanhol.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -3053,5 +3060,12 @@ window.addEventListener('iuPokerAccountAuthenticated',()=>{if(accountMode==='rea
   </div>
  </div>
 </div>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+  });
+}
+</script>
 </body>
 </html>
