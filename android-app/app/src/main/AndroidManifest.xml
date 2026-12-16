@@ -3,6 +3,7 @@
     <application
         android:allowBackup="false"
         android:label="IU POKER"
+        android:icon="@drawable/iu_poker_icon"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
