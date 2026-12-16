@@ -3168,7 +3168,8 @@ if ("serviceWorker" in navigator) {
 #gameOld #heroActions.pre-action-mode .bet-presets,
 #gameOld #heroActions.pre-action-mode #btnRaise{display:none!important}
 #gameOld #heroActions.pre-action-mode .main-action-btns{
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ /* Mantém as três colunas originais: Desistir e Passar/Call ficam nas posições 1 e 2. */
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
 }
 #gameOld .bottom-controls .main-action-btns .act-btn:disabled,
 #gameOld .bottom-controls .bet-presets .preset-btn:disabled{opacity:.42!important;filter:none!important}
