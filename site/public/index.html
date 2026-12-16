@@ -2811,16 +2811,43 @@ async function iuPokerConfirmResult(){
 }
 function iuPokerReturnToLobbyAfterResult(){
  if(iuPokerHasPendingPayout()){alert('Confirme o recebimento do prêmio antes de sair da mesa.');return}
+ // Este botão NUNCA inicia roleta ou partida: apenas encerra a sessão e abre o lobby principal.
  G=null;S=null;iuPokerDemoMatchId=null;iuPokerRealMatchId=null;iuPokerPendingDemoResult=null;iuPokerPendingRealResult=null;iuPokerActiveTableConfig=null;iuPokerTableMinimized=false;
- try{localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);localStorage.removeItem('iuPokerActiveDemoMatchId');localStorage.removeItem(IU_POKER_MATCH_KEY);localStorage.removeItem('iuPokerTableShouldFloat');localStorage.removeItem('iuPokerActiveTablePrizeConfig')}catch(e){}
+ try{
+  localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);
+  localStorage.removeItem('iuPokerActiveDemoMatchId');
+  localStorage.removeItem(IU_POKER_MATCH_KEY);
+  localStorage.removeItem('iuPokerTableShouldFloat');
+  localStorage.removeItem('iuPokerActiveTablePrizeConfig');
+  localStorage.setItem('iuPokerAccountMode','real');
+ }catch(e){}
+ accountMode='real';
+ const resultOverlay=document.querySelector('#gameOld #end');
+ if(resultOverlay)resultOverlay.style.display='none';
+ const legacyOverlay=document.querySelector('#game #end');
+ if(legacyOverlay)legacyOverlay.style.display='none';
  lobby();
+ updateAccountHeader();
+ show('lobby');
 }
 function iuPokerPlayAgain(){
- $('end').style.display='none';
+ // Nova partida é a ÚNICA ação que pode iniciar a roleta.
+ const wasDemo=!!(iuPokerPendingDemoResult||accountMode==='demo'||iuPokerDemoMatchId);
+ const wasReal=!!iuPokerPendingRealResult||(!wasDemo&&accountMode==='real');
+ const resultOverlay=document.querySelector('#gameOld #end');
+ if(resultOverlay)resultOverlay.style.display='none';
+ const legacyOverlay=document.querySelector('#game #end');
+ if(legacyOverlay)legacyOverlay.style.display='none';
  iuPokerPendingDemoResult=null;iuPokerPendingRealResult=null;
  selectedBuy=Number(buy)||selectedBuy;selectedMode=Number(mode)||selectedMode;
- if(accountMode==='real'){iuPokerStartRealMatch();return}
- startDemo();
+ if(wasDemo){
+  accountMode='demo';
+  try{localStorage.setItem('iuPokerAccountMode','demo')}catch(e){}
+  startDemo();
+  return;
+ }
+ if(wasReal){accountMode='real';iuPokerStartRealMatch();return}
+ accountMode='real';lobby();show('lobby');
 }
 function startDemo(tableSize){
  if(iuPokerModeSwitchBusy)return;
@@ -3222,3 +3249,10 @@ if ("serviceWorker" in navigator) {
 #gameOld #end .end-actions{width:min(92%,430px);gap:12px}
 #gameOld #end .end-actions button{min-height:54px;font-size:13px;border-radius:11px}
 </style>
+
+/* IU POKER — botões de resultado mais visíveis e com estados claros */
+#gameOld #end .end-actions button{opacity:1!important;filter:none!important;font-weight:950!important;border-width:2px!important;box-shadow:0 5px 16px #000b,inset 0 1px 0 #ffffff35!important;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease!important}
+#gameOld #end .end-lobby{background:linear-gradient(180deg,#565656,#303030)!important;border-color:#e0bd62!important;color:#fff2c5!important;text-shadow:0 1px 2px #000!important}
+#gameOld #end .end-again{background:linear-gradient(180deg,#f2d16b,#c18b25)!important;border-color:#ffe49a!important;color:#171006!important;text-shadow:0 1px 0 #ffffff55!important}
+#gameOld #end .end-actions button:active{transform:scale(.97)!important;filter:brightness(1.12)!important}
+#gameOld #end .end-actions button:focus-visible{outline:3px solid #fff!important;outline-offset:3px!important}
