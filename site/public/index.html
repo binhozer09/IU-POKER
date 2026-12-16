@@ -3069,38 +3069,39 @@ if ("serviceWorker" in navigator) {
 </script>
 
 <style id="iu-bet-presets-visibility-fix">
-/* Atalhos 33%, 50%, 75%, 100% e ALL-IN: contraste alto durante a vez do jogador. */
-#gameOld .bet-presets .preset-btn{
+/* Presets de aposta: contraste forte e opacidade total, sem alterar a lógica das jogadas. */
+#gameOld .bet-presets .preset-btn,
+#gameOld .bet-presets .preset-btn:disabled{
+  display:flex!important;
   opacity:1!important;
   visibility:visible!important;
   filter:none!important;
-  background:linear-gradient(180deg,#3c4b3d 0%,#1b2c20 100%)!important;
-  border:2px solid #c9a653!important;
-  color:#fff0b8!important;
-  text-shadow:0 1px 2px #000!important;
-  box-shadow:0 3px 0 #09130c,0 5px 12px #000b,inset 0 1px 0 #ffffff30!important;
+  background:linear-gradient(180deg,#285b3b 0%,#173d28 100%)!important;
+  border:2px solid #f0cf78!important;
+  color:#fff!important;
+  text-shadow:0 1px 3px #000!important;
+  box-shadow:0 3px 0 #071b10,0 5px 12px #000c,inset 0 1px 0 #ffffff55!important;
 }
 #gameOld .bet-presets .preset-btn span{
-  color:#ffe18a!important;
-  font-weight:900!important;
-  opacity:1!important;
-}
-#gameOld .bet-presets .preset-btn b{
-  color:#fff!important;
-  font-weight:900!important;
+  color:#ffe49a!important;
+  font-weight:1000!important;
   opacity:1!important;
   text-shadow:0 1px 3px #000!important;
 }
-#gameOld .bet-presets .preset-btn:first-child{
-  background:linear-gradient(180deg,#a94336 0%,#641e1b 100%)!important;
-  border-color:#f0a18a!important;
+#gameOld .bet-presets .preset-btn b{
+  color:#fff!important;
+  font-weight:1000!important;
+  opacity:1!important;
+  text-shadow:0 1px 3px #000!important;
+}
+#gameOld .bet-presets .preset-btn:first-child,
+#gameOld .bet-presets .preset-btn:first-child:disabled{
+  background:linear-gradient(180deg,#c34a3e 0%,#81251f 100%)!important;
+  border:2px solid #ffb29c!important;
   color:#fff!important;
 }
 #gameOld .bet-presets .preset-btn:active{
-  filter:brightness(1.12)!important;
+  filter:brightness(1.18)!important;
   transform:translateY(1px)!important;
 }
 </style>
-
-</body>
-</html>
