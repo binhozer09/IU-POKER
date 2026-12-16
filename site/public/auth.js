@@ -257,7 +257,7 @@
     } catch (e) {
       let msg = e.message || 'Falha ao solicitar saque.';
       if (msg === 'Saque não autorizado.') {
-        const rollover = await refreshRolloverStatus();
+        const rollover = await refreshRolloverStatus({ show: true });
         if (rollover && !rollover.complete) msg = 'Rollover 1x incompleto. Falta ' + Number(rollover.remaining).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' em entradas no modo REAL para liberar o saque.';
       }
       if (status) status.textContent = msg;
@@ -341,9 +341,12 @@
     }
   }
 
-  async function refreshRolloverStatus() {
+  async function refreshRolloverStatus(options = {}) {
     const el = $('iu-rollover-status');
     if (!el || !session?.access_token) return null;
+    // O progresso fica oculto normalmente. Só é exibido após uma tentativa
+    // de saque bloqueada especificamente pelo rollover incompleto.
+    if (!options.show) el.hidden = true;
     try {
       const data = await api('/rest/v1/rpc/iu_wallet_rollover_status', {
         method: 'POST',
@@ -352,17 +355,19 @@
       const required = Math.max(0, Number(data.required_amount || 0));
       const wagered = Math.max(0, Number(data.wagered_amount || 0));
       const remaining = Math.max(0, Number(data.remaining_amount || required - wagered));
+      const complete = !!data.complete || remaining <= 0;
       const money = value => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      if (required <= 0) {
-        el.textContent = 'Rollover 1x: nenhum depósito confirmado aguardando apostas.';
-      } else if (data.complete || remaining <= 0) {
-        el.textContent = 'Rollover concluído: ' + money(wagered) + ' apostados para ' + money(required) + '. Saque liberado.';
+      if (options.show && required > 0 && !complete) {
+        el.textContent = 'Você já apostou ' + money(wagered) + '. Aposte mais ' + money(remaining) + ' para completar o rollover e liberar o saque.';
+        el.hidden = false;
       } else {
-        el.textContent = 'Rollover 1x: ' + money(wagered) + ' de ' + money(required) + ' apostados. Falta ' + money(remaining) + ' em entradas no modo REAL.';
+        el.textContent = '';
+        el.hidden = true;
       }
-      return { required, wagered, remaining, complete: !!data.complete || remaining <= 0 };
+      return { required, wagered, remaining, complete };
     } catch (error) {
-      el.textContent = 'Não foi possível consultar o progresso do rollover agora.';
+      el.textContent = '';
+      el.hidden = true;
       console.warn('[IU POKER] Falha ao consultar rollover:', error.message || error);
       return null;
     }
