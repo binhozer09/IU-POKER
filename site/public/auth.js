@@ -133,6 +133,103 @@
       return false;
     }
   }
+
+  let withdrawalHistoryClient = null;
+  let withdrawalHistoryChannel = null;
+  let withdrawalHistoryPoll = null;
+  let withdrawalHistoryBusy = false;
+  function withdrawalHistoryClientForSession() {
+    if (!window.supabase?.createClient || !session?.access_token) return null;
+    if (!withdrawalHistoryClient) {
+      withdrawalHistoryClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+      });
+    }
+    withdrawalHistoryClient.realtime.setAuth(session.access_token);
+    return withdrawalHistoryClient;
+  }
+  function renderWithdrawalHistory(rows) {
+    const list = $('iu-withdraw-history-list');
+    if (!list) return;
+    if (!Array.isArray(rows) || !rows.length) {
+      list.innerHTML = '<p class="iu-withdraw-history-empty">Nenhum saque registrado até agora.</p>';
+      return;
+    }
+    list.replaceChildren();
+    rows.forEach(row => {
+      const status = String(row.status || '').toUpperCase();
+      const done = status === 'DONE';
+      const failed = status === 'FAILED' || status === 'CANCELLED';
+      const item = document.createElement('div');
+      item.className = 'iu-withdraw-history-item ' + (done ? 'done' : failed ? 'failed' : 'pending');
+      const mark = document.createElement('span');
+      mark.className = 'iu-withdraw-history-mark';
+      mark.textContent = done ? '✓' : failed ? '×' : '…';
+      const copy = document.createElement('span');
+      copy.className = 'iu-withdraw-history-copy';
+      const title = document.createElement('strong');
+      const amount = Number(row.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      title.textContent = done ? 'Saque de ' + amount + ' realizado com sucesso' : failed ? 'Saque de ' + amount + ' não realizado' : 'Saque de ' + amount + ' em processamento';
+      const date = document.createElement('small');
+      const stamp = row.completed_at || row.updated_at || row.created_at;
+      date.textContent = stamp ? new Date(stamp).toLocaleString('pt-BR') : '';
+      copy.append(title, date);
+      item.append(mark, copy);
+      list.append(item);
+    });
+  }
+  async function refreshWithdrawalHistory() {
+    if (!session?.access_token || withdrawalHistoryBusy) return;
+    withdrawalHistoryBusy = true;
+    try {
+      const user = await currentUser();
+      if (!user || !session?.access_token) return;
+      const rows = await api('/rest/v1/iu_wallet_withdrawals?select=id,amount,status,created_at,updated_at,completed_at&user_id=eq.' + encodeURIComponent(user.id) + '&order=created_at.desc&limit=50', {
+        method: 'GET', headers: { 'Cache-Control': 'no-cache' }
+      }, session.access_token);
+      renderWithdrawalHistory(rows);
+    } catch (error) {
+      const list = $('iu-withdraw-history-list');
+      if (list) list.textContent = 'Não foi possível carregar o registro agora. Tente novamente.';
+      console.warn('[IU POKER] Histórico de saques:', error.message || error);
+    } finally {
+      withdrawalHistoryBusy = false;
+    }
+  }
+  function startWithdrawalHistoryUpdates(userId) {
+    stopWithdrawalHistoryUpdates();
+    const client = withdrawalHistoryClientForSession();
+    if (client) {
+      withdrawalHistoryChannel = client.channel('iu-withdraw-history-' + userId)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'iu_wallet_withdrawals', filter: 'user_id=eq.' + userId }, () => refreshWithdrawalHistory())
+        .subscribe();
+    }
+    // Fallback and reconciliation in case Realtime is temporarily disconnected.
+    withdrawalHistoryPoll = setInterval(() => {
+      if (!document.hidden && $('iu-withdraw-history-modal') && !$('iu-withdraw-history-modal').hidden) refreshWithdrawalHistory();
+    }, 5000);
+  }
+  function stopWithdrawalHistoryUpdates() {
+    if (withdrawalHistoryPoll) clearInterval(withdrawalHistoryPoll);
+    withdrawalHistoryPoll = null;
+    if (withdrawalHistoryChannel && withdrawalHistoryClient) withdrawalHistoryClient.removeChannel(withdrawalHistoryChannel);
+    withdrawalHistoryChannel = null;
+  }
+  async function openWithdrawalHistory() {
+    if (!session?.access_token) return message('Entre na sua conta para consultar seus saques.', true);
+    const modal = $('iu-withdraw-history-modal');
+    if (!modal) return;
+    modal.hidden = false;
+    await refreshWithdrawalHistory();
+    const user = await currentUser();
+    if (user) startWithdrawalHistoryUpdates(user.id);
+  }
+  function closeWithdrawalHistory() {
+    const modal = $('iu-withdraw-history-modal');
+    if (modal) modal.hidden = true;
+    stopWithdrawalHistoryUpdates();
+  }
+
   async function requestWithdrawal() {
     if (busy) return;
     const status = $('iu-withdraw-status');
@@ -151,8 +248,9 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || (!data.success && data.status !== 'PROCESSING')) throw new Error(data.error || data.message || 'Não foi possível solicitar o saque.');
-      if (status) status.textContent = data.message || 'Saque solicitado. Aguardando confirmação do Asaas.';
-      message(data.message || 'Saque solicitado. Aguardando confirmação do Asaas.');
+      if (status) status.textContent = '';
+      message('Solicitação de saque recebida. O registro será atualizado quando houver confirmação.');
+      await refreshWithdrawalHistory();
       await refreshWallet(user);
       await refreshWithdrawalStatus(user);
       if ($('iu-withdraw-amount')) $('iu-withdraw-amount').value = '';
@@ -169,7 +267,7 @@
   async function refreshWithdrawalStatus(userArg, options = {}) {
     const status = $('iu-withdraw-status');
     if (!session?.access_token) return;
-    if (status && !options.silent) status.textContent = 'Consultando a transferência no Asaas...';
+    if (status && !options.silent) status.textContent = '';
     try {
       const user = userArg || await currentUser();
       if (!user || !session?.access_token) return;
@@ -181,12 +279,12 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível consultar o saque.');
       if (data.status === 'DONE') {
-        if (status && !options.silent) status.textContent = 'Saque de ' + Number(data.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' confirmado pelo Asaas.';
+        if (status && !options.silent) status.textContent = '';
 
       } else if (data.status === 'FAILED' || data.status === 'CANCELLED') {
-        if (status && !options.silent) status.textContent = 'O Asaas não concluiu o saque. O estorno foi processado na carteira. ' + (data.failReason || '');
+        if (status && !options.silent) status.textContent = '';
       } else if (data.status === 'PROCESSING') {
-        if (status && !options.silent) status.textContent = data.message || 'Transferência ainda em processamento no Asaas.';
+        if (status && !options.silent) status.textContent = '';
       } else if (status && !options.silent) {
         status.textContent = data.message || 'Nenhum saque recente encontrado.';
       }
@@ -527,7 +625,6 @@
     $('iu-auth-back-login')?.addEventListener('click', () => showAuthPanel('iu-auth-choice'));
     $('iu-create-pix')?.addEventListener('click', createPixDeposit);
     $('iu-request-withdrawal')?.addEventListener('click', requestWithdrawal);
-    $('iu-refresh-withdrawal-status')?.addEventListener('click', () => refreshWithdrawalStatus());
     $('iu-copy-pix')?.addEventListener('click', async () => {
       const value = $('iu-pix-payload')?.value || '';
       if (!value) return message('Código Pix ainda não disponível.', true);
@@ -537,6 +634,7 @@
     loadSession();
     refreshUI();
     setInterval(checkWithdrawalCompletion, 10000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && $('iu-withdraw-history-modal') && !$('iu-withdraw-history-modal').hidden) refreshWithdrawalHistory(); });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkWithdrawalCompletion();
     });
@@ -548,6 +646,8 @@
   }
   window.openDepositForm = openDepositForm;
   window.openWithdrawForm = openWithdrawForm;
+  window.openWithdrawalHistory = openWithdrawalHistory;
+  window.closeWithdrawalHistory = closeWithdrawalHistory;
   window.openWithdrawForm = openWithdrawForm;
   window.IUPokerAuth = {
     getAccessToken: () => session?.access_token || null,
