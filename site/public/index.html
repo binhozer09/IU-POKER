@@ -2703,8 +2703,10 @@ async function iuPokerConfirmCloseTable(){
   }else{
    G=null;S=null;
   }
-  try{localStorage.removeItem('iuPokerTableShouldFloat');localStorage.removeItem('iuPokerActiveDemoMatchId');localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){}
-  iuPokerDemoMatchId=null;
+  try{localStorage.removeItem('iuPokerTableShouldFloat');localStorage.removeItem('iuPokerActiveDemoMatchId');localStorage.removeItem(IU_POKER_MATCH_KEY);localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY)}catch(e){}
+  // X confirmado significa encerramento definitivo: não restaurar esta mesa ao reabrir o site.
+  G=null;S=null;iuPokerDemoMatchId=null;iuPokerPendingDemoResult=null;iuPokerPendingRealResult=null;
+  iuPokerRealMatchId=null;
   iuPokerTableMinimized=false;
   lobby();
  }catch(e){
