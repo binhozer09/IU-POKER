@@ -2865,6 +2865,7 @@ function startTour(){
  iuPokerSendTableConfig();
 }
 function newHand(){
+ iuPokerPendingPreAction=null;
  if(G?.st)G.st=G.st.map(v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0))));
  resetTimebank();
  const al=G.st.map((s,i)=>s>0?i:-1).filter(i=>i>=0);
@@ -2993,6 +2994,17 @@ function pre(i){if(S.turn!=0||S.over)return;const b=bounds(0),c=S.cur-S.bet[0];S
 function say(){const e=document.createElement('div');e.className='bub';e.textContent=['GG!','Boa!','Nice hand!','Vamos!'][Math.random()*4|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
 function react(){const e=document.createElement('div');e.className='bub';e.style.fontSize='48px';e.textContent=['😂','👍','🔥','😮','😎'][Math.random()*5|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
 function lista(){const e=$('lst');e.style.display=e.style.display=='flex'?'none':'flex';e.innerHTML=G.st.map((s,i)=>`<div>${AV2[i]} ${i?NM[i]:T[L].you} — <b style='color:#ffcf3a'>${fmtc(s)}</b></div>`).join('')}
+let iuPokerPendingPreAction=null;
+function iuPokerQueuePreAction(kind){
+ if(!S||S.over||S.turn<=0)return;
+ if(kind==='check'&&S.cur>S.bet[0])return;
+ iuPokerPendingPreAction=kind;
+ const f=old$('btnFold'),c=old$('btnCall');
+ if(f)f.classList.toggle('preselected',kind==='fold');
+ if(c)c.classList.toggle('preselected',kind==='check');
+ const toast=old$('game-toast');
+ if(toast)toast.textContent=kind==='fold'?'Desistir pré-selecionado — aguardando sua vez':'Passar pré-selecionado — aguardando sua vez';
+}
 function render(){return renderOld();}
 function renderOld(){
  updatePrizeDisplay();
@@ -3031,14 +3043,38 @@ function renderOld(){
  });
  const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
  PokerTableUI.setDealer(dealerVisual);
- const presets=o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\'r\','+i+')"><span>'+x.l+'</span><b>'+fmt(x.to)+'</b></button>').join('');
+ const presets=o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\\'r\\','+i+')"><span>'+x.l+'</span><b>'+fmt(x.to)+'</b></button>').join('');
  old$('betPresets').innerHTML=presets;
- old$('btnFold').textContent=t.fold;
- old$('btnCall').textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):t.chk;
- old$('btnRaise').textContent=t.raise||'Apostar';
- old$('btnFold').disabled=!my;old$('btnCall').disabled=!my;old$('btnRaise').disabled=!(my&&o.b.can);
- old$('btnFold').style.opacity=my?'1':'.5';old$('btnCall').style.opacity=my?'1':'.5';old$('btnRaise').style.opacity=my&&o.b.can?'1':'.5';
- old$('game-toast').textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'Sua vez de jogar':'Aguardando ação dos jogadores';
+ const waitingForOther=S.turn>0&&!S.over;
+ const heroActions=old$('heroActions');
+ if(heroActions)heroActions.classList.toggle('pre-action-mode',waitingForOther);
+ const foldBtn=old$('btnFold'),callBtn=old$('btnCall'),raiseBtn=old$('btnRaise');
+ foldBtn.textContent=t.fold;
+ callBtn.textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):'Passar';
+ raiseBtn.textContent=t.raise||'Apostar';
+ foldBtn.disabled=!(my||waitingForOther);
+ callBtn.disabled=!(my||(waitingForOther&&call<=0));
+ raiseBtn.disabled=!(my&&o.b.can);
+ foldBtn.onclick=()=>my?go('f'):iuPokerQueuePreAction('fold');
+ callBtn.onclick=()=>my?go('c'):iuPokerQueuePreAction('check');
+ raiseBtn.onclick=()=>go('r',0);
+ [foldBtn,callBtn,raiseBtn].forEach(b=>b.classList.remove('preselected'));
+ if(waitingForOther&&iuPokerPendingPreAction==='fold')foldBtn.classList.add('preselected');
+ if(waitingForOther&&iuPokerPendingPreAction==='check')callBtn.classList.add('preselected');
+ foldBtn.style.opacity=waitingForOther||my?'1':'.45';
+ callBtn.style.opacity=waitingForOther&&call>0?'.45':waitingForOther||my?'1':'.45';
+ raiseBtn.style.opacity=my&&o.b.can?'1':'.45';
+ old$('game-toast').textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'Sua vez de jogar':waitingForOther?'Aguardando ação dos jogadores':'Aguardando próxima ação';
+ if(my&&iuPokerPendingPreAction){
+  if(call>0&&iuPokerPendingPreAction==='check')iuPokerPendingPreAction=null;
+ }
+ if(my&&iuPokerPendingPreAction){
+  const queued=iuPokerPendingPreAction;
+  iuPokerPendingPreAction=null;
+  if(queued==='fold'||(queued==='check'&&call<=0)){
+   setTimeout(()=>{if(S&&!S.over&&S.turn===0)act(0,queued==='fold'?'f':'c')},0);
+  }
+ }
  syncTimebank();
 }
 renderProfile();
@@ -3104,4 +3140,36 @@ if ("serviceWorker" in navigator) {
   filter:brightness(1.18)!important;
   transform:translateY(1px)!important;
 }
+</style>
+<style id="iu-poker-reference-controls">
+/* Aparência grafite/dourada da referência; sem alterar valores ou regras de aposta. */
+#gameOld .bottom-controls .main-action-btns .act-btn,
+#gameOld .bottom-controls .bet-presets .preset-btn{
+ background:linear-gradient(180deg,#303033 0%,#171719 100%)!important;
+ border:1px solid #55545a!important;
+ color:#f0eeee!important;
+ box-shadow:0 4px 9px #000b,inset 0 1px 0 #ffffff18!important;
+ text-shadow:0 1px 2px #000!important;
+}
+#gameOld .bottom-controls .main-action-btns .act-btn.fold,
+#gameOld .bottom-controls .main-action-btns .act-btn.call,
+#gameOld .bottom-controls .main-action-btns .act-btn.raise{
+ background:linear-gradient(180deg,#303033 0%,#171719 100%)!important;
+ border-color:#55545a!important;
+}
+#gameOld .bottom-controls .bet-presets .preset-btn{border-radius:12px!important}
+#gameOld .bottom-controls .bet-presets .preset-btn span{color:#d6d3d1!important}
+#gameOld .bottom-controls .bet-presets .preset-btn b,
+#gameOld .bottom-controls .main-action-btns .act-btn.call{color:#ffd84f!important}
+#gameOld .bottom-controls .main-action-btns .act-btn.preselected{
+ border:2px solid #e7c65c!important;
+ box-shadow:0 0 0 2px #e7c65c33,0 4px 10px #000c!important;
+}
+#gameOld #heroActions.pre-action-mode .bet-presets,
+#gameOld #heroActions.pre-action-mode #btnRaise{display:none!important}
+#gameOld #heroActions.pre-action-mode .main-action-btns{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+#gameOld .bottom-controls .main-action-btns .act-btn:disabled,
+#gameOld .bottom-controls .bet-presets .preset-btn:disabled{opacity:.42!important;filter:none!important}
 </style>
