@@ -1333,8 +1333,13 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
       overflow: hidden;
       z-index: 2;
     }#gameOld .seat.active-turn .avatar-ring{
-      border-color: var(--gold);
-      box-shadow: 0 0 14px rgba(245, 194, 66, 0.75);
+      border:2px solid #f5c242;
+      box-shadow:0 0 0 3px rgba(245,194,66,.24),0 0 15px 5px rgba(245,194,66,.78),0 0 30px 9px rgba(245,194,66,.34);
+      animation:iuHeroTurnAura 1.45s ease-in-out infinite;
+    }
+    @keyframes iuHeroTurnAura{
+      0%,100%{box-shadow:0 0 0 2px rgba(245,194,66,.18),0 0 12px 4px rgba(245,194,66,.62),0 0 24px 7px rgba(245,194,66,.24)}
+      50%{box-shadow:0 0 0 5px rgba(245,194,66,.34),0 0 21px 8px rgba(255,211,92,.95),0 0 38px 13px rgba(245,194,66,.42)}
     }#gameOld .seat.winner .avatar-ring{
       border: 3px solid var(--gold);
       box-shadow: 0 0 22px var(--gold);
@@ -3170,7 +3175,8 @@ function renderOld(){
   const bet=old$('bet-'+i),betValue=old$('betval-'+i);
   if(betValue)betValue.textContent=fmt(S.bet[i]);
   if(bet)bet.style.display=S.bet[i]>0?'flex':'none';
-  if(S.turn===i&&!S.over)PokerTableUI.showPlayerAction(i,'SUA VEZ','check',0,0);
+  seat.classList.remove('active-turn');
+  if(S.turn===i&&!S.over)seat.classList.add('active-turn');
  });
  const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
  PokerTableUI.setDealer(dealerVisual);
@@ -3195,7 +3201,8 @@ function renderOld(){
  foldBtn.style.opacity=waitingForOther||my?'1':'.45';
  callBtn.style.opacity=waitingForOther&&call>0?'.45':waitingForOther||my?'1':'.45';
  raiseBtn.style.opacity=my&&o.b.can?'1':'.45';
- old$('game-toast').textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'Sua vez de jogar':waitingForOther?'Aguardando ação dos jogadores':'Aguardando próxima ação';
+ const gameToast=old$('game-toast');
+ if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?'Aguardando ação dos jogadores':'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
  if(my&&iuPokerPendingPreAction){
   if(call>0&&iuPokerPendingPreAction==='check')iuPokerPendingPreAction=null;
  }
