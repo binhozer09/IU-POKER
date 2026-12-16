@@ -3176,3 +3176,26 @@ if ("serviceWorker" in navigator) {
 #gameOld .bottom-controls .main-action-btns .act-btn:disabled,
 #gameOld .bottom-controls .bet-presets .preset-btn:disabled{opacity:.42!important;filter:none!important}
 </style>
+
+<style id="iu-poker-result-modal-restored">
+/* Resultado central sobre a mesa: fundo desfocado e cartão de confirmação. */
+#gameOld #end{
+ position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+ box-sizing:border-box!important;padding:24px!important;gap:16px!important;
+ display:none;flex-direction:column;align-items:center;justify-content:center;
+ background:rgba(4,5,7,.68)!important;
+ -webkit-backdrop-filter:blur(9px)!important;backdrop-filter:blur(9px)!important;
+ z-index:99999!important;text-align:center!important;
+}
+#gameOld #end[style*="display: flex"],#gameOld #end[style*="display:flex"]{display:flex!important}
+#gameOld #endt{
+ width:min(92%,430px);box-sizing:border-box;padding:28px 22px 24px;
+ border:1px solid rgba(232,195,101,.75);border-radius:20px;
+ background:linear-gradient(155deg,rgba(39,40,43,.98),rgba(12,13,16,.99));
+ box-shadow:0 18px 60px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.1);
+ color:#fff;font-size:clamp(20px,5vw,27px);font-weight:900;line-height:1.45;
+}
+#gameOld #endt .end-confirm-prize{display:flex;width:100%;margin:20px auto 0;min-height:54px;font-size:15px}
+#gameOld #end .end-actions{width:min(92%,430px);gap:12px}
+#gameOld #end .end-actions button{min-height:54px;font-size:13px;border-radius:11px}
+</style>
