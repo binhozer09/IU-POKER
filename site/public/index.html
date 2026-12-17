@@ -3328,16 +3328,34 @@ async function iuPokerStartRealMatch(){
  finally{iuPokerServerBusy=false;}
 }
 async function iuPokerSendMove(kind,to){
- if(iuPokerServerBusy||!iuPokerRealMatchId)return;iuPokerServerBusy=true;
- try{const result=await iuPokerServerRequest('action',{match_id:iuPokerRealMatchId,move:kind,to});iuPokerApplyServerState(result.state);}
- catch(e){
-  if(String(e.message||'').includes('CONFLICT')){
-   const latest=await iuPokerServerRequest('state',{match_id:iuPokerRealMatchId}).catch(()=>null);
-   if(latest?.state){iuPokerApplyServerState(latest.state);return}
-  }
-  alert(e.message||'Não foi possível enviar sua jogada.');
+ if(iuPokerServerBusy||!iuPokerRealMatchId)return;
+ const matchId=iuPokerRealMatchId,key='iuPokerPendingAction:'+matchId;
+ let pending=null;
+ try{pending=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+ if(pending&&(pending.move!==kind||String(pending.to??'')!==String(to??''))){
+  alert('Existe uma jogada anterior aguardando confirmação. Repita a mesma ação para concluir o envio.');
+  return;
  }
- finally{iuPokerServerBusy=false;}
+ if(!pending){
+  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  const id=hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
+  pending={id,move:kind,to:to??null};
+  try{localStorage.setItem(key,JSON.stringify(pending))}catch(e){}
+ }
+ iuPokerServerBusy=true;
+ try{
+  const result=await iuPokerServerRequest('action',{match_id:matchId,move:pending.move,to:pending.to,action_id:pending.id});
+  try{localStorage.removeItem(key)}catch(e){}
+  iuPokerApplyServerState(result.state);
+ }catch(e){
+  if(String(e.message||'').includes('CONFLICT')){
+   const latest=await iuPokerServerRequest('state',{match_id:matchId}).catch(()=>null);
+   if(latest?.state){try{localStorage.removeItem(key)}catch(e){}iuPokerApplyServerState(latest.state);return}
+  }
+  alert(e.message||'Não foi possível enviar sua jogada. Repita a mesma ação para tentar novamente.');
+ }finally{iuPokerServerBusy=false;}
 }
 function selectLevel(b,m){
  selectedBuy=b;selectedMode=m;mode=m;
