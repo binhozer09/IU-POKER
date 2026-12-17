@@ -511,6 +511,7 @@
     profileCpfVisible = false;
     renderProfileCpf();
     window.iuPokerAuthUserId = null;
+    window.iuPokerPlayerName = '';
     window.iuPokerWalletUserId = null;
     window.iuPokerWalletBalance = null;
     const headerBalance = document.getElementById('iu-real-balance');
@@ -524,6 +525,8 @@
   }
   function showSignedIn(user) {
     window.iuPokerAuthUserId = String(user.id);
+    const playerName = user.user_metadata?.username || user.user_metadata?.preferred_username || user.user_metadata?.display_name || user.user_metadata?.full_name || (user.email ? user.email.split('@')[0] : 'Jogador');
+    window.iuPokerPlayerName = String(playerName).trim().slice(0, 24) || 'Jogador';
     window.iuPokerWalletUserId = null;
     window.iuPokerWalletBalance = null;
     const headerBalance = document.getElementById('iu-real-balance');
