@@ -3875,3 +3875,17 @@ window.toggleAuthPassword=function(id,button){
 /* Aprender compacto no cabeçalho, sem alterar o botão REAL ou outras áreas. */
 .iu-lobby-top>.iu-learn-mode:not(.is-real){min-width:0!important;width:auto!important;height:27px!important;padding:0 9px!important;font-size:10px!important;line-height:1!important;border-radius:7px!important;justify-self:start!important}
 </style>
+
+<style id="iu-header-centered-brand-controls">
+/* Marca isolada e centralizada; todos os controles reunidos na faixa inferior. */
+.iu-lobby-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto 34px 34px!important;grid-template-areas:"brand brand brand brand brand" "learn wallet profile lang fullscreen"!important;align-items:center!important;justify-items:center!important;align-content:center!important;gap:9px 7px!important;padding:10px 10px 11px!important}
+.iu-lobby-top::after{display:none!important}
+.iu-lobby-top>.iu-header-brand{grid-area:brand!important;order:initial!important;justify-self:center!important;width:auto!important;min-width:0!important;flex:none!important;text-align:center!important;justify-content:center!important;margin:0 auto 2px!important}
+.iu-lobby-top>.iu-real-wallet{grid-area:wallet!important;order:initial!important;justify-self:center!important}
+.iu-lobby-top>.profile-open{grid-area:profile!important;order:initial!important;justify-self:center!important}
+.iu-lobby-top>.iu-learn-mode{grid-area:learn!important;order:initial!important;justify-self:center!important}
+.iu-lobby-top>.ic{grid-area:lang!important;order:initial!important;justify-self:center!important;margin:0!important}
+.iu-lobby-top>.iu-top-actions{grid-area:fullscreen!important;order:initial!important;justify-self:center!important;display:flex!important;flex:none!important;margin:0!important}
+.iu-header-wordmark{justify-content:center!important}
+@media(max-width:370px){.iu-lobby-top{grid-template-columns:minmax(0,1fr) auto auto 30px 30px!important;column-gap:4px!important;padding-left:7px!important;padding-right:7px!important}.iu-lobby-top>.iu-learn-mode{padding-left:7px!important;padding-right:7px!important}.iu-lobby-top>.iu-real-wallet{min-width:65px!important;padding-left:5px!important;padding-right:5px!important}.iu-lobby-top>.profile-open{padding-left:6px!important;padding-right:6px!important}}
+</style>
