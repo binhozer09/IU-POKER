@@ -3873,11 +3873,10 @@ function renderOld(){
 // Acionamento delegado na mesa real (#gameOld): inclui botões recriados a cada render.
 document.addEventListener('click',event=>{
  const target=event.target instanceof Element?event.target:null;
- const button=target?.closest('#gameOld button[data-iu-action], #gameOld button[data-preset-index]');
+ const button=target?.closest('#gameOld button[data-iu-action]');
  if(!button||button.disabled)return;
  event.preventDefault();
  event.stopPropagation();
- if(button.hasAttribute('data-preset-index'))return;
  switch(button.dataset.iuAction){
   case 'fold':
    if(S&&Number(S.turn)!==0&&!S.over)iuPokerQueuePreAction('fold');
