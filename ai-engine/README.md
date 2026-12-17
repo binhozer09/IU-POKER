@@ -11,7 +11,7 @@ Edge Function. It is not called by the live game yet.
 - A separate Monte Carlo decision policy that estimates equity by sampling
   unknown opponent hands and future community cards.
 - Five configurable bot profiles: balanced, tight, aggressive, tricky, adaptive.
-- A private HTTP API protected by `X-IU-AI-KEY`.
+- A Vercel Python API route that validates the caller's Supabase access token before returning a decision.
 - Tests for hand ranking, equity bounds, action output, duplicate-card rejection,
   and the rule that opponent private cards must never be sent to the AI.
 
@@ -30,7 +30,7 @@ python -m unittest -v
 IU_AI_SHARED_SECRET='set-a-long-random-secret' python server.py
 ```
 
-Health check: `GET /health`. Decisions: `POST /decide`.
+Local service health check: `GET /health`. Local decisions: `POST /decide` with `X-IU-AI-KEY`. The Vercel preview route is `/api/ai`: it validates a Supabase Bearer token and accepts the same decision JSON.
 
 Example decision request (only the acting bot's own cards are included):
 
@@ -56,17 +56,17 @@ Example decision request (only the acting bot's own cards are included):
 
 ## Integration boundary
 
-The current IU POKER match engine is authoritative for dealing, legal actions,
-chip accounting, match completion, and prize settlement. This service must only
-return a proposed action; the authoritative game engine must validate and apply
-it. Do not send other seats' hole cards, wallet data, Asaas data, CPF, or prize
-settlement data to this service.
+The APRENDER frontend in this experiment calls the Vercel `/api/ai` route with
+the signed-in user's Supabase access token. The route validates that token with
+Supabase Auth, then returns only a proposed bot action. The existing game code
+remains authoritative for legal action application, chips, hand completion,
+and prizes. The route rejects opponent private cards and must never receive
+wallet data, Asaas data, CPF, or settlement details.
 
-The live Edge Function currently advances bots synchronously. Integrating this
-HTTP service requires a separate, reviewed async adapter and a configured
-private service URL/secret. That integration is intentionally not enabled by
-this experiment commit. Production gameplay, deposits, withdrawals, and
-settlement remain untouched.
+REAL mode is still handled by the existing Supabase match Edge Function and
+has not been switched to this engine yet. Deposits, withdrawals, and prize
+settlement remain untouched. This branch is a preview experiment, not a
+production rollout.
 
 ## Rollback
 
