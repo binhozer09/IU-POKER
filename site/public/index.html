@@ -3853,3 +3853,20 @@ window.toggleAuthPassword=function(id,button){
 .iu-lobby-top .profile-open{border:1px solid #887967!important;background:linear-gradient(180deg,#65584a 0%,#44392f 100%)!important;color:#f1e7da!important;box-shadow:inset 0 1px 0 #ffffff22,0 2px 5px #0006!important}
 .iu-lobby-top .profile-open .profile-mini{border-color:#d7c7b2!important}
 </style>
+
+<style id="iu-header-brand-layout">
+/* Cabeçalho em duas linhas: marca em destaque e seletor de modo logo abaixo. */
+.iu-lobby-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand wallet profile" "learn lang fullscreen";align-items:center;align-content:center;gap:7px 8px;padding-top:9px;padding-bottom:9px}
+.iu-lobby-top::after{display:none!important}
+.iu-lobby-top>.iu-header-brand{grid-area:brand;order:initial;justify-self:start;flex:none;width:100%;min-width:0;text-align:left;justify-content:flex-start}
+.iu-lobby-top>.iu-real-wallet{grid-area:wallet;order:initial}
+.iu-lobby-top>.profile-open{grid-area:profile;order:initial}
+.iu-lobby-top>.iu-learn-mode{grid-area:learn;order:initial;justify-self:start;min-width:92px;height:32px;font-size:11px}
+.iu-lobby-top>.ic{grid-area:lang;order:initial;justify-self:center}
+.iu-lobby-top>.iu-top-actions{grid-area:fullscreen;order:initial;justify-self:end;display:flex;flex:none}
+.iu-header-wordmark{gap:7px}
+.iu-header-wordmark strong{font-size:clamp(21px,6.2vw,28px)!important;letter-spacing:1.5px!important}
+.iu-header-spade{font-size:31px!important}
+.iu-header-line{width:16px}
+@media(max-width:360px){.iu-lobby-top{column-gap:5px}.iu-header-wordmark strong{font-size:20px!important}.iu-real-wallet{min-width:68px!important;padding-left:5px!important;padding-right:5px!important}.profile-open{font-size:12px!important}}
+</style>
