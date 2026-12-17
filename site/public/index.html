@@ -3664,13 +3664,19 @@ function next(){
  },delay);
 }
 function botEquity(i){
- const active=S.fold.map((f,k)=>!f&&k!==i&&S.h[k]?.length===2?k:-1).filter(k=>k>=0);
- if(!active.length)return 1;
- const pool=[...S.d,...active.flatMap(k=>S.h[k])],samples=240;
+ // A reserva não consulta S.h dos adversários: reconstrói o baralho
+ // completo e remove somente as cartas públicas e a mão do próprio bot.
+ const active=S.fold.map((f,k)=>!f&&k!==i?k:-1).filter(k=>k>=0);
+ if(!S.h[i]||S.h[i].length!==2)return 0;
+ const known=new Set([...S.h[i],...S.board].map(c=>c.r+':'+c.s));
+ const pool=mkDeck().filter(c=>!known.has(c.r+':'+c.s));
+ const needed=active.length*2+(5-S.board.length);
+ if(needed>pool.length)return 0;
+ const samples=500;
  let share=0;
  for(let z=0;z<samples;z++){
   const d=[...pool];for(let k=d.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[d[k],d[j]]=[d[j],d[k]]}
-  let p=0;const opp=active.map(()=>{const h=[d[p++],d[p++]];return h});
+  let p=0;const opp=active.map(()=>[d[p++],d[p++]]);
   const board=[...S.board];while(board.length<5)board.push(d[p++]);
   const mine=best([...S.h[i],...board]),scores=opp.map(h=>best([...h,...board]));
   const max=Math.max(mine,...scores),ties=(mine===max?1:0)+scores.filter(v=>v===max).length;
@@ -3686,7 +3692,7 @@ async function bot(){
  const position=i===S.btn?'button':late?'late':dist===1?'early':'middle';
  const street=['preflop','flop','turn','river'][Math.min(3,S.stage)]||'preflop';
  const cardCode=c=>'23456789TJQKA'[c.r-2]+'shdc'[c.s];
- const token=window.IUPokerAuth?.getAccessToken?.();
+ const token=await window.IUPokerAuth?.getAccessToken?.();
  if(token){
   try{
    const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({
