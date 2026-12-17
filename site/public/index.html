@@ -2721,8 +2721,9 @@ function syncTimebank(){
   if(left<=0){
    tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null;
    if(S&&S.turn===seat&&S.stage===stage&&!S.over){
-    if(seat===0){if(S.cur>S.bet[0])act(0,'f');else act(0,'c')}
-    else bot();
+    const facingBet=S.cur>S.bet[seat];
+    if(facingBet){PokerTableUI.showPlayerAction(seat,'DESISTIU','fold',0,0);act(seat,'f')}
+    else{PokerTableUI.showPlayerAction(seat,'PASSOU','check',0,1800);act(seat,'c')}
    }
    return;
   }
@@ -3495,7 +3496,7 @@ function newHand(){
 function post(i,a){a=Math.min(a,S.st[i]);S.st[i]-=a;S.bet[i]+=a;S.tot[i]+=a}
 function bounds(i){const maxTo=S.st[i]+S.bet[i];return{maxTo,minTo:Math.min(S.cur?Math.max(S.cur*2,S.cur+S.bb):S.bb,maxTo),can:maxTo>S.cur}}
 function act(i,t,to){if(accountMode==='real'){if(i!==0)return;iuPokerSendMove(t==='f'?'fold':t==='c'?'check_call':'raise',to);return}if(i==0)S.rt=null;
- if(t=='f')S.fold[i]=true;
+ if(t=='f'){S.fold[i]=true;}
  else if(t=='c')post(i,S.cur-S.bet[i]);
  else{const b=bounds(i);to=Math.max(b.minTo,Math.min(to,b.maxTo));post(i,to-S.bet[i]);if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}}
  S.acted[i]=true;
@@ -3653,6 +3654,7 @@ function renderOld(){
   seat.classList.remove('seat-'+i);seat.classList.add(seatPos[i]);
   const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!(S.over&&S.ws&&S.ws.includes(i));
   if(fd||out)seat.classList.add('folded');
+  if(fd)PokerTableUI.showPlayerAction(i,'DESISTIU','fold',0,0);
   if(S.turn===i&&!S.over)seat.classList.add('active-turn');
   if(won)PokerTableUI.showWin(i,S.st[i]);
   PokerTableUI.updateStack(i,S.st[i]);
@@ -3942,4 +3944,17 @@ window.toggleAuthPassword=function(id,button){
     inset 0 1px 0 #ffffff30,
     0 2px 5px #0006!important;
 }
+</style>
+
+<style id="iu-poker-folded-player-state">
+/* Jogador que desistiu fica inativo até a próxima mão. */
+#gameOld .seat.folded .av{opacity:.28!important;filter:grayscale(1)!important}
+#gameOld .seat.folded .player-plate{opacity:.48!important;filter:grayscale(.72)!important}
+#gameOld .seat.folded .av::after{
+ content:"DESISTIU";position:absolute;left:50%;top:-13px;transform:translateX(-50%);
+ z-index:12;white-space:nowrap;padding:3px 7px;border:1px solid #b8a27c;border-radius:6px;
+ background:linear-gradient(180deg,#40372d,#211b16);color:#f1dfbd;font-size:9px;line-height:1.1;
+ font-weight:900;letter-spacing:.35px;box-shadow:0 2px 7px #000b
+}
+#gameOld .seat.folded .action-overlay.fold{display:flex!important}
 </style>
