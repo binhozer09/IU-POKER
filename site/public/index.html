@@ -2753,50 +2753,43 @@ es:{pot:'Bote Total',first:'1.er lugar',rea:'Reacciones',lst:'Lista',chk:'Pasar'
 const walletState={realBalance:0,demoBalance:(()=>{try{const n=Number(localStorage.getItem('iuPokerDemoBalance'));return Number.isFinite(n)&&n>=0?n:500}catch(e){return 500}})()};
 let L='pt',bal=walletState.demoBalance,mode=3,buy=1,N=3,G,S,prize=0,cur='lobby';
 let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0,tbFill=null;
-function resetTimebank(){if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null}
+function resetTimebank(){if(tbFrame)clearInterval(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbStart=0;tbFill=null}
 function syncTimebank(){
- const seat=(!S||S.over)?-1:S.turn,stage=(!S||S.over)?-1:S.stage;
+ const seat=(!S||S.over)?-1:Number(S.turn),stage=(!S||S.over)?-1:S.stage;
  if(seat<0){
-  if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
-  tbSeat=-1;tbStage=stage;tbFill=null;return;
+  if(tbFrame)clearInterval(tbFrame);tbFrame=0;
+  tbSeat=-1;tbStage=stage;tbStart=0;tbFill=null;return;
  }
- const fill=document.querySelector('#gameOld #timer-'+seat);
- if(!fill){
-  if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
-  tbSeat=-2;tbStage=-2;tbFill=null;return;
+ // O render da mesa recria os elementos dos assentos. Por isso, o relógio
+ // procura a barra atual a cada atualização, em vez de guardar um nó antigo.
+ if(seat!==tbSeat||stage!==tbStage||!tbFrame){
+  if(tbFrame)clearInterval(tbFrame);
+  tbSeat=seat;tbStage=stage;tbStart=Date.now();tbFrame=0;
  }
- // Não cancelar o requestAnimationFrame quando a mesa renderiza novamente
- // durante o mesmo turno: isso congelava a barra de tempo e podia deixar
- // a ação do jogador sem avançar.
- if(seat===tbSeat&&stage===tbStage&&fill===tbFill&&tbFrame)return;
- if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
- tbSeat=seat;tbStage=stage;tbFill=fill;
- // O relógio de decisão é exclusivo do jogador humano. A IA não pode ser
- // marcada como desistente enquanto aguarda cálculo ou resposta da API.
- if(seat!==0){fill.style.width='100%';fill.classList.remove('warning','danger');return}
  const duration=25000;
- tbStart=performance.now();
- fill.style.width='100%';fill.classList.remove('warning','danger');
- const tick=now=>{
-  if(!S||S.over||S.turn!==seat||S.stage!==stage||tbFill!==fill){tbFrame=0;return}
-  const left=Math.max(0,1-(now-tbStart)/duration);
+ const tick=()=>{
+  if(!S||S.over||Number(S.turn)!==seat||S.stage!==stage){
+   if(tbFrame)clearInterval(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null;return;
+  }
+  const fill=document.querySelector('#gameOld #timer-'+seat);
+  if(!fill)return;
+  tbFill=fill;
+  const left=Math.max(0,1-(Date.now()-tbStart)/duration);
   fill.style.width=(left*100)+'%';
   fill.classList.toggle('warning',left<=.5&&left>.25);
   fill.classList.toggle('danger',left<=.25);
+  // Somente o jogador humano recebe ação automática ao fim do tempo.
   if(left<=0){
-   tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null;
-   if(S&&S.turn===seat&&S.stage===stage&&!S.over){
-    const facingBet=S.cur>S.bet[seat];
-    if(facingBet){PokerTableUI.showPlayerAction(seat,'DESISTIU','fold',0,0);act(seat,'f')}
-    else{act(seat,'c');PokerTableUI.showPlayerAction(seat,'PASSOU','check',0,1800)}
+   if(tbFrame)clearInterval(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null;
+   if(seat===0&&S&&Number(S.turn)===0&&S.stage===stage&&!S.over){
+    const facingBet=S.cur>S.bet[0];
+    if(facingBet){PokerTableUI.showPlayerAction(0,'DESISTIU','fold',0,0);act(0,'f')}
+    else{act(0,'c');PokerTableUI.showPlayerAction(0,'PASSOU','check',0,1800)}
    }
-   return;
   }
-  tbFrame=requestAnimationFrame(tick);
  };
- tbFrame=requestAnimationFrame(tick);
-}
-try{L=localStorage.getItem('lang')||'pt'}catch(e){}
+ if(!tbFrame){tick();tbFrame=setInterval(tick,100)}
+}try{L=localStorage.getItem('lang')||'pt'}catch(e){}
 if(!T[L])L='pt';
 const fmt$=n=>'R$ '+Number(n).toLocaleString('pt-BR'),fmtPrize=n=>accountMode==='demo'?fmtChips(n):fmt$(n),JM=()=>10000;
 function updBal(){if(accountMode==='real'){const real=readRealBalance();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(real));updateAccountHeader();return}walletState.demoBalance=bal;try{localStorage.setItem('iuPokerDemoBalance',String(walletState.demoBalance))}catch(e){}document.querySelectorAll('.bl').forEach(e=>e.textContent=fmtChips(walletState.demoBalance));updateAccountHeader()}
@@ -3831,8 +3824,12 @@ function renderOld(){
  });
  const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
  PokerTableUI.setDealer(dealerVisual);
- const presets=my?o.list.map((x,i)=>'<button class="preset-btn" onclick="go(&quot;r&quot;,'+i+')"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join(''):'';
- old$('betPresets').innerHTML=presets;
+ const presets=my?o.list.map((x,i)=>'<button type="button" class="preset-btn" data-preset-index="'+i+'"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join(''):'';
+ const presetsBox=old$('betPresets');
+ presetsBox.innerHTML=presets;
+ presetsBox.querySelectorAll('.preset-btn').forEach(button=>{
+  button.onclick=event=>{event.preventDefault();event.stopPropagation();go('r',Number(button.dataset.presetIndex))};
+ });
  const waitingForOther=Number(S.turn)>0&&!S.over;
  const heroActions=old$('heroActions');
  if(heroActions){heroActions.classList.toggle('visible',my||waitingForOther);heroActions.classList.toggle('pre-action-mode',waitingForOther);}
@@ -3845,7 +3842,7 @@ function renderOld(){
  raiseBtn.disabled=!my||!o.b.can;
  foldBtn.onclick=my?goF:()=>iuPokerQueuePreAction('fold');
  callBtn.onclick=my?goC:()=>iuPokerQueuePreAction('check');
- raiseBtn.onclick=goR;
+ raiseBtn.onclick=event=>{event?.preventDefault();event?.stopPropagation();goR()};
  foldBtn.classList.toggle('preselected',!my&&iuPokerPendingPreAction==='fold');
  callBtn.classList.toggle('preselected',!my&&iuPokerPendingPreAction==='check');
  [foldBtn,callBtn,raiseBtn].forEach(b=>{b.style.opacity=my||waitingForOther?'1':'.45'});
