@@ -2346,7 +2346,7 @@ body.iu-modal-open{overflow:hidden!important}
        <input id="iu-auth-cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="CPF (obrigatório)" aria-label="CPF obrigatório" required>
        <input id="iu-auth-phone" type="tel" autocomplete="tel" placeholder="Telefone (opcional)">
        <input id="iu-auth-email" type="email" autocomplete="email" placeholder="E-mail">
-       <div class="iu-password-field"><input id="iu-auth-password" type="password" autocomplete="new-password" placeholder="Senha (mínimo 8 caracteres)"><button type="button" class="iu-password-toggle" aria-label="Mostrar senha" aria-pressed="false" onclick="toggleAuthPassword('iu-auth-password',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+       <div class="iu-password-field"><input id="iu-auth-password" type="password" autocomplete="new-password" placeholder="Senha (mínimo 8 caracteres)"><button type="button" class="iu-password-toggle" data-iu-password-target="iu-auth-password" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       </div>
       <div class="iu-auth-buttons">
        <button type="button" id="iu-auth-signup" data-iu-auth-submit>Cadastrar</button>
@@ -2357,7 +2357,7 @@ body.iu-modal-open{overflow:hidden!important}
       <div class="iu-auth-title">Entrar na sua conta</div>
       <div class="iu-auth-fields">
        <input id="iu-auth-email-login" type="email" autocomplete="username" placeholder="E-mail">
-       <div class="iu-password-field"><input id="iu-auth-password-login" type="password" autocomplete="current-password" placeholder="Senha"><button type="button" class="iu-password-toggle" aria-label="Mostrar senha" aria-pressed="false" onclick="toggleAuthPassword('iu-auth-password-login',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+       <div class="iu-password-field"><input id="iu-auth-password-login" type="password" autocomplete="current-password" placeholder="Senha"><button type="button" class="iu-password-toggle" data-iu-password-target="iu-auth-password-login" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       </div>
       <label class="iu-auth-remember"><input id="iu-auth-remember" type="checkbox"> Permanecer conectado neste dispositivo</label>
       <div class="iu-auth-buttons">
@@ -4053,14 +4053,31 @@ if ("serviceWorker" in navigator) {
 .iu-auth-fields .iu-password-field>.iu-password-toggle[aria-pressed="true"]{background:#b99a6020!important;color:#f5d58d!important}
 </style>
 <script>
-window.toggleAuthPassword=function(id,button){
- const field=document.getElementById(id);if(!field||!button)return;
- const visible=field.type==='password';
- field.type=visible?'text':'password';
- button.setAttribute('aria-pressed',String(visible));
- button.setAttribute('aria-label',visible?'Ocultar senha':'Mostrar senha');
- button.title=visible?'Ocultar senha':'Mostrar senha';
-};
+(function(){
+ function togglePassword(button){
+  const id=button.getAttribute('data-iu-password-target');
+  const field=id&&document.getElementById(id);
+  if(!field)return;
+  const show=field.type==='password';
+  field.type=show?'text':'password';
+  button.setAttribute('aria-pressed',String(show));
+  button.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');
+  button.title=show?'Ocultar senha':'Mostrar senha';
+  button.innerHTML=show
+   ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.4 0 2.7-.3 3.8-.8"/></svg>'
+   : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+ }
+ document.addEventListener('click',function(event){
+  const button=event.target.closest('.iu-password-toggle[data-iu-password-target]');
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  togglePassword(button);
+ },true);
+ window.toggleAuthPassword=function(id,button){
+  if(button){button.setAttribute('data-iu-password-target',id);togglePassword(button);}
+ };
+})();
 </script>
 
 <style id="iu-header-neutral-buttons">
