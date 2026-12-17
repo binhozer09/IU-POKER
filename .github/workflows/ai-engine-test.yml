@@ -1,0 +1,33 @@
+name: Experimental OpenSpiel AI tests
+
+on:
+  push:
+    branches:
+      - experimento/open-spiel-poker-ai
+    paths:
+      - "ai-engine/**"
+      - ".github/workflows/ai-engine-test.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ai-engine/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OpenSpiel
+        run: python -m pip install -r ai-engine/requirements.txt
+      - name: Verify Python syntax
+        run: python -m compileall -q ai-engine
+      - name: Run engine tests
+        working-directory: ai-engine
+        run: python -m unittest -v
+      - name: Verify OpenSpiel Hold'em rules for 3 and 6 seats
+        working-directory: ai-engine
+        run: python -c "from engine import verify_openspiel; print(verify_openspiel())"
