@@ -461,7 +461,7 @@
     refreshIdentity();
     $('iu-deposit-amount')?.focus();
   }
-  async function refreshWallet(user) {
+  async function refreshWallet(user, notify = true) {
     const requestedUserId = String(user?.id || '');
     const accessToken = session?.access_token;
     try {
@@ -477,7 +477,7 @@
       if (wallet) wallet.textContent = 'Saldo: ' + balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       const headerBalance = document.getElementById('iu-real-balance');
       if (headerBalance) headerBalance.textContent = balance.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
+      if (notify) document.dispatchEvent(new Event('iuPokerAccountAuthenticated'));
       if (typeof window.updateAccountHeader === 'function') window.updateAccountHeader();
     } catch (error) {
       const detail = error && error.message ? error.message : 'Falha ao consultar a carteira.';
@@ -664,7 +664,17 @@
     openDepositForm,
     login: signIn,
     signup: signUp,
-    refresh: refreshUI
+    refresh: refreshUI,
+    refreshBalance: async () => {
+      const user = await currentUser();
+      if (!user?.id) throw new Error('Entre novamente para atualizar sua carteira.');
+      await refreshWallet(user, false);
+      const balance = window.iuPokerWalletBalance;
+      if (window.iuPokerWalletUserId !== String(user.id) || typeof balance !== 'number' || !Number.isFinite(balance) || balance < 0) {
+        throw new Error('Não foi possível confirmar o saldo atualizado da carteira real.');
+      }
+      return balance;
+    }
   };
   document.addEventListener('click', (event) => {
     const button = event.target && event.target.closest ? event.target.closest('#iu-auth-login, #iu-auth-signup') : null;
