@@ -3213,7 +3213,7 @@ async function iuPokerServerRequest(action,payload={}){
  if(!response.ok||!data.success)throw new Error(data.error||'Falha na partida segura.');
  return data;
 }
-let iuPokerRealMatchId=null,iuPokerServerBusy=false,iuPokerDemoMatchId=null;const iuPokerDemoPaidMatches=new Set();
+let iuPokerRealMatchId=null,iuPokerServerBusy=false,iuPokerDemoMatchId=null,iuPokerLastHandResult=null;const iuPokerDemoPaidMatches=new Set();
 try{iuPokerDemoMatchId=localStorage.getItem('iuPokerActiveDemoMatchId')||null}catch(e){}
 const IU_POKER_MATCH_KEY='iuPokerActiveRealMatchId';
 const iuPokerSettlementStarted=new Set();
@@ -3250,7 +3250,7 @@ function iuPokerApplyServerState(state){
  N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize_amount??state.prize??0);
  iuPokerActiveTableConfig={match_id:String(state.match_id||'real-'+Date.now()),table_size:N,prize_amount:Number(prize),buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),account_mode:'real'};
  updatePrizeDisplay();
- G=state.G;S=state.S;bal=readRealBalance();
+ G=state.G;S=state.S;iuPokerLastHandResult=state.last_hand_result||null;bal=readRealBalance();
  if(S){S.rt=null;S.msg=()=>{const r=S.result;if(!r)return '';const rank=r.hand_rank>=0?' · '+(T[L].hn[r.hand_rank]||''):'';return (r.winner_seats||[]).map(i=>i===0?T[L].you:NM[i]).join(' & ')+' '+T[L].won+' '+(r.total||0)+rank;};}
  show('game');
  updatePrizeDisplay();
@@ -3561,7 +3561,7 @@ const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
 function startTour(){
  const prizeFromWheel=Number(prize);
  if(!Number.isFinite(prizeFromWheel)||prizeFromWheel<=0){alert('A roleta ainda não confirmou o prêmio. Gire novamente antes de iniciar a mesa.');return}
- iuPokerDemoMatchId='demo-'+Date.now();try{localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
+ iuPokerDemoMatchId='demo-'+Date.now();iuPokerLastHandResult=null;try{localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
  G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};
  iuPokerActiveTableConfig={match_id:iuPokerDemoMatchId,table_size:N,prize_amount:prizeFromWheel,buy_in:Number(buy)||1,account_mode:accountMode};
  show('game');newHand();
@@ -3806,7 +3806,7 @@ function renderOld(){
  P.forEach((p,i)=>{
   const seat=old$('seat-'+i);if(!seat)return;
   seat.classList.remove('seat-'+i);seat.classList.add(seatPos[i]);
-  const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!(S.over&&S.ws&&S.ws.includes(i));
+  const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!((S.over&&S.ws&&S.ws.includes(i))||(!S.over&&iuPokerLastHandResult?.winner_seats?.includes(i)));
   if(fd||out)seat.classList.add('folded');
   if(fd)PokerTableUI.showPlayerAction(i,'DESISTIU','fold',0,0);
   else if(S.lastAction&&S.lastAction[i]){const action=S.lastAction[i];PokerTableUI.showPlayerAction(i,action.text,action.type,0,0)}
