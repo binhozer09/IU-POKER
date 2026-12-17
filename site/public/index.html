@@ -3835,7 +3835,7 @@ function renderOld(){
  });
  const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
  PokerTableUI.setDealer(dealerVisual);
- const presets=my?o.list.map((x,i)=>'<button type="button" class="preset-btn" data-preset-index="'+i+'"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join(''):'';
+ const presets=my?o.list.map((x,i)=>'<button type="button" class="preset-btn" onclick="go(\'r\','+i+')" data-preset-index="'+i+'"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join(''):'';
  const presetsBox=old$('betPresets');
  presetsBox.innerHTML=presets;
  const waitingForOther=Number(S.turn)>0&&!S.over;
@@ -3863,11 +3863,7 @@ document.addEventListener('click',event=>{
  if(!button||button.disabled)return;
  event.preventDefault();
  event.stopPropagation();
- if(button.hasAttribute('data-preset-index')){
-  const index=Number(button.dataset.presetIndex);
-  if(Number.isInteger(index))go('r',index);
-  return;
- }
+ if(button.hasAttribute('data-preset-index'))return; // Presets executam diretamente go() pelo onclick.
  switch(button.dataset.iuAction){
   case 'fold':
    if(S&&Number(S.turn)!==0&&!S.over)iuPokerQueuePreAction('fold');
