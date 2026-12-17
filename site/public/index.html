@@ -3749,7 +3749,7 @@ function opts(){
  return{b,list:targets.map(([l,t])=>{const to=Math.min(b.maxTo,Math.max(b.minTo,Math.round(Number(t))));return{l,to,all:to>=b.maxTo}})};
 }
 function go(t,i){
- if(!S||S.turn!==0||S.over)return;
+ if(!S||Number(S.turn)!==0||S.over)return;
  if(t==='f'){goF();return}
  if(t==='c'){goC();return}
  const o=opts(),index=Number(i);
@@ -3761,9 +3761,9 @@ const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩�
 const fmtc=n=>n.toLocaleString('de-DE');
 function fit(){const w=innerWidth,h=innerHeight,p=h>w,s=Math.min((p?h:w)/1280,(p?w:h)/720),st=$('stage');st.style.transform=p?`translate(${(w+720*s)/2}px,${(h-1280*s)/2}px) rotate(90deg) scale(${s})`:`translate(${(w-1280*s)/2}px,${(h-720*s)/2}px) scale(${s})`}
 addEventListener('resize',()=>{if(cur=='game')fit()});
-function goF(){if(S.turn!=0||S.over)return;act(0,'f')}
-function goC(){if(S.turn!=0||S.over)return;act(0,'c')}
-function goR(){if(S.turn!=0||S.over)return;const b=bounds(0);if(!b.can)return;act(0,'r',S.rt==null?b.minTo:S.rt)}
+function goF(){if(!S||Number(S.turn)!==0||S.over)return;act(0,'f')}
+function goC(){if(!S||Number(S.turn)!==0||S.over)return;act(0,'c')}
+function goR(){if(!S||Number(S.turn)!==0||S.over)return;const b=bounds(0);if(!b.can)return;act(0,'r',S.rt==null?b.minTo:S.rt)}
 function pre(i){if(S.turn!=0||S.over)return;const b=bounds(0),c=S.cur-S.bet[0];S.rt=[b.minTo,3*S.bb,S.cur+sumTot()+c,b.maxTo][i];render()}
 function say(){const e=document.createElement('div');e.className='bub';e.textContent=['GG!','Boa!','Nice hand!','Vamos!'][Math.random()*4|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
 function react(){const e=document.createElement('div');e.className='bub';e.style.fontSize='48px';e.textContent=['😂','👍','🔥','😮','😎'][Math.random()*5|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
@@ -3786,7 +3786,7 @@ function renderOld(){
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
  if(G?.st)G.st=G.st.map(cap500);
  if(S?.st)S.st=S.st.map(cap500);
- const t=T[L],P=N==3?P3:P6,my=S.turn==0&&!S.over,call=S.cur-S.bet[0],o=opts();
+ const t=T[L],P=N==3?P3:P6,my=Number(S.turn)===0&&!S.over,call=S.cur-S.bet[0],o=opts();
  document.querySelectorAll('#game [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
  const suit=['♠','♥','♦','♣'];
@@ -3823,7 +3823,7 @@ function renderOld(){
  PokerTableUI.setDealer(dealerVisual);
  const presets=S.over?'':o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\'r\','+i+')"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join('');
  old$('betPresets').innerHTML=presets;
- const waitingForOther=S.turn>0&&!S.over;
+ const waitingForOther=Number(S.turn)>0&&!S.over;
  const heroActions=old$('heroActions');
  if(heroActions)heroActions.classList.toggle('pre-action-mode',waitingForOther);
  const foldBtn=old$('btnFold'),callBtn=old$('btnCall'),raiseBtn=old$('btnRaise');
@@ -3835,7 +3835,7 @@ function renderOld(){
  raiseBtn.disabled=S.over||!(my&&o.b.can);
  foldBtn.onclick=()=>my?goF():iuPokerQueuePreAction('fold');
  callBtn.onclick=()=>my?goC():iuPokerQueuePreAction('check');
- raiseBtn.onclick=()=>go('r',5);
+ raiseBtn.onclick=()=>goR();
  [foldBtn,callBtn,raiseBtn].forEach(b=>b.classList.remove('preselected'));
  if(waitingForOther&&iuPokerPendingPreAction==='fold')foldBtn.classList.add('preselected');
  if(waitingForOther&&iuPokerPendingPreAction==='check')callBtn.classList.add('preselected');
