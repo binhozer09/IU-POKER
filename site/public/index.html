@@ -2228,9 +2228,9 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div class="hero-actions" id="heroActions">
      <div class="bet-presets" id="betPresets"></div>
      <div class="main-action-btns">
-      <button class="act-btn fold" id="btnFold" onclick="go('f')">Desistir</button>
-      <button class="act-btn call" id="btnCall" onclick="go('c')">Passar / Call</button>
-      <button class="act-btn raise" id="btnRaise" onclick="go('r',0)">Apostar</button>
+      <button type="button" class="act-btn fold" id="btnFold" data-iu-action="fold">Desistir</button>
+      <button type="button" class="act-btn call" id="btnCall" data-iu-action="call">Passar / Call</button>
+      <button type="button" class="act-btn raise" id="btnRaise" data-iu-action="raise">Apostar</button>
      </div>
     </div>
     <div id="game-toast">Sua vez de jogar</div>
@@ -3838,9 +3838,6 @@ function renderOld(){
  const presets=my?o.list.map((x,i)=>'<button type="button" class="preset-btn" data-preset-index="'+i+'"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join(''):'';
  const presetsBox=old$('betPresets');
  presetsBox.innerHTML=presets;
- presetsBox.querySelectorAll('.preset-btn').forEach(button=>{
-  button.onclick=event=>{event.preventDefault();event.stopPropagation();go('r',Number(button.dataset.presetIndex))};
- });
  const waitingForOther=Number(S.turn)>0&&!S.over;
  const heroActions=old$('heroActions');
  if(heroActions){heroActions.classList.toggle('visible',my||waitingForOther);heroActions.classList.toggle('pre-action-mode',waitingForOther);}
@@ -3851,9 +3848,7 @@ function renderOld(){
  foldBtn.disabled=!(my||waitingForOther);
  callBtn.disabled=my?false:!(waitingForOther&&call===0);
  raiseBtn.disabled=!my||!o.b.can;
- foldBtn.onclick=my?goF:()=>iuPokerQueuePreAction('fold');
- callBtn.onclick=my?goC:()=>iuPokerQueuePreAction('check');
- raiseBtn.onclick=event=>{event?.preventDefault();event?.stopPropagation();goR()};
+ // Os três botões principais são acionados pelo listener delegado único abaixo.
  foldBtn.classList.toggle('preselected',!my&&iuPokerPendingPreAction==='fold');
  callBtn.classList.toggle('preselected',!my&&iuPokerPendingPreAction==='check');
  [foldBtn,callBtn,raiseBtn].forEach(b=>{b.style.opacity=my||waitingForOther?'1':'.45'});
@@ -3861,6 +3856,33 @@ function renderOld(){
  if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?(iuPokerPendingPreAction==='fold'?'Desistir pré-selecionado — aguardando sua vez':iuPokerPendingPreAction==='check'?'Passar pré-selecionado — aguardando sua vez':'Aguardando ação dos jogadores'):'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
  syncTimebank();
 }
+// Acionamento delegado: funciona também nos botões de porcentagem recriados a cada render.
+document.addEventListener('click',event=>{
+ const target=event.target instanceof Element?event.target:null;
+ const button=target?.closest('#game button[data-iu-action], #game button[data-preset-index]');
+ if(!button||button.disabled)return;
+ event.preventDefault();
+ event.stopPropagation();
+ if(button.hasAttribute('data-preset-index')){
+  const index=Number(button.dataset.presetIndex);
+  if(Number.isInteger(index))go('r',index);
+  return;
+ }
+ switch(button.dataset.iuAction){
+  case 'fold':
+   if(S&&Number(S.turn)!==0&&!S.over)iuPokerQueuePreAction('fold');
+   else goF();
+   break;
+  case 'call':
+   if(S&&Number(S.turn)!==0&&!S.over)iuPokerQueuePreAction('check');
+   else goC();
+   break;
+  case 'raise':
+   goR();
+   break;
+ }
+},true);
+
 renderProfile();
 updateAccountHeader();
 lobby();
