@@ -35,12 +35,14 @@ def verify_openspiel() -> dict[str, Any]:
     verified = {}
     for seats in (3, 6):
         stacks = " ".join(["500"] * seats)
+        # Seat 0 is the button; seats 1 and 2 are the small and big blinds.
+        blinds = " ".join(["0", "1", "2"] + ["0"] * (seats - 3))
         game_spec = (
             "universal_poker("
             "betting=nolimit,"
             f"numPlayers={seats},"
             "numRounds=4,"
-            "blind=1 2,"
+            f"blind={blinds},"
             "firstPlayer=1 1 1 1,"
             "numSuits=4,"
             "numRanks=13,"
