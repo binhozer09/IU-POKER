@@ -2754,7 +2754,10 @@ function syncTimebank(){
  if(!fill){tbSeat=-2;tbStage=-2;tbFill=null;return}
  if(seat===tbSeat&&stage===tbStage&&fill===tbFill)return;
  tbSeat=seat;tbStage=stage;tbFill=fill;
- const duration=stage===0?10000:15000;
+ // O relógio de decisão é exclusivo do jogador humano. A IA não pode ser
+ // marcada como desistente enquanto aguarda cálculo ou resposta da API.
+ if(seat!==0){fill.style.width='100%';fill.classList.remove('warning','danger');return}
+ const duration=25000;
  tbStart=performance.now();
  fill.style.width='100%';fill.classList.remove('warning','danger');
  const tick=now=>{
@@ -3650,7 +3653,7 @@ function finish(w){
  }
  if(end)end.style.display='flex';
 }
-const BOT_THINK_DELAYS=[8000,10000,15000];
+const BOT_THINK_DELAYS=[1000,1800,2600];
 let botActionTimer=null,botTurnToken=0;
 function next(){
  if(botActionTimer!==null){clearTimeout(botActionTimer);botActionTimer=null}
@@ -3695,7 +3698,7 @@ async function bot(){
  const token=await window.IUPokerAuth?.getAccessToken?.();
  if(token){
   try{
-   const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({
+   const response=await fetch('/api/ai',{method:'POST',signal:AbortSignal.timeout(7000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({
     table_size:n,hole_cards:S.h[i].map(cardCode),board_cards:S.board.map(cardCode),
     active_opponents:S.fold.filter((f,k)=>!f&&k!==i).length,simulations:700,
     pot,to_call:call,stack:S.st[i],current_bet:S.cur,min_raise_to:b.minTo,
