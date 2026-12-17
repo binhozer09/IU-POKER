@@ -27,6 +27,8 @@ jobs:
         run: |
           python -m compileall -q ai-engine site/public/api
           cmp ai-engine/engine.py site/public/api/engine.py
+      - name: Check IU POKER frontend JavaScript syntax
+        run: python ai-engine/check_frontend_syntax.py
       - name: Run engine tests
         working-directory: ai-engine
         run: python -m unittest -v
