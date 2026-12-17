@@ -3399,7 +3399,40 @@ function lobbyMainAction(){if(accountMode==='real'){startSelected();return}start
 function setMode(m){mode=m;selectedMode=m;lobby()}
 function lobbyInfo(kind,el){
  if(el){document.querySelectorAll('.lobby-tab').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
- const msgs={prize:'A premiação é definida pela roleta antes de cada partida. Os multiplicadores aparecem no giro.',gold:'Desafio de Ouro Diário: esta área ainda não está conectada ao jogo.',about:'Spin & Gold: torneio rápido de poker em que o prêmio é definido por um multiplicador antes da partida.',insurance:'Esta versão oferece somente partidas em conta demo. O modo com dinheiro real permanece bloqueado até a carteira e a autorização das partidas serem validadas no servidor.'};
+ if(kind==='insurance'){
+  const info={
+   pt:[
+    'IU POKER — COMO O JOGO FUNCIONA',
+    'CAIXAS E ENTRADA: no modo REAL, escolha uma caixa pelo valor de entrada: R$ 1, R$ 3, R$ 5, R$ 10, R$ 20, R$ 50, R$ 100, R$ 250 ou R$ 500. Cada valor tem mesa 3 MAX (3 participantes) e 6 MAX (6 participantes). Ao confirmar o início, a entrada escolhida é debitada da carteira. Se escolher JOGAR NOVAMENTE, uma nova entrada é cobrada.',
+    'MODO APRENDER: escolha a mesa de 3 ou 6 participantes. A entrada é de 500 fichas demo e os prêmios são pagos em fichas de demonstração, sem valor em dinheiro.',
+    'ROLETA: antes de cada partida, a roleta gira automaticamente e define o prêmio daquela partida. No REAL, ela pode sortear 1x, 2x, 3x ou 4x o valor da entrada; existe também um prêmio especial de até 10.000x. No APRENDER, os resultados são 500, 1.000, 2.000, 3.000, 6.000 ou 10.000 fichas.',
+    'DURANTE A PARTIDA: todos começam com 500 fichas na mesa e jogam Texas Hold’em. As fichas são usadas nas apostas e decisões de cada rodada. O prêmio da roleta é o prêmio do torneio — não é o total de fichas do pote.',
+    'COMO RECEBER: no REAL, o 1º colocado recebe o prêmio definido pela roleta, após a confirmação do resultado pelo servidor. Na mesa 6 MAX, o 2º colocado pode receber o cashback da entrada conforme a liquidação confirmada pelo servidor. No APRENDER, o vencedor confirma o resultado para receber as fichas demo no saldo de aprendizado.',
+    'Importante: confira o valor da caixa e o prêmio mostrado pela roleta antes de jogar. Cada nova partida tem uma nova entrada e um novo giro.'
+   ],
+   en:[
+    'IU POKER — HOW THE GAME WORKS',
+    'BOXES AND ENTRY: in REAL mode, choose an entry box: R$1, R$3, R$5, R$10, R$20, R$50, R$100, R$250 or R$500. Each amount offers a 3 MAX table (3 players) or 6 MAX table (6 players). The selected entry is deducted from your wallet when you confirm the game. Choosing PLAY AGAIN charges a new entry.',
+    'LEARN MODE: choose a 3-player or 6-player table. The entry is 500 demo chips and prizes are paid in demo chips, with no cash value.',
+    'WHEEL: before each game, the wheel spins automatically and sets that game’s prize. In REAL mode, it can land on 1x, 2x, 3x or 4x the entry amount; a special prize of up to 10,000x is also available. In LEARN mode, results are 500, 1,000, 2,000, 3,000, 6,000 or 10,000 demo chips.',
+    'DURING THE GAME: every player starts with 500 table chips and plays Texas Hold’em. Chips are used for bets and decisions in each round. The wheel prize is the tournament prize — it is not the total number of chips in the pot.',
+    'HOW PRIZES ARE PAID: in REAL mode, 1st place receives the prize set by the wheel after the server confirms the result. In a 6 MAX table, 2nd place may receive entry cashback according to the settlement confirmed by the server. In LEARN mode, the winner confirms the result to receive demo chips in the learning balance.',
+    'Important: check the entry amount and the prize shown by the wheel before playing. Every new game has a new entry fee and a new wheel spin.'
+   ],
+   es:[
+    'IU POKER — CÓMO FUNCIONA EL JUEGO',
+    'CAJAS Y ENTRADA: en modo REAL, elige una caja de entrada: R$1, R$3, R$5, R$10, R$20, R$50, R$100, R$250 o R$500. Cada importe tiene mesa 3 MAX (3 jugadores) y 6 MAX (6 jugadores). La entrada elegida se descuenta de tu billetera al confirmar el inicio. Si eliges VOLVER A JUGAR, se cobra una nueva entrada.',
+    'MODO APRENDER: elige una mesa de 3 o 6 jugadores. La entrada es de 500 fichas demo y los premios se pagan en fichas de demostración, sin valor monetario.',
+    'RULETA: antes de cada partida, la ruleta gira automáticamente y define el premio. En modo REAL puede salir 1x, 2x, 3x o 4x el valor de la entrada; también existe un premio especial de hasta 10.000x. En modo APRENDER, los resultados son 500, 1.000, 2.000, 3.000, 6.000 o 10.000 fichas demo.',
+    'DURANTE LA PARTIDA: todos empiezan con 500 fichas en la mesa y juegan Texas Hold’em. Las fichas se utilizan en las apuestas y decisiones de cada ronda. El premio de la ruleta es el premio del torneo, no el total de fichas del bote.',
+    'CÓMO SE RECIBEN LOS PREMIOS: en modo REAL, el 1.er puesto recibe el premio definido por la ruleta después de que el servidor confirme el resultado. En una mesa 6 MAX, el 2.º puesto puede recibir el reembolso de la entrada según la liquidación confirmada por el servidor. En modo APRENDER, el ganador confirma el resultado para recibir fichas demo en el saldo de aprendizaje.',
+    'Importante: comprueba el importe de la caja y el premio que muestra la ruleta antes de jugar. Cada nueva partida tiene una nueva entrada y un nuevo giro.'
+   ]
+  };
+  alert((info[L]||info.pt).join('\\n\\n'));
+  return;
+ }
+ const msgs={prize:'A premiação é definida pela roleta antes de cada partida. Os multiplicadores aparecem no giro.',gold:'Desafio de Ouro Diário: esta área ainda não está conectada ao jogo.',about:'Spin & Gold: torneio rápido de poker em que o prêmio é definido por um multiplicador antes da partida.'};
  if(kind!=='game')alert(msgs[kind]||'Informações do IU POKER.');
 }
 function buildWheel(){
