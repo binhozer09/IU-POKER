@@ -3536,6 +3536,11 @@ function newHand(){
  G.st.forEach((stack,i)=>{if(stack<=0)return;const ante=Math.min(20,stack);S.st[i]-=ante;S.tot[i]+=ante});
  const s=al.length==2?G.btn:nxt(G.btn,j=>G.st[j]>0),b=nxt(s,j=>G.st[j]>0);
  post(s,sb);post(b,bb);S.cur=Math.max(S.bet[s],S.bet[b]);
+ G.st=[...S.st];
+ const playersAbleToAct=S.st.filter(stack=>stack>0).length;
+ // Se os blinds/antes deixarem todos menos um jogador sem fichas para agir,
+ // não existe nova decisão possível: distribui automaticamente o restante da mesa.
+ if(playersAbleToAct<=1){S.turn=-1;render();setTimeout(run,900);return}
  S.turn=nxt(b,canAct);render();next();
 }
 function post(i,a){a=Math.min(a,S.st[i]);S.st[i]-=a;S.bet[i]+=a;S.tot[i]+=a}
