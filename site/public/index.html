@@ -3350,11 +3350,15 @@ async function iuPokerSendMove(kind,to){
   try{localStorage.removeItem(key)}catch(e){}
   iuPokerApplyServerState(result.state);
  }catch(e){
-  if(String(e.message||'').includes('CONFLICT')){
+  const message=String(e.message||'');
+  if(message.includes('CONFLICT')){
    const latest=await iuPokerServerRequest('state',{match_id:matchId}).catch(()=>null);
    if(latest?.state){try{localStorage.removeItem(key)}catch(e){}iuPokerApplyServerState(latest.state);return}
   }
-  alert(e.message||'Não foi possível enviar sua jogada. Repita a mesma ação para tentar novamente.');
+  if(!/Failed to fetch|NetworkError|MATCH_STATE_UNAVAILABLE|timeout/i.test(message)){
+   try{localStorage.removeItem(key)}catch(e){}
+  }
+  alert(message||'Não foi possível enviar sua jogada. Repita a mesma ação para tentar novamente.');
  }finally{iuPokerServerBusy=false;}
 }
 function selectLevel(b,m){
