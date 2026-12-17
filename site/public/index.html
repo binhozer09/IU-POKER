@@ -2225,7 +2225,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
    </div>
    <div class="bottom-controls">
     <div class="wait-blinds-box" id="waitBlindsBox"><span class="check-icon">✓</span><span id="waitBlindsText">Aguarde os Blinds</span></div>
-    <div class="hero-actions visible" id="heroActions">
+    <div class="hero-actions" id="heroActions">
      <div class="bet-presets" id="betPresets"></div>
      <div class="main-action-btns">
       <button class="act-btn fold" id="btnFold" onclick="go('f')">Desistir</button>
@@ -2435,7 +2435,7 @@ body.iu-modal-open{overflow:hidden!important}
        * { id: 3, name: "Jogador", stack: 10000, vpip: 24, flag: "🇧🇷", avatar: "🧝‍♀️", status: "active", cards: ["A♠", "K♦"], showCards: true }
        */
       function renderPlayers(playersList) {
-        playersList = (Array.isArray(playersList) ? playersList : []).map(p => ({...p, stack: Math.max(0, Math.min(500, Math.floor(Number(p.stack) || 0)))}));
+        playersList = (Array.isArray(playersList) ? playersList : []).map(p => ({...p, stack: Math.max(0, Math.floor(Number(p.stack) || 0))}));
         const container = document.getElementById("seatsContainer");
         container.innerHTML = "";
 
@@ -2493,7 +2493,7 @@ body.iu-modal-open{overflow:hidden!important}
       }
 
       function updateStack(seatId, newStack) {
-        newStack = Math.max(0, Math.min(500, Math.floor(Number(newStack) || 0)));
+        newStack = Math.max(0, Math.floor(Number(newStack) || 0));
         const el = document.getElementById(`stack-${seatId}`);
         if (el) el.textContent = formatNumber(newStack);
       }
@@ -3244,9 +3244,9 @@ function updatePrizeDisplay(){
 function iuPokerApplyServerState(state){
  if(!state)return;
  const realScreen=$('gameOld');if(realScreen)realScreen.classList.add('iu-real-server-mode');
- const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
- if(state.G?.st)state.G.st=state.G.st.map(cap500);
- if(state.S?.st)state.S.st=state.S.st.map(cap500);
+ const validStack=v=>Math.max(0,Math.floor(Number(v)||0));
+ if(state.G?.st)state.G.st=state.G.st.map(validStack);
+ if(state.S?.st)state.S.st=state.S.st.map(validStack);
  N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize_amount??state.prize??0);
  iuPokerActiveTableConfig={match_id:String(state.match_id||'real-'+Date.now()),table_size:N,prize_amount:Number(prize),buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),account_mode:'real'};
  updatePrizeDisplay();
@@ -3569,7 +3569,7 @@ function startTour(){
 }
 function newHand(){
  iuPokerPendingPreAction=null;
- if(G?.st)G.st=G.st.map(v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0))));
+ if(G?.st)G.st=G.st.map(v=>Math.max(0,Math.floor(Number(v)||0)));
  resetTimebank();
  const al=G.st.map((s,i)=>s>0?i:-1).filter(i=>i>=0);
  if(G.st[0]<=0)return finish(false);
@@ -3626,7 +3626,7 @@ function showdown(){
   let el=live.filter(k=>S.tot[k]>=l);if(!el.length)el=live;
   const m=Math.max(...el.map(k=>sc[k]||0)),w=el.filter(k=>(sc[k]||0)==m),sh=Math.floor(pot/w.length);
   w.forEach((k,j)=>won[k]+=sh+(j==0?pot-sh*w.length:0))});
- won.forEach((x,k)=>S.st[k]=Math.min(500,S.st[k]+x));G.st=[...S.st];
+ won.forEach((x,k)=>S.st[k]=Math.max(0,Math.floor(Number(S.st[k])||0))+x);G.st=[...S.st];
  const ws=won.map((x,k)=>x>0?k:-1).filter(k=>k>=0),tt=won.reduce((a,b)=>a+b,0),hn=live.length>1?catOf(Math.max(...ws.map(k=>sc[k]||0))):-1;
  S.msg=()=>ws.map(k=>k?NM[k]:T[L].you).join(' & ')+' '+T[L].won+' '+tt+(hn>=0?' · '+T[L].hn[hn]:'');
  S.bet=S.bet.map(()=>0);S.ws=ws;S.eq=null;
@@ -3783,9 +3783,9 @@ function iuPokerQueuePreAction(kind){
 function render(){return renderOld();}
 function renderOld(){
  updatePrizeDisplay();
- const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
- if(G?.st)G.st=G.st.map(cap500);
- if(S?.st)S.st=S.st.map(cap500);
+ const validStack=v=>Math.max(0,Math.floor(Number(v)||0));
+ if(G?.st)G.st=G.st.map(validStack);
+ if(S?.st)S.st=S.st.map(validStack);
  const t=T[L],P=N==3?P3:P6,my=Number(S.turn)===0&&!S.over,call=S.cur-S.bet[0],o=opts();
  document.querySelectorAll('#game [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
@@ -3821,27 +3821,22 @@ function renderOld(){
  });
  const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
  PokerTableUI.setDealer(dealerVisual);
- const presets=S.over?'':o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\'r\','+i+')"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join('');
+ const presets=my?o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\\'r\\','+i+')"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join(''):'';
  old$('betPresets').innerHTML=presets;
  const waitingForOther=Number(S.turn)>0&&!S.over;
  const heroActions=old$('heroActions');
- if(heroActions)heroActions.classList.toggle('pre-action-mode',waitingForOther);
+ if(heroActions){heroActions.classList.toggle('visible',my);heroActions.classList.remove('pre-action-mode');}
  const foldBtn=old$('btnFold'),callBtn=old$('btnCall'),raiseBtn=old$('btnRaise');
  foldBtn.textContent=t.fold;
  callBtn.textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):'Passar';
  raiseBtn.textContent=t.raise||'Apostar';
- foldBtn.disabled=S.over||!(my||waitingForOther);
- callBtn.disabled=S.over||!(my||(waitingForOther&&call<=0));
- raiseBtn.disabled=S.over||!(my&&o.b.can);
- foldBtn.onclick=()=>my?goF():iuPokerQueuePreAction('fold');
- callBtn.onclick=()=>my?goC():iuPokerQueuePreAction('check');
- raiseBtn.onclick=()=>goR();
- [foldBtn,callBtn,raiseBtn].forEach(b=>b.classList.remove('preselected'));
- if(waitingForOther&&iuPokerPendingPreAction==='fold')foldBtn.classList.add('preselected');
- if(waitingForOther&&iuPokerPendingPreAction==='check')callBtn.classList.add('preselected');
- foldBtn.style.opacity=waitingForOther||my?'1':'.45';
- callBtn.style.opacity=waitingForOther&&call>0?'.45':waitingForOther||my?'1':'.45';
- raiseBtn.style.opacity=my&&o.b.can?'1':'.45';
+ foldBtn.disabled=!my;
+ callBtn.disabled=!my;
+ raiseBtn.disabled=!my||!o.b.can;
+ foldBtn.onclick=goF;
+ callBtn.onclick=goC;
+ raiseBtn.onclick=goR;
+ [foldBtn,callBtn,raiseBtn].forEach(b=>{b.classList.remove('preselected');b.style.opacity=my?'1':'.45'});
  const gameToast=old$('game-toast');
  if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?'Aguardando ação dos jogadores':'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
  if(my&&iuPokerPendingPreAction){
