@@ -2375,7 +2375,7 @@ body.iu-modal-open{overflow:hidden!important}
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./auth.js?v=20261216-i18n-2"></script>
+<script src="./auth.js?v=20261217-ai-token-fix-1"></script>
 <script>
 
     /**
@@ -3710,7 +3710,9 @@ async function bot(){
      if(decision.action==='check_call'){act(i,'c');return}
     }
    }
-  }catch(_){}
+  }catch(error){console.warn('[IU POKER AI] API indisponível; usando estratégia reserva:',error?.message||error)}
+ }else{
+  console.warn('[IU POKER AI] Sessão não autenticada; usando estratégia reserva. Entre na conta para ativar o motor de IA.');
  }
  if(S!==state||S.over||S.turn!==i)return;
  const eq=botEquity(i),p=[{tight:.04,agg:.55,bluff:.025},{tight:0,agg:.72,bluff:.055},{tight:-.035,agg:.82,bluff:.085},{tight:.025,agg:.62,bluff:.035},{tight:-.015,agg:.76,bluff:.065}][(i-1)%5];
