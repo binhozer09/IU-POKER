@@ -2228,9 +2228,9 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div class="hero-actions visible" id="heroActions">
      <div class="bet-presets" id="betPresets"></div>
      <div class="main-action-btns">
-      <button class="act-btn fold" id="btnFold" onclick="go('f')">Desistir</button>
-      <button class="act-btn call" id="btnCall" onclick="go('c')">Passar / Call</button>
-      <button class="act-btn raise" id="btnRaise" onclick="go('r',0)">Apostar</button>
+      <button class="act-btn fold" id="btnFold" onclick="window.iuPokerGoAction('f')">Desistir</button>
+      <button class="act-btn call" id="btnCall" onclick="window.iuPokerGoAction('c')">Passar / Call</button>
+      <button class="act-btn raise" id="btnRaise" onclick="window.iuPokerGoAction('r',0)">Apostar</button>
      </div>
     </div>
     <div id="game-toast">Sua vez de jogar</div>
@@ -3748,7 +3748,7 @@ function opts(){
  const targets=[['All-in',b.maxTo],['100%',apostaAtual+potAfterCall],['75%',apostaAtual+Math.round(potAfterCall*.75)],['50%',apostaAtual+Math.round(potAfterCall*.5)],['33%',apostaAtual+Math.round(potAfterCall*.33)],['20%',apostaAtual+Math.round(potAfterCall*.20)]];
  return{b,list:targets.map(([l,t])=>{const to=Math.min(b.maxTo,Math.max(b.minTo,Math.round(Number(t))));return{l,to,all:to>=b.maxTo}})};
 }
-function go(t,i){
+window.iuPokerGoAction=function(t,i){
  if(S.turn!=0||S.over)return;
  const call=S.cur-S.bet[0];
  if(t=='f')act(0,call>0?'f':'c');else if(t=='c')act(0,'c');
@@ -3818,7 +3818,7 @@ function renderOld(){
  });
  const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
  PokerTableUI.setDealer(dealerVisual);
- const presets=S.over?'':o.list.map((x,i)=>'<button class="preset-btn" onclick="go(\'r\','+i+')"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join('');
+ const presets=S.over?'':o.list.map((x,i)=>'<button type="button" class="preset-btn" onclick="window.iuPokerGoAction(\'r\','+i+')"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join('');
  old$('betPresets').innerHTML=presets;
  const waitingForOther=S.turn>0&&!S.over;
  const heroActions=old$('heroActions');
