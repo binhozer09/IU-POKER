@@ -1690,6 +1690,27 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     }#gameOld .action-overlay.call{ background: var(--action-red); }#gameOld .action-overlay.bet{ background: var(--action-red); }#gameOld .action-overlay.check{ background: var(--action-green); }#gameOld .action-overlay.fold{ background: #2952a3; }#gameOld .action-overlay.blind{ background: var(--action-orange); }#gameOld .action-overlay.sitout{ background: var(--action-gray); }@keyframes fadeAction{
       from { opacity: 0; transform: scale(0.95); }
       to { opacity: 1; transform: scale(1); }
+    }#gameOld .player-action-line{
+      display:none;
+      min-height:14px;
+      padding:1px 3px 2px;
+      text-align:center;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      font-size:8px;
+      line-height:11px;
+      font-weight:900;
+      letter-spacing:.2px;
+      color:#e8e0cc;
+      background:rgba(0,0,0,.24);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      text-transform:uppercase;
+    }#gameOld .player-action-line.fold{color:#bfdbfe}
+    #gameOld .player-action-line.check{color:#86efac}
+    #gameOld .player-action-line.call{color:#fecaca}
+    #gameOld .player-action-line.bet{color:#fde68a}
+    #gameOld .player-action-line.blind{color:#fed7aa}
     }#gameOld .plate-bottom{
       height: 19px;
       display: flex;
@@ -2474,10 +2495,11 @@ body.iu-modal-open{overflow:hidden!important}
             <div class="player-plate">
               <div class="plate-top">
                 <span class="vpip-badge ${vpipClass}">${p.vpip ?? 0}</span>
-                <span class="player-name" id="player-name-${p.id}">${isSitout ? "Sitting Out" : p.name}</span>
+                <span class="player-name" id="player-name-${p.id}">${isSitout ? "Sit Out" : p.name}</span>
                 <span class="flag-icon">${p.flag || ""}</span>
                 <div class="action-overlay" id="act-${p.id}"></div>
               </div>
+              <div class="player-action-line" id="player-action-${p.id}" aria-live="polite"></div>
               <div class="plate-bottom" id="stack-${p.id}">${formatNumber(p.stack)}</div>
               <div class="timer-bar-track">
                 <div class="timer-bar-fill" id="timer-${p.id}"></div>
@@ -2586,25 +2608,17 @@ body.iu-modal-open{overflow:hidden!important}
       }
 
       function showPlayerAction(seatId, text, type = "call", betAmount = 0, autoHideMs = 1800) {
-        // A ação ocupa o mesmo campo do nome do jogador, sem faixa sobreposta.
+        // Mantém o nome visível e mostra a ação logo abaixo, no próprio painel do jogador.
         const nameEl = document.getElementById(`player-name-${seatId}`);
+        const actionEl = document.getElementById(`player-action-${seatId}`);
         const overlayEl = document.getElementById(`act-${seatId}`);
-        if (!nameEl) return;
+        if (!nameEl || !actionEl) return;
         if (overlayEl) overlayEl.style.display = "none";
-
         const betBadge = document.getElementById(`bet-action-${seatId}`);
-        if (type === "bet") {
-          if (betBadge) {
-            betBadge.textContent = text;
-            betBadge.style.display = "flex";
-          }
-          nameEl.textContent = text;
-          nameEl.className = `player-name action-label ${type}`;
-        } else {
-          if (betBadge) betBadge.style.display = "none";
-          nameEl.textContent = text;
-          nameEl.className = `player-name action-label ${type}`;
-        }
+        if (betBadge) betBadge.style.display = "none";
+        actionEl.textContent = text;
+        actionEl.className = `player-action-line ${type}`;
+        actionEl.style.display = "block";
 
         if (betAmount > 0) {
           const betEl = document.getElementById(`bet-${seatId}`);
@@ -2614,10 +2628,7 @@ body.iu-modal-open{overflow:hidden!important}
             betEl.style.display = "flex";
           }
         }
-
-        if (type === "fold") {
-          setPlayerCards(seatId, [], false);
-        }
+        if (type === "fold") setPlayerCards(seatId, [], false);
       }
 
       function clearSeatBets() {
