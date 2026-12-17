@@ -3761,8 +3761,8 @@ const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩�
 const fmtc=n=>n.toLocaleString('de-DE');
 function fit(){const w=innerWidth,h=innerHeight,p=h>w,s=Math.min((p?h:w)/1280,(p?w:h)/720),st=$('stage');st.style.transform=p?`translate(${(w+720*s)/2}px,${(h-1280*s)/2}px) rotate(90deg) scale(${s})`:`translate(${(w-1280*s)/2}px,${(h-720*s)/2}px) scale(${s})`}
 addEventListener('resize',()=>{if(cur=='game')fit()});
-function goF(){if(!S||Number(S.turn)!==0||S.over)return;act(0,'f')}
-function goC(){if(!S||Number(S.turn)!==0||S.over)return;act(0,'c')}
+function goF(){if(!S||Number(S.turn)!==0||S.over)return;iuPokerPendingPreAction=null;act(0,'f')}
+function goC(){if(!S||Number(S.turn)!==0||S.over)return;iuPokerPendingPreAction=null;act(0,'c')}
 function goR(){if(!S||Number(S.turn)!==0||S.over)return;const b=bounds(0);if(!b.can)return;act(0,'r',S.rt==null?b.minTo:S.rt)}
 function pre(i){if(S.turn!=0||S.over)return;const b=bounds(0),c=S.cur-S.bet[0];S.rt=[b.minTo,3*S.bb,S.cur+sumTot()+c,b.maxTo][i];render()}
 function say(){const e=document.createElement('div');e.className='bub';e.textContent=['GG!','Boa!','Nice hand!','Vamos!'][Math.random()*4|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
@@ -3770,7 +3770,7 @@ function react(){const e=document.createElement('div');e.className='bub';e.style
 function lista(){const e=$('lst');e.style.display=e.style.display=='flex'?'none':'flex';e.innerHTML=G.st.map((s,i)=>`<div>${AV2[i]} ${i?NM[i]:T[L].you} — <b style='color:#ffcf3a'>${fmtc(s)}</b></div>`).join('')}
 let iuPokerPendingPreAction=null;
 function iuPokerQueuePreAction(kind){
- if(!S||S.over||S.turn<=0)return;
+ if(!S||S.over||Number(S.turn)<=0)return;
  if(kind==='check'&&S.cur>S.bet[0])return;
  // Tocar novamente na mesma pré-ação cancela; tocar na outra troca a seleção.
  iuPokerPendingPreAction=iuPokerPendingPreAction===kind?null:kind;
@@ -3787,6 +3787,7 @@ function renderOld(){
  if(G?.st)G.st=G.st.map(validStack);
  if(S?.st)S.st=S.st.map(validStack);
  const t=T[L],P=N==3?P3:P6,my=Number(S.turn)===0&&!S.over,call=S.cur-S.bet[0],o=opts();
+ if(my&&iuPokerPendingPreAction){const pending=iuPokerPendingPreAction;iuPokerPendingPreAction=null;act(0,pending==='fold'?'f':'c');return;}
  document.querySelectorAll('#game [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
  const suit=['♠','♥','♦','♣'];
@@ -3825,21 +3826,22 @@ function renderOld(){
  old$('betPresets').innerHTML=presets;
  const waitingForOther=Number(S.turn)>0&&!S.over;
  const heroActions=old$('heroActions');
- if(heroActions){heroActions.classList.toggle('visible',my);heroActions.classList.remove('pre-action-mode');}
+ if(heroActions){heroActions.classList.toggle('visible',my||waitingForOther);heroActions.classList.toggle('pre-action-mode',waitingForOther);}
  const foldBtn=old$('btnFold'),callBtn=old$('btnCall'),raiseBtn=old$('btnRaise');
  foldBtn.textContent=t.fold;
  callBtn.textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):'Passar';
  raiseBtn.textContent=t.raise||'Apostar';
- foldBtn.disabled=!my;
- callBtn.disabled=!my;
+ foldBtn.disabled=!(my||waitingForOther);
+ callBtn.disabled=my?false:!(waitingForOther&&call===0);
  raiseBtn.disabled=!my||!o.b.can;
- foldBtn.onclick=goF;
- callBtn.onclick=goC;
+ foldBtn.onclick=my?goF:()=>iuPokerQueuePreAction('fold');
+ callBtn.onclick=my?goC:()=>iuPokerQueuePreAction('check');
  raiseBtn.onclick=goR;
- [foldBtn,callBtn,raiseBtn].forEach(b=>{b.classList.remove('preselected');b.style.opacity=my?'1':'.45'});
+ foldBtn.classList.toggle('preselected',!my&&iuPokerPendingPreAction==='fold');
+ callBtn.classList.toggle('preselected',!my&&iuPokerPendingPreAction==='check');
+ [foldBtn,callBtn,raiseBtn].forEach(b=>{b.style.opacity=my||waitingForOther?'1':'.45'});
  const gameToast=old$('game-toast');
- if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?'Aguardando ação dos jogadores':'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
- iuPokerPendingPreAction=null;
+ if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?(iuPokerPendingPreAction==='fold'?'Desistir pré-selecionado — aguardando sua vez':iuPokerPendingPreAction==='check'?'Passar pré-selecionado — aguardando sua vez':'Aguardando ação dos jogadores'):'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
  syncTimebank();
 }
 renderProfile();
