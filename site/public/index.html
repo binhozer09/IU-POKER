@@ -2356,7 +2356,6 @@ body.iu-modal-open{overflow:hidden!important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="./auth.js?v=20261216-i18n-2"></script>
-<script src="./animacao-cartas.js?v=20261216-1"></script>
 <script>
 
     /**
@@ -2511,37 +2510,23 @@ body.iu-modal-open{overflow:hidden!important}
         const samePrefix = previous.every((code, index) => next[index] === code);
         const domMatches = board.children.length === previous.length &&
           Array.from(board.children).every((card, index) => card.dataset.cardCode === previous[index]);
-        const oldCount = previous.length;
-        const canAnimateNewStage = samePrefix && domMatches && next.length > oldCount &&
-          ((oldCount === 0 && next.length === 3) ||
-           (oldCount === 3 && next.length === 4) ||
-           (oldCount === 4 && next.length === 5));
 
-        if (!samePrefix || next.length < oldCount || !domMatches) {
+        // Mantém as cartas já distribuídas; reconstrói apenas se a mão reiniciar
+        // ou se algum render externo tiver removido/trocado elementos do tabuleiro.
+        if (!samePrefix || next.length < previous.length || !domMatches) {
           board.innerHTML = "";
           board._iuBoardCodes = [];
         }
 
         const shown = board._iuBoardCodes.length;
-        next.slice(shown).forEach(code => {
+        next.slice(shown).forEach((code, index) => {
           const card = createCardElement(code);
           card.dataset.cardCode = code;
+          card.classList.add("deal");
+          card.style.animationDelay = (index * 180) + "ms";
           board.appendChild(card);
         });
         board._iuBoardCodes = next.slice();
-
-        if (canAnimateNewStage && window.AnimacaoCartas) {
-          requestAnimationFrame(() => {
-            const cards = Array.from(board.children);
-            if (oldCount === 0 && next.length === 3) {
-              AnimacaoCartas.flop(cards.slice(0, 3), board);
-            } else if (oldCount === 3 && next.length === 4) {
-              AnimacaoCartas.turnRiver(cards[3], board);
-            } else if (oldCount === 4 && next.length === 5) {
-              AnimacaoCartas.turnRiver(cards[4], board);
-            }
-          });
-        }
       }
       function addBoardCard(code) {
         const board = document.getElementById("boardCards");
@@ -3666,43 +3651,6 @@ function iuPokerQueuePreAction(kind){
  if(toast)toast.textContent=iuPokerPendingPreAction==='fold'?'Desistir pré-selecionado — aguardando sua vez':iuPokerPendingPreAction==='check'?'Passar pré-selecionado — aguardando sua vez':'Aguardando ação dos jogadores';
 }
 function render(){return renderOld();}
-function iuAnimatePrivateCardDeal(){
- if(!S||S.stage!==0||S.show||S.board.length||!window.AnimacaoCartas)return;
- if(window.__iuLastAnimatedHandState===S)return;
- window.__iuLastAnimatedHandState=S;
- requestAnimationFrame(()=>{
-  if(S!==window.__iuLastAnimatedHandState)return;
-  const seats=[];
-  for(let i=0;i<N;i++){
-   const seat=old$('seat-'+i);if(!seat||!S.h[i]||!S.h[i].length)continue;
-   const visible=i===0||S.show;
-   const holder=old$(visible?'open-'+i:'back-'+i);
-   if(!holder)continue;
-   const cards=visible?Array.from(holder.querySelectorAll('.card')):Array.from(holder.querySelectorAll('.mini-back'));
-   if(cards.length>=2)seats.push(cards.slice(0,2));
-  }
-  const ordered=[];
-  for(let round=0;round<2;round++)for(const pair of seats)if(pair[round])ordered.push(pair[round]);
-  const origin=old$('boardCards');
-  if(origin&&ordered.length)AnimacaoCartas.distribuir(ordered,origin);
- });
-}
-function iuAnimateShowdownReveal(){
- if(!S||!S.show||!window.AnimacaoCartas||window.__iuLastRevealState===S)return;
- window.__iuLastRevealState=S;
- requestAnimationFrame(()=>{
-  if(S!==window.__iuLastRevealState)return;
-  for(let i=1;i<N;i++){
-   if(S.fold[i]||!S.h[i]||!S.h[i].length)continue;
-   const holder=old$('open-'+i);if(!holder)continue;
-   holder.querySelectorAll('.card').forEach(card=>{
-    const frontClass=card.className,frontHTML=card.innerHTML;
-    card.className='card back';card.innerHTML='';
-    AnimacaoCartas.virar(card,el=>{el.className=frontClass;el.innerHTML=frontHTML;});
-   });
-  }
- });
-}
 function renderOld(){
  updatePrizeDisplay();
  const cap500=v=>Math.max(0,Math.min(500,Math.floor(Number(v)||0)));
