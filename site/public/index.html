@@ -2226,7 +2226,14 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
    <div class="bottom-controls">
     <div class="wait-blinds-box" id="waitBlindsBox"><span class="check-icon">✓</span><span id="waitBlindsText">Aguarde os Blinds</span></div>
     <div class="hero-actions" id="heroActions">
-     <div class="bet-presets" id="betPresets"></div>
+     <div class="bet-presets" id="betPresets">
+      <button type="button" class="preset-btn" data-preset-index="0" onclick="go('r',0)"><span>All-in</span><b>0</b></button>
+      <button type="button" class="preset-btn" data-preset-index="1" onclick="go('r',1)"><span>100%</span><b>0</b></button>
+      <button type="button" class="preset-btn" data-preset-index="2" onclick="go('r',2)"><span>75%</span><b>0</b></button>
+      <button type="button" class="preset-btn" data-preset-index="3" onclick="go('r',3)"><span>50%</span><b>0</b></button>
+      <button type="button" class="preset-btn" data-preset-index="4" onclick="go('r',4)"><span>33%</span><b>0</b></button>
+      <button type="button" class="preset-btn" data-preset-index="5" onclick="go('r',5)"><span>20%</span><b>0</b></button>
+     </div>
      <div class="main-action-btns">
       <button type="button" class="act-btn fold" id="btnFold" data-iu-action="fold">Desistir</button>
       <button type="button" class="act-btn call" id="btnCall" data-iu-action="call">Passar / Call</button>
@@ -3835,9 +3842,16 @@ function renderOld(){
  });
  const dealerVisual=Number((seatPos[G.btn]||'seat-0').replace('seat-',''));
  PokerTableUI.setDealer(dealerVisual);
- const presets=my?o.list.map((x,i)=>'<button type="button" class="preset-btn" onclick="go(\'r\','+i+')" data-preset-index="'+i+'"><span>'+x.l+'</span><b>'+fmt(x.l==='All-in'?S.st[0]:x.to)+'</b></button>').join(''):'';
  const presetsBox=old$('betPresets');
- presetsBox.innerHTML=presets;
+ // Os seis botões são elementos fixos do HTML: apenas atualizamos valores/estado.
+ presetsBox.querySelectorAll('[data-preset-index]').forEach(button=>{
+  const index=Number(button.dataset.presetIndex),choice=o.list[index];
+  const label=button.querySelector('span'),value=button.querySelector('b');
+  if(!choice)return;
+  if(label)label.textContent=choice.l;
+  if(value)value.textContent=fmt(choice.l==='All-in'?S.st[0]:choice.to);
+  button.disabled=!my;
+ });
  const waitingForOther=Number(S.turn)>0&&!S.over;
  const heroActions=old$('heroActions');
  if(heroActions){heroActions.classList.toggle('visible',my||waitingForOther);heroActions.classList.toggle('pre-action-mode',waitingForOther);}
@@ -3863,7 +3877,7 @@ document.addEventListener('click',event=>{
  if(!button||button.disabled)return;
  event.preventDefault();
  event.stopPropagation();
- if(button.hasAttribute('data-preset-index'))return; // Presets executam diretamente go() pelo onclick.
+ if(button.hasAttribute('data-preset-index'))return;
  switch(button.dataset.iuAction){
   case 'fold':
    if(S&&Number(S.turn)!==0&&!S.over)iuPokerQueuePreAction('fold');
