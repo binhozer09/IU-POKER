@@ -3600,10 +3600,10 @@ function newHand(){
 }
 function post(i,a){a=Math.min(a,S.st[i]);S.st[i]-=a;S.bet[i]+=a;S.tot[i]+=a}
 function bounds(i){const maxTo=S.st[i]+S.bet[i];return{maxTo,minTo:Math.min(S.cur?Math.max(S.cur*2,S.cur+S.bb):S.bb,maxTo),can:maxTo>S.cur}}
-function act(i,t,to){if(accountMode==='real'){if(i!==0)return;iuPokerSendMove(t==='f'?'fold':t==='c'?'check_call':'raise',to);return}if(i==0)S.rt=null;
+function act(i,t,to){const fmtActionAmount=value=>Number(value||0).toLocaleString('pt-BR');if(accountMode==='real'){if(i!==0)return;iuPokerSendMove(t==='f'?'fold':t==='c'?'check_call':'raise',to);return}if(i==0)S.rt=null;
  if(t=='f'){S.fold[i]=true;S.lastAction[i]={text:'DESISTIU',type:'fold'};}
- else if(t=='c'){const owed=Math.max(0,S.cur-S.bet[i]);post(i,owed);S.lastAction[i]=owed>0?{text:'PAGOU '+formatNumber(owed),type:'call'}:{text:'PASSOU',type:'check'};}
- else{const b=bounds(i);to=Math.max(b.minTo,Math.min(to,b.maxTo));const amount=Math.max(0,to-S.bet[i]);const actionText=S.cur>0?'AUMENTOU':'APOSTOU';post(i,amount);S.lastAction[i]={text:actionText+' '+formatNumber(amount),type:'bet'};if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}}
+ else if(t=='c'){const owed=Math.max(0,S.cur-S.bet[i]);post(i,owed);S.lastAction[i]=owed>0?{text:'PAGOU '+fmtActionAmount(owed),type:'call'}:{text:'PASSOU',type:'check'};}
+ else{const b=bounds(i);to=Math.max(b.minTo,Math.min(to,b.maxTo));const amount=Math.max(0,to-S.bet[i]);const actionText=S.cur>0?'AUMENTOU':'APOSTOU';post(i,amount);S.lastAction[i]={text:actionText+' '+fmtActionAmount(amount),type:'bet'};if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}}
  S.acted[i]=true;
  if(nLive()==1)return showdown();
  const need=S.fold.map((f,k)=>!f&&S.st[k]>0&&(!S.acted[k]||S.bet[k]<S.cur)?k:-1).filter(k=>k>=0);
