@@ -1008,7 +1008,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .card .s{position:absolute!important;right:10%!important;bottom:6%!important;font-size:52cqw!important;line-height:1!important}
 #gameOld .card.red{color:#d6202a!important}#gameOld .card.blk{color:#16181a!important}
 #gameOld .card.deal{animation:iuRefFlip .5s ease-out both!important}
-@keyframes iuRefFlip{from{transform:translateY(-30px) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes iuRefFlip{from{transform:translateY(-14px) rotateY(78deg);opacity:0}to{transform:none;opacity:1}}
 #gameOld .card.back{background:radial-gradient(circle at 30% 20%,#8c3b3d,#6f2d2f 55%,#4a1a1e),repeating-linear-gradient(45deg,#0000 0 3px,#ffffff12 3px 4px)!important;border:0!important;box-shadow:inset 0 0 0 1.5px #ffffff2e,0 2px 4px #0008!important}
 #gameOld #boardchips{position:absolute!important;left:50%!important;top:54%!important;transform:translateX(-50%)!important;text-align:center!important;font-size:clamp(9px,1.9vh,12px)!important;color:#fff!important;z-index:4!important}
 #gameOld #boardchips i{display:block!important;width:20px!important;height:9px!important;margin:0 auto 14px!important;border-radius:50%!important;background:radial-gradient(ellipse,#ffe98a,#e0a92a)!important;box-shadow:0 2px 0 #9a6f12,0 4px 0 #f2c14a,0 6px 0 #9a6f12,0 8px 0 #f2c14a,0 10px 0 #9a6f12,0 13px 4px #0009!important}
@@ -1935,15 +1935,15 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .board-cards{
  display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
  justify-content:center!important;gap:clamp(3px,1.2vw,7px)!important;
- width:100%!important;min-width:0!important;min-height:72px!important;
- height:72px!important;padding:4px 3px!important;box-sizing:border-box!important;
+ width:100%!important;min-width:0!important;min-height:76px!important;
+ height:76px!important;padding:4px 3px!important;box-sizing:border-box!important;
  overflow:visible!important;position:relative!important;z-index:8!important;
 }
 #gameOld .board-cards .card{
- display:flex!important;flex:0 0 clamp(37px,10.5vw,48px)!important;
- width:clamp(37px,10.5vw,48px)!important;min-width:clamp(37px,10.5vw,48px)!important;
- max-width:48px!important;height:66px!important;min-height:66px!important;
- max-height:66px!important;aspect-ratio:auto!important;box-sizing:border-box!important;
+ display:flex!important;flex:0 0 clamp(39px,10.9vw,50px)!important;
+ width:clamp(39px,10.9vw,50px)!important;min-width:clamp(39px,10.9vw,50px)!important;
+ max-width:50px!important;height:68px!important;min-height:68px!important;
+ max-height:68px!important;aspect-ratio:auto!important;box-sizing:border-box!important;
  overflow:visible!important;padding:4px 4px!important;border-radius:5px!important;
  position:relative!important;flex-direction:column!important;justify-content:space-between!important;
 }
@@ -1954,18 +1954,18 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .board-cards .card .card-center{position:relative!important;right:auto!important;bottom:auto!important;
  display:block!important;align-self:center!important;margin:auto 0 1px!important;
  font-size:clamp(22px,5.6vw,28px)!important;line-height:1!important}
-#gameOld .board-cards .card.deal{animation:iuRefFlip .5s ease-out both!important}
+#gameOld .board-cards .card.deal{animation:iuRefFlip .44s cubic-bezier(.2,.75,.25,1) both!important}
 /* Cartas privadas também ficam inteiras e sem serem cortadas pelo avatar/placa. */
 #gameOld .seat .hole-cards-open{
  position:absolute!important;left:50%!important;top:-72px!important;
  transform:translateX(-50%)!important;display:none;flex-flow:row nowrap!important;
  align-items:center!important;justify-content:center!important;gap:3px!important;
- width:max-content!important;height:66px!important;overflow:visible!important;z-index:20!important;
+ width:max-content!important;height:68px!important;overflow:visible!important;z-index:20!important;
 }
 #gameOld .seat .hole-cards-open[style*="display: flex"]{display:flex!important}
 #gameOld .seat .hole-cards-open .card{
- display:flex!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;
- max-width:40px!important;height:58px!important;min-height:58px!important;max-height:58px!important;
+ display:flex!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;
+ max-width:42px!important;height:61px!important;min-height:61px!important;max-height:61px!important;
  aspect-ratio:auto!important;box-sizing:border-box!important;overflow:visible!important;
  padding:4px!important;border-radius:5px!important;position:relative!important;
  flex-direction:column!important;justify-content:space-between!important;
@@ -2505,19 +2505,25 @@ body.iu-modal-open{overflow:hidden!important}
       function setBoardCards(cardsArray) {
         const board = document.getElementById("boardCards");
         if (!board) return;
-        const next = Array.isArray(cardsArray) ? cardsArray : [];
+        const next = Array.isArray(cardsArray) ? cardsArray.map(String) : [];
         const previous = Array.isArray(board._iuBoardCodes) ? board._iuBoardCodes : [];
         const samePrefix = previous.every((code, index) => next[index] === code);
-        // Só limpa quando a mão reinicia ou as cartas realmente mudam.
-        if (!samePrefix || next.length < previous.length) {
+        const domMatches = board.children.length === previous.length &&
+          Array.from(board.children).every((card, index) => card.dataset.cardCode === previous[index]);
+
+        // Mantém as cartas já distribuídas; reconstrói apenas se a mão reiniciar
+        // ou se algum render externo tiver removido/trocado elementos do tabuleiro.
+        if (!samePrefix || next.length < previous.length || !domMatches) {
           board.innerHTML = "";
           board._iuBoardCodes = [];
         }
+
         const shown = board._iuBoardCodes.length;
         next.slice(shown).forEach((code, index) => {
           const card = createCardElement(code);
+          card.dataset.cardCode = code;
           card.classList.add("deal");
-          card.style.animationDelay = (index * 260) + "ms";
+          card.style.animationDelay = (index * 180) + "ms";
           board.appendChild(card);
         });
         board._iuBoardCodes = next.slice();
@@ -2525,7 +2531,13 @@ body.iu-modal-open{overflow:hidden!important}
 
       function addBoardCard(code) {
         const board = document.getElementById("boardCards");
-        board.appendChild(createCardElement(code));
+        if (!board) return;
+        const card = createCardElement(code);
+        card.dataset.cardCode = String(code);
+        card.classList.add("deal");
+        board.appendChild(card);
+        const current = Array.isArray(board._iuBoardCodes) ? board._iuBoardCodes : [];
+        board._iuBoardCodes = current.concat(String(code));
       }
 
       function setPlayerCards(seatId, cardsArray, reveal = false) {
