@@ -3750,12 +3750,12 @@ function opts(){
 }
 function go(t,i){
  if(!S||S.turn!==0||S.over)return;
- // Fold é sempre desistir; nunca deve virar check só porque não há aposta a pagar.
- if(t==='f'){act(0,'f');return}
- if(t==='c'){act(0,'c');return}
- const o=opts();
- const choice=Number.isInteger(Number(i))?o.list[Number(i)]:null;
- if(choice&&o.b.can)act(0,'r',choice.to);
+ if(t==='f'){goF();return}
+ if(t==='c'){goC();return}
+ const o=opts(),index=Number(i);
+ if(!Number.isInteger(index)||index<0||index>=o.list.length||!o.b.can)return;
+ const choice=o.list[index];
+ if(choice)act(0,'r',choice.to);
 }
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
 const fmtc=n=>n.toLocaleString('de-DE');
@@ -3833,9 +3833,9 @@ function renderOld(){
  foldBtn.disabled=S.over||!(my||waitingForOther);
  callBtn.disabled=S.over||!(my||(waitingForOther&&call<=0));
  raiseBtn.disabled=S.over||!(my&&o.b.can);
- foldBtn.onclick=()=>my?go('f'):iuPokerQueuePreAction('fold');
- callBtn.onclick=()=>my?go('c'):iuPokerQueuePreAction('check');
- raiseBtn.onclick=()=>goR();
+ foldBtn.onclick=()=>my?goF():iuPokerQueuePreAction('fold');
+ callBtn.onclick=()=>my?goC():iuPokerQueuePreAction('check');
+ raiseBtn.onclick=()=>go('r',5);
  [foldBtn,callBtn,raiseBtn].forEach(b=>b.classList.remove('preselected'));
  if(waitingForOther&&iuPokerPendingPreAction==='fold')foldBtn.classList.add('preselected');
  if(waitingForOther&&iuPokerPendingPreAction==='check')callBtn.classList.add('preselected');
