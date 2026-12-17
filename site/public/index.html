@@ -3678,22 +3678,45 @@ function botEquity(i){
  }
  return share/samples;
 }
-function bot(){
+async function bot(){
  const i=S.turn;if(S.over||i<1)return;
- const call=Math.max(0,S.cur-S.bet[i]),pot=sumTot(),eq=botEquity(i),b=bounds(i);
- const profiles=[{tight:.04,agg:.55,bluff:.025},{tight:0,agg:.72,bluff:.055},{tight:-.035,agg:.82,bluff:.085},{tight:.025,agg:.62,bluff:.035},{tight:-.015,agg:.76,bluff:.065}];
- const p=profiles[(i-1)%profiles.length],n=S.st.length,dist=(i-S.btn+n)%n,late=dist>=Math.floor(n/2);
- const potOdds=call>0?call/(pot+call):0,noise=(Math.random()-.5)*.025;
- const value=eq+noise+(late?.025:0)-p.tight;
+ const state=S,call=Math.max(0,S.cur-S.bet[i]),pot=S.tot.reduce((a,v)=>a+v,0),b=bounds(i);
+ const profiles=['tight','balanced','aggressive','tricky','adaptive'];
+ const n=S.st.length,dist=(i-S.btn+n)%n,late=dist>=Math.floor(n/2);
+ const position=i===S.btn?'button':late?'late':dist===1?'early':'middle';
+ const street=['preflop','flop','turn','river'][Math.min(3,S.stage)]||'preflop';
+ const cardCode=c=>'23456789TJQKA'[c.r-2]+'shdc'[c.s];
+ const token=window.IUPokerAuth?.getAccessToken?.();
+ if(token){
+  try{
+   const response=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({
+    table_size:n,hole_cards:S.h[i].map(cardCode),board_cards:S.board.map(cardCode),
+    active_opponents:S.fold.filter((f,k)=>!f&&k!==i).length,simulations:700,
+    pot,to_call:call,stack:S.st[i],current_bet:S.cur,min_raise_to:b.minTo,
+    max_raise_to:b.maxTo,can_raise:b.can,profile:profiles[(i-1)%profiles.length],
+    position,street
+   })});
+   if(response.ok){
+    const decision=await response.json();
+    if(S===state&&!S.over&&S.turn===i){
+     if(decision.action==='fold'){act(i,'f');return}
+     if(decision.action==='raise'&&b.can&&Number.isFinite(Number(decision.raise_to))){act(i,'r',Number(decision.raise_to));return}
+     if(decision.action==='check_call'){act(i,'c');return}
+    }
+   }
+  }catch(_){}
+ }
+ if(S!==state||S.over||S.turn!==i)return;
+ const eq=botEquity(i),p=[{tight:.04,agg:.55,bluff:.025},{tight:0,agg:.72,bluff:.055},{tight:-.035,agg:.82,bluff:.085},{tight:.025,agg:.62,bluff:.035},{tight:-.015,agg:.76,bluff:.065}][(i-1)%5];
+ const potOdds=call>0?call/(pot+call):0,value=eq+(Math.random()-.5)*.025+(late?.025:0)-p.tight;
  const raiseChance=Math.min(.95,p.agg+(late?.08:0));
  const size=()=>Math.min(b.maxTo,Math.max(b.minTo,S.cur+Math.ceil((pot+call)*(eq>.82?.85:.62))));
  if(call>0){
   if(value<potOdds-.075)act(i,'f');
   else if(b.can&&value>Math.max(.59,potOdds+.19)&&Math.random()<raiseChance)act(i,'r',size());
   else act(i,'c');
- }else if(b.can&&((value>(late?.54:.61)&&Math.random()<raiseChance)||Math.random()<p.bluff)){
-  act(i,'r',size());
- }else act(i,'c');
+ }else if(b.can&&((value>(late?.54:.61)&&Math.random()<raiseChance)||Math.random()<p.bluff))act(i,'r',size());
+ else act(i,'c');
 }
 function opts(){
  const b=bounds(0),call=Math.min(Math.max(S.cur-S.bet[0],0),S.st[0]),pot=sumTot();
