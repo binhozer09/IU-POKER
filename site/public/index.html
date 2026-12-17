@@ -4110,3 +4110,25 @@ window.toggleAuthPassword=function(id,button){
 }
 #gameOld .seat.folded .action-overlay.fold{display:flex!important}
 </style>
+
+
+<style id="iu-poker-controls-touch-unfreeze">
+/* Corrige a camada de toque dos controles sem alterar as regras das jogadas. */
+#gameOld .bottom-controls{
+  position:relative!important;z-index:10050!important;
+  pointer-events:auto!important;isolation:isolate!important;
+}
+#gameOld #heroActions,
+#gameOld #heroActions .main-action-btns,
+#gameOld #heroActions .bet-presets{
+  position:relative!important;z-index:10051!important;pointer-events:auto!important;
+}
+#gameOld #heroActions button,
+#gameOld #betPresets button{
+  position:relative!important;z-index:10052!important;
+  pointer-events:auto!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#gameOld #heroActions button:disabled,
+#gameOld #betPresets button:disabled{pointer-events:none!important}
+</style>
