@@ -45,7 +45,7 @@ const equity=(s:any)=>{const ids=s.S.fold.map((f:boolean,i:number)=>f?-1:i).filt
 const settleHand=(s:any)=>{
  const S=s.S,ids=S.fold.map((f:boolean,i:number)=>f?-1:i).filter((i:number)=>i>=0),scores:any={};S.over=true;S.turn=-1;S.show=ids.length>1;
  if(ids.length>1)ids.forEach((i:number)=>scores[i]=best([...S.h[i],...S.board]));
- const levels=[...new Set(S.tot.filter((x:number)=>x>0))].sort((a:number,b:number)=>a-b),won=S.tot.map(()=>0);let prev=0;
+ const levels=[...new Set<number>(S.tot.filter((x:number)=>x>0))].sort((a:number,b:number)=>a-b),won=S.tot.map(()=>0);let prev=0;
  levels.forEach((level:number)=>{let pot=0;S.tot.forEach((x:number)=>pot+=Math.min(x,level)-Math.min(x,prev));prev=level;let eligible=ids.filter((i:number)=>S.tot[i]>=level);if(!eligible.length)eligible=ids;const mx=Math.max(...eligible.map((i:number)=>scores[i]||0)),w=eligible.filter((i:number)=>(scores[i]||0)===mx),share=Math.floor(pot/w.length);w.forEach((i:number,k:number)=>won[i]+=share+(k===0?pot-share*w.length:0))});
  won.forEach((x:number,i:number)=>S.st[i]=Math.min(CHIP_CAP,S.st[i]+x));s.G.st=[...S.st];S.bet=S.bet.map(()=>0);S.ws=won.map((x:number,i:number)=>x>0?i:-1).filter((i:number)=>i>=0);S.eq=null;
  S.result={winner_seats:S.ws,won,total:won.reduce((a:number,b:number)=>a+b,0),hand_rank:ids.length>1?catOf(Math.max(...ids.map((i:number)=>scores[i]||0))):-1};
