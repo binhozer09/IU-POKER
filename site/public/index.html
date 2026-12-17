@@ -3568,7 +3568,7 @@ function newHand(){
  if(al.length==1)return finish(true);
  $('chest').className='chest';G.hands++;const[sb,bb]=LV[Math.min((G.hands-1)/5|0,LV.length-1)],d=mkDeck();
  G.btn=nxt(G.btn,j=>G.st[j]>0);
- S={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map(s=>s<=0),acted:Array(N).fill(false),h:G.st.map(s=>s>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1};
+ S={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map(s=>s<=0),acted:Array(N).fill(false),lastAction:Array(N).fill(null),h:G.st.map(s=>s>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1};
  // Regra da mesa anterior: ante de 20 fichas por jogador, antes dos blinds.
  // Com 3 jogadores, o pote começa em 60; com 6, começa em 120.
  G.st.forEach((stack,i)=>{if(stack<=0)return;const ante=Math.min(20,stack);S.st[i]-=ante;S.tot[i]+=ante});
@@ -3584,9 +3584,9 @@ function newHand(){
 function post(i,a){a=Math.min(a,S.st[i]);S.st[i]-=a;S.bet[i]+=a;S.tot[i]+=a}
 function bounds(i){const maxTo=S.st[i]+S.bet[i];return{maxTo,minTo:Math.min(S.cur?Math.max(S.cur*2,S.cur+S.bb):S.bb,maxTo),can:maxTo>S.cur}}
 function act(i,t,to){if(accountMode==='real'){if(i!==0)return;iuPokerSendMove(t==='f'?'fold':t==='c'?'check_call':'raise',to);return}if(i==0)S.rt=null;
- if(t=='f'){S.fold[i]=true;}
- else if(t=='c')post(i,S.cur-S.bet[i]);
- else{const b=bounds(i);to=Math.max(b.minTo,Math.min(to,b.maxTo));post(i,to-S.bet[i]);if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}}
+ if(t=='f'){S.fold[i]=true;S.lastAction[i]={text:'DESISTIU',type:'fold'};}
+ else if(t=='c'){const owed=Math.max(0,S.cur-S.bet[i]);post(i,owed);S.lastAction[i]=owed>0?{text:'PAGOU '+formatNumber(owed),type:'call'}:{text:'PASSOU',type:'check'};}
+ else{const b=bounds(i);to=Math.max(b.minTo,Math.min(to,b.maxTo));const amount=Math.max(0,to-S.bet[i]);const actionText=S.cur>0?'AUMENTOU':'APOSTOU';post(i,amount);S.lastAction[i]={text:actionText+' '+formatNumber(amount),type:'bet'};if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}}
  S.acted[i]=true;
  if(nLive()==1)return showdown();
  const need=S.fold.map((f,k)=>!f&&S.st[k]>0&&(!S.acted[k]||S.bet[k]<S.cur)?k:-1).filter(k=>k>=0);
@@ -3793,6 +3793,7 @@ function renderOld(){
   const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!(S.over&&S.ws&&S.ws.includes(i));
   if(fd||out)seat.classList.add('folded');
   if(fd)PokerTableUI.showPlayerAction(i,'DESISTIU','fold',0,0);
+  else if(S.lastAction&&S.lastAction[i]){const action=S.lastAction[i];PokerTableUI.showPlayerAction(i,action.text,action.type,0,0)}
   if(S.turn===i&&!S.over)seat.classList.add('active-turn');
   if(won)PokerTableUI.showWin(i,S.st[i]);
   PokerTableUI.updateStack(i,S.st[i]);
