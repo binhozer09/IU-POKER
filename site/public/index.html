@@ -3415,6 +3415,14 @@ function iuPokerReturnToLobbyAfterResult(){
  lobby();
  updateAccountHeader();
  show('lobby');
+ // Reconsulta a carteira REAL depois que o lobby estiver visível.
+ // Assim o valor ao lado do perfil reflete o saldo confirmado no servidor,
+ // sem usar fichas da mesa nem o saldo DEMO.
+ if(window.IUPokerAuth?.refreshBalance){
+  window.IUPokerAuth.refreshBalance()
+   .then(()=>updateAccountHeader())
+   .catch(error=>console.error('[IU POKER] Não foi possível atualizar o saldo REAL no lobby:',error));
+ }
 }
 function iuPokerPlayAgain(){
  // Nova partida é a ÚNICA ação que pode iniciar a roleta.
