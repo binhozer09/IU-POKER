@@ -124,11 +124,11 @@ def estimate_equity(
     if not 100 <= simulations <= 5000:
         raise ValueError("simulations must be between 100 and 5000")
 
-    known = [*hole_cards, *board_cards]
-    if len(set(known)) != len(known):
-        raise ValueError("Duplicate cards detected")
     hero = [parse_card(c) for c in hole_cards]
     board = [parse_card(c) for c in board_cards]
+    known = [f"{RANKS[r - 2]}{s}" for r, s in [*hero, *board]]
+    if len(set(known)) != len(known):
+        raise ValueError("Duplicate cards detected")
     remaining = [c for c in DECK if c not in known]
     needed = active_opponents * 2 + (5 - len(board))
     if needed > len(remaining):
