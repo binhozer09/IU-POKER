@@ -63,10 +63,13 @@ remains authoritative for legal action application, chips, hand completion,
 and prizes. The route rejects opponent private cards and must never receive
 wallet data, Asaas data, CPF, or settlement details.
 
-REAL mode is still handled by the existing Supabase match Edge Function and
-has not been switched to this engine yet. Deposits, withdrawals, and prize
-settlement remain untouched. This branch is a preview experiment, not a
-production rollout.
+An async adapter for REAL mode is staged in
+`supabase/functions/iu-poker-match/index.ts`. It calls the same authenticated
+Vercel route and falls back to the previous bot strategy if the AI request
+fails or times out. This Edge Function source is not deployed yet. Deposits,
+withdrawals, wallet accounting, and prize settlement were not edited. The
+branch remains an experiment; production stays on its existing function until
+the preview is validated.
 
 ## Rollback
 
