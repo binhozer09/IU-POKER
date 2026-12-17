@@ -40,7 +40,7 @@ class PokerEngineTests(unittest.TestCase):
 
     def test_rejects_duplicate_cards(self):
         with self.assertRaises(ValueError):
-            estimate_equity(["As", "As"], [], 1, 100, random.Random(1))
+            estimate_equity(["As", "as"], [], 1, 100, random.Random(1))
 
 
 if __name__ == "__main__":
