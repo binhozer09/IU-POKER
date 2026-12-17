@@ -659,7 +659,12 @@
   window.closeWithdrawalHistory = closeWithdrawalHistory;
   window.openWithdrawForm = openWithdrawForm;
   window.IUPokerAuth = {
-    getAccessToken: () => session?.access_token || null,
+    getAccessToken: async () => {
+      // Atualiza a sessão antes de entregar o token para APIs protegidas.
+      // O token síncrono antigo podia estar expirado durante uma partida longa.
+      const user = await currentUser();
+      return user?.id && session?.access_token ? session.access_token : null;
+    },
     getUser: async () => currentUser(),
     openDepositForm,
     login: signIn,
