@@ -2723,7 +2723,7 @@ function syncTimebank(){
    if(S&&S.turn===seat&&S.stage===stage&&!S.over){
     const facingBet=S.cur>S.bet[seat];
     if(facingBet){PokerTableUI.showPlayerAction(seat,'DESISTIU','fold',0,0);act(seat,'f')}
-    else{PokerTableUI.showPlayerAction(seat,'PASSOU','check',0,1800);act(seat,'c')}
+    else{act(seat,'c');PokerTableUI.showPlayerAction(seat,'PASSOU','check',0,1800)}
    }
    return;
   }
