@@ -3683,7 +3683,7 @@ function botEquity(i){
  const pool=mkDeck().filter(c=>!known.has(c.r+':'+c.s));
  const needed=active.length*2+(5-S.board.length);
  if(needed>pool.length)return 0;
- const samples=500;
+ const samples=120;
  let share=0;
  for(let z=0;z<samples;z++){
   const d=[...pool];for(let k=d.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[d[k],d[j]]=[d[j],d[k]]}
@@ -3703,7 +3703,12 @@ async function bot(){
  const position=i===S.btn?'button':late?'late':dist===1?'early':'middle';
  const street=['preflop','flop','turn','river'][Math.min(3,S.stage)]||'preflop';
  const cardCode=c=>'23456789TJQKA'[c.r-2]+'shdc'[c.s];
- const token=await window.IUPokerAuth?.getAccessToken?.();
+ let token=null;
+ try{
+  // A autenticação pode falhar ou ficar lenta; nunca deixe o turno do bot preso nela.
+  const getToken=window.IUPokerAuth?.getAccessToken;
+  if(typeof getToken==='function') token=await Promise.race([getToken.call(window.IUPokerAuth),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo limite ao validar sessão')),2500))]);
+ }catch(error){console.warn('[IU POKER AI] Não foi possível validar a sessão a tempo; usando estratégia reserva:',error?.message||error)}
  if(token){
   try{
    const response=await fetch('/api/ai',{method:'POST',signal:AbortSignal.timeout(7000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({
