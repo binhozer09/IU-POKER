@@ -117,6 +117,7 @@ const botAction=async(s:any,token:string)=>{
   const response=await fetch("https://iu-poker-git-experimento-open-spiel-poker-ai-binhozer09-2720.vercel.app/api/ai",{
    method:"POST",
    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+   signal:AbortSignal.timeout(3000),
    body:JSON.stringify({
     table_size:n,hole_cards:S.h[i].map(cardCode),board_cards:S.board.map(cardCode),
     active_opponents:S.fold.filter((f:boolean,k:number)=>!f&&k!==i).length,
