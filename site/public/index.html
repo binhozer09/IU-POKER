@@ -3891,7 +3891,8 @@ window.toggleAuthPassword=function(id,button){
 </style>
 
 <style id="iu-header-unified-button-colors">
-/* Padronização visual dos controles do cabeçalho; a marca IU POKER fica intocada. */
+/* Todos os controles do cabeçalho usam exatamente o mesmo acabamento e intensidade. */
+.iu-lobby-top>.iu-learn-mode:not(.is-real),
 .iu-lobby-top>.iu-real-wallet,
 .iu-lobby-top>.profile-open,
 .iu-lobby-top>.ic.lg,
@@ -3899,11 +3900,20 @@ window.toggleAuthPassword=function(id,button){
   border:1px solid #887967!important;
   background:linear-gradient(180deg,#65584a 0%,#44392f 100%)!important;
   color:#f1e7da!important;
+  opacity:1!important;
+  filter:none!important;
   box-shadow:inset 0 1px 0 #ffffff22,0 2px 5px #0006!important;
   text-shadow:0 1px 2px #21180f!important;
 }
-.iu-lobby-top>.iu-real-wallet strong,
-.iu-lobby-top>.iu-real-wallet span{color:#f1e7da!important}
-.iu-lobby-top>.iu-real-wallet{border-color:#887967!important}
+.iu-lobby-top>.iu-real-wallet *,
+.iu-lobby-top>.profile-open *,
+.iu-lobby-top>.iu-learn-mode:not(.is-real) *,
+.iu-lobby-top>.ic.lg *,
+.iu-lobby-top>.iu-top-actions .lobby-fullscreen *{
+  color:#f1e7da!important;
+  opacity:1!important;
+  filter:none!important;
+}
 .iu-lobby-top>.iu-top-actions .lobby-fullscreen{border-radius:8px!important}
+.iu-lobby-top>.profile-open .profile-mini{border-color:#d7c7b2!important}
 </style>
