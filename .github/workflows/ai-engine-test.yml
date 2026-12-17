@@ -29,6 +29,11 @@ jobs:
           cmp ai-engine/engine.py site/public/api/engine.py
       - name: Check IU POKER frontend JavaScript syntax
         run: python ai-engine/check_frontend_syntax.py
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check staged Supabase Edge Function
+        run: deno check supabase/functions/iu-poker-match/index.ts
       - name: Run engine tests
         working-directory: ai-engine
         run: python -m unittest -v
