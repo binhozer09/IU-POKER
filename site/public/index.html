@@ -1638,7 +1638,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     }@keyframes popWin{
       0% { transform: scale(0.3); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
-    }#gameOld .player-plate{
+    }.bet-action-badge{display:none;align-items:center;justify-content:center;max-width:112px;margin:3px 0 0;padding:3px 8px;border-radius:10px;background:linear-gradient(180deg,#2588f5,#0752b5);border:1px solid #8cc8ff;color:#fff;font-size:9px;font-weight:900;letter-spacing:.3px;line-height:1.2;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,82,190,.55);z-index:7;}#gameOld .player-plate{
       position: relative;
       width: 92px;
       margin-top: -8px;
@@ -2462,6 +2462,7 @@ body.iu-modal-open{overflow:hidden!important}
             <div class="avatar-ring">
               <div class="avatar-img" id="avatar-${p.id}">${p.avatar || "👤"}</div>
             </div>
+            <div class="bet-action-badge" id="bet-action-${p.id}" aria-live="polite"></div>
 
             <div class="player-plate">
               <div class="plate-top">
@@ -2584,8 +2585,19 @@ body.iu-modal-open{overflow:hidden!important}
         if (!nameEl) return;
         if (overlayEl) overlayEl.style.display = "none";
 
-        nameEl.textContent = text;
-        nameEl.className = `player-name action-label ${type}`;
+        const betBadge = document.getElementById(`bet-action-${seatId}`);
+        if (type === "bet") {
+          if (betBadge) {
+            betBadge.textContent = text;
+            betBadge.style.display = "flex";
+          }
+          nameEl.textContent = text;
+          nameEl.className = `player-name action-label ${type}`;
+        } else {
+          if (betBadge) betBadge.style.display = "none";
+          nameEl.textContent = text;
+          nameEl.className = `player-name action-label ${type}`;
+        }
 
         if (betAmount > 0) {
           const betEl = document.getElementById(`bet-${seatId}`);
