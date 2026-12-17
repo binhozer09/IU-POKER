@@ -3856,10 +3856,10 @@ function renderOld(){
  if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?(iuPokerPendingPreAction==='fold'?'Desistir pré-selecionado — aguardando sua vez':iuPokerPendingPreAction==='check'?'Passar pré-selecionado — aguardando sua vez':'Aguardando ação dos jogadores'):'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
  syncTimebank();
 }
-// Acionamento delegado: funciona também nos botões de porcentagem recriados a cada render.
+// Acionamento delegado na mesa real (#gameOld): inclui botões recriados a cada render.
 document.addEventListener('click',event=>{
  const target=event.target instanceof Element?event.target:null;
- const button=target?.closest('#game button[data-iu-action], #game button[data-preset-index]');
+ const button=target?.closest('#gameOld button[data-iu-action], #gameOld button[data-preset-index]');
  if(!button||button.disabled)return;
  event.preventDefault();
  event.stopPropagation();
