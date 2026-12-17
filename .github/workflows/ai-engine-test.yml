@@ -6,12 +6,18 @@ on:
       - experimento/open-spiel-poker-ai
     paths:
       - "ai-engine/**"
+      - "site/public/api/**"
+      - "site/public/index.html"
+      - "supabase/functions/iu-poker-match/**"
       - ".github/workflows/ai-engine-test.yml"
   pull_request:
     branches:
       - main
     paths:
       - "ai-engine/**"
+      - "site/public/api/**"
+      - "site/public/index.html"
+      - "supabase/functions/iu-poker-match/**"
 
 jobs:
   test:
