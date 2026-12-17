@@ -2506,22 +2506,21 @@ body.iu-modal-open{overflow:hidden!important}
         const board = document.getElementById("boardCards");
         if (!board) return;
         const next = Array.isArray(cardsArray) ? cardsArray : [];
-        const current = Array.from(board.children);
-        const currentCodes = current.map(card => card.dataset.cardCode || "");
-        const samePrefix = currentCodes.every((code, index) => next[index] === code);
-        // Mantém as cartas que já estão na mesa: renderizações de fichas/turno
-        // não devem apagar e redesenhar o board inteiro.
-        if (!samePrefix || next.length < current.length) {
+        const previous = Array.isArray(board._iuBoardCodes) ? board._iuBoardCodes : [];
+        const samePrefix = previous.every((code, index) => next[index] === code);
+        // Só limpa quando a mão reinicia ou as cartas realmente mudam.
+        if (!samePrefix || next.length < previous.length) {
           board.innerHTML = "";
+          board._iuBoardCodes = [];
         }
-        const kept = board.children.length;
-        next.slice(kept).forEach((code, index) => {
+        const shown = board._iuBoardCodes.length;
+        next.slice(shown).forEach((code, index) => {
           const card = createCardElement(code);
-          card.dataset.cardCode = code;
           card.classList.add("deal");
-          card.style.animationDelay = (index * 220) + "ms";
+          card.style.animationDelay = (index * 260) + "ms";
           board.appendChild(card);
         });
+        board._iuBoardCodes = next.slice();
       }
 
       function addBoardCard(code) {
