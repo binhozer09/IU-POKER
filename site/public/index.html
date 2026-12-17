@@ -3755,9 +3755,14 @@ function go(t,i){
  if(t==='f'){goF();return}
  if(t==='c'){goC();return}
  const o=opts(),index=Number(i);
- if(!Number.isInteger(index)||index<0||index>=o.list.length||!o.b.can)return;
+ if(!Number.isInteger(index)||index<0||index>=o.list.length)return;
  const choice=o.list[index];
- if(choice)act(0,'r',choice.to);
+ if(!choice)return;
+ // Quando a pilha não cobre um aumento, o máximo disponível ainda pode
+ // pagar a aposta atual em all-in. Nesse caso a ação correta é pagar,
+ // não bloquear silenciosamente o botão de porcentagem.
+ if(choice.to<=S.cur){act(0,'c');return}
+ act(0,'r',choice.to);
 }
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
 const fmtc=n=>n.toLocaleString('de-DE');
@@ -3765,7 +3770,13 @@ function fit(){const w=innerWidth,h=innerHeight,p=h>w,s=Math.min((p?h:w)/1280,(p
 addEventListener('resize',()=>{if(cur=='game')fit()});
 function goF(){if(!S||Number(S.turn)!==0||S.over)return;iuPokerPendingPreAction=null;act(0,'f')}
 function goC(){if(!S||Number(S.turn)!==0||S.over)return;iuPokerPendingPreAction=null;act(0,'c')}
-function goR(){if(!S||Number(S.turn)!==0||S.over)return;const b=bounds(0);if(!b.can)return;act(0,'r',S.rt==null?b.minTo:S.rt)}
+function goR(){
+ if(!S||Number(S.turn)!==0||S.over)return;
+ const b=bounds(0),target=Math.min(b.maxTo,Math.max(b.minTo,S.rt==null?b.minTo:S.rt));
+ // Sem fichas para aumentar: se ainda há fichas, pagar o que for possível.
+ if(target<=S.cur){act(0,'c');return}
+ act(0,'r',target);
+}
 function pre(i){if(S.turn!=0||S.over)return;const b=bounds(0),c=S.cur-S.bet[0];S.rt=[b.minTo,3*S.bb,S.cur+sumTot()+c,b.maxTo][i];render()}
 function say(){const e=document.createElement('div');e.className='bub';e.textContent=['GG!','Boa!','Nice hand!','Vamos!'][Math.random()*4|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
 function react(){const e=document.createElement('div');e.className='bub';e.style.fontSize='48px';e.textContent=['😂','👍','🔥','😮','😎'][Math.random()*5|0];$('stage').appendChild(e);setTimeout(()=>e.remove(),1800)}
