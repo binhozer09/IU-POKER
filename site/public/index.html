@@ -2153,6 +2153,26 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 }
 </style>
 
+
+<style id="iu-poker-active-seat-position-fix">
+/* Posicionamento aplicado à mesa REALMENTE exibida: #gameOld / .poker-felt / #seatsContainer. */
+#gameOld .poker-felt #seatsContainer{position:absolute!important;inset:0!important;overflow:visible!important;z-index:10!important;pointer-events:none!important}
+#gameOld #seatsContainer>.seat{position:absolute!important;width:clamp(74px,20%,94px)!important;min-width:0!important;max-width:22%!important;display:flex!important;flex-direction:column!important;align-items:center!important;transform:translate(-50%,-50%)!important;margin:0!important;}
+#gameOld #seatsContainer>.seat-0{left:50%!important;right:auto!important;top:auto!important;bottom:5%!important;transform:translate(-50%,50%)!important}
+#gameOld #seatsContainer>.seat-3{left:50%!important;right:auto!important;top:14%!important;bottom:auto!important;transform:translate(-50%,-50%)!important}
+#gameOld #seatsContainer>.seat-1{left:86%!important;right:auto!important;top:31%!important;bottom:auto!important}
+#gameOld #seatsContainer>.seat-2{left:86%!important;right:auto!important;top:69%!important;bottom:auto!important}
+#gameOld #seatsContainer>.seat-5{left:14%!important;right:auto!important;top:31%!important;bottom:auto!important}
+#gameOld #seatsContainer>.seat-4{left:14%!important;right:auto!important;top:69%!important;bottom:auto!important}
+#gameOld #seatsContainer>.seat .avatar-ring{flex:0 0 auto!important}
+#gameOld #seatsContainer>.seat .hole-cards-open,
+#gameOld #seatsContainer>.seat .hole-cards-back{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+@media(max-width:380px){
+ #gameOld #seatsContainer>.seat{width:clamp(68px,19%,78px)!important;max-width:20%!important}
+ #gameOld #seatsContainer>.seat-1,#gameOld #seatsContainer>.seat-2{left:85%!important}
+ #gameOld #seatsContainer>.seat-4,#gameOld #seatsContainer>.seat-5{left:15%!important}
+}
+</style>
 </head>
 <body>
 <div id="iu-withdraw-history-modal" class="iu-withdraw-history-modal" role="dialog" aria-modal="true" aria-labelledby="iu-withdraw-history-title" hidden>
