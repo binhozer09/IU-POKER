@@ -379,6 +379,8 @@
       $('iu-auth-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    const modal = $('profile-modal');
+    modal?.classList.remove('show-deposit'); modal?.classList.add('show-withdraw'); modal?.classList.add('active');
     const depositPanel = $('iu-deposit-panel');
     if (depositPanel) depositPanel.hidden = true;
     const panel = $('iu-withdraw-panel');
@@ -450,6 +452,8 @@
       $('iu-auth-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    const modal = $('profile-modal');
+    modal?.classList.remove('show-withdraw'); modal?.classList.add('show-deposit'); modal?.classList.add('active');
     const withdrawPanel = $('iu-withdraw-panel');
     if (withdrawPanel) withdrawPanel.hidden = true;
     const panel = $('iu-deposit-panel');
