@@ -17,9 +17,6 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
-        if self.path not in ("/api/ai", "/api/ai/"):
-            self._send(404, {"error": "NOT_FOUND"})
-            return
         try:
             rules = verify_openspiel()
             self._send(200, {"ok": True, "engine_version": ENGINE_VERSION, **rules})
