@@ -2756,11 +2756,20 @@ let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0,tbFill=null;
 function resetTimebank(){if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbFill=null}
 function syncTimebank(){
  const seat=(!S||S.over)?-1:S.turn,stage=(!S||S.over)?-1:S.stage;
- if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
- if(seat<0){tbSeat=-1;tbStage=stage;tbFill=null;return}
+ if(seat<0){
+  if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
+  tbSeat=-1;tbStage=stage;tbFill=null;return;
+ }
  const fill=document.querySelector('#gameOld #timer-'+seat);
- if(!fill){tbSeat=-2;tbStage=-2;tbFill=null;return}
- if(seat===tbSeat&&stage===tbStage&&fill===tbFill)return;
+ if(!fill){
+  if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
+  tbSeat=-2;tbStage=-2;tbFill=null;return;
+ }
+ // Não cancelar o requestAnimationFrame quando a mesa renderiza novamente
+ // durante o mesmo turno: isso congelava a barra de tempo e podia deixar
+ // a ação do jogador sem avançar.
+ if(seat===tbSeat&&stage===tbStage&&fill===tbFill&&tbFrame)return;
+ if(tbFrame)cancelAnimationFrame(tbFrame);tbFrame=0;
  tbSeat=seat;tbStage=stage;tbFill=fill;
  // O relógio de decisão é exclusivo do jogador humano. A IA não pode ser
  // marcada como desistente enquanto aguarda cálculo ou resposta da API.
