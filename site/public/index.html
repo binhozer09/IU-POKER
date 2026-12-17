@@ -3663,19 +3663,38 @@ function next(){
   bot();
  },delay);
 }
-function strength(i){const h=S.h[i];
- if(!S.board.length){const[a,b]=h.map(c=>c.r).sort((x,y)=>y-x);return Math.min(1,(a+b)/28*.6+(a==b?.4:0)+(h[0].s==h[1].s?.05:0)+(a-b==1?.04:0))}
- const c=catOf(best([...h,...S.board]));return[.25,.55,.75,.85,.9,.92,.95,.99,1][c]+(c==0?Math.max(...h.map(x=>x.r))/70:0)}
+function botEquity(i){
+ const active=S.fold.map((f,k)=>!f&&k!==i&&S.h[k]?.length===2?k:-1).filter(k=>k>=0);
+ if(!active.length)return 1;
+ const pool=[...S.d,...active.flatMap(k=>S.h[k])],samples=240;
+ let share=0;
+ for(let z=0;z<samples;z++){
+  const d=[...pool];for(let k=d.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[d[k],d[j]]=[d[j],d[k]]}
+  let p=0;const opp=active.map(()=>{const h=[d[p++],d[p++]];return h});
+  const board=[...S.board];while(board.length<5)board.push(d[p++]);
+  const mine=best([...S.h[i],...board]),scores=opp.map(h=>best([...h,...board]));
+  const max=Math.max(mine,...scores),ties=(mine===max?1:0)+scores.filter(v=>v===max).length;
+  if(mine===max)share+=1/ties;
+ }
+ return share/samples;
+}
 function bot(){
  const i=S.turn;if(S.over||i<1)return;
- const call=S.cur-S.bet[i],pot=sumTot(),s=strength(i)-(nLive()-2)*.04,r=Math.random(),b=bounds(i);
- const sz=()=>S.cur+Math.ceil((pot+call)*(.5+Math.random()*.5));
- if(call>0){const need=call/(pot+call);
-  if(s+(r-.5)*.25<need-.02)act(i,'f');
-  else if(b.can&&s>.8&&r<.5)act(i,'r',sz());
-  else act(i,'c')}
- else if(b.can&&((s>.6&&r<.7)||r<.12))act(i,'r',Math.max(S.bb,sz()));
- else act(i,'c')}
+ const call=Math.max(0,S.cur-S.bet[i]),pot=sumTot(),eq=botEquity(i),b=bounds(i);
+ const profiles=[{tight:.04,agg:.55,bluff:.025},{tight:0,agg:.72,bluff:.055},{tight:-.035,agg:.82,bluff:.085},{tight:.025,agg:.62,bluff:.035},{tight:-.015,agg:.76,bluff:.065}];
+ const p=profiles[(i-1)%profiles.length],n=S.st.length,dist=(i-S.btn+n)%n,late=dist>=Math.floor(n/2);
+ const potOdds=call>0?call/(pot+call):0,noise=(Math.random()-.5)*.025;
+ const value=eq+noise+(late?.025:0)-p.tight;
+ const raiseChance=Math.min(.95,p.agg+(late?.08:0));
+ const size=()=>Math.min(b.maxTo,Math.max(b.minTo,S.cur+Math.ceil((pot+call)*(eq>.82?.85:.62))));
+ if(call>0){
+  if(value<potOdds-.075)act(i,'f');
+  else if(b.can&&value>Math.max(.59,potOdds+.19)&&Math.random()<raiseChance)act(i,'r',size());
+  else act(i,'c');
+ }else if(b.can&&((value>(late?.54:.61)&&Math.random()<raiseChance)||Math.random()<p.bluff)){
+  act(i,'r',size());
+ }else act(i,'c');
+}
 function opts(){
  const b=bounds(0),call=Math.min(Math.max(S.cur-S.bet[0],0),S.st[0]),pot=sumTot();
  const potAfterCall=pot+call,apostaAtual=S.cur;
