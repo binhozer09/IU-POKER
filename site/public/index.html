@@ -3839,16 +3839,7 @@ function renderOld(){
  [foldBtn,callBtn,raiseBtn].forEach(b=>{b.classList.remove('preselected');b.style.opacity=my?'1':'.45'});
  const gameToast=old$('game-toast');
  if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?'Aguardando ação dos jogadores':'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
- if(my&&iuPokerPendingPreAction){
-  if(call>0&&iuPokerPendingPreAction==='check')iuPokerPendingPreAction=null;
- }
- if(my&&iuPokerPendingPreAction){
-  const queued=iuPokerPendingPreAction;
-  iuPokerPendingPreAction=null;
-  if(queued==='fold'||(queued==='check'&&call<=0)){
-   setTimeout(()=>{if(S&&!S.over&&S.turn===0)act(0,queued==='fold'?'f':'c')},0);
-  }
- }
+ iuPokerPendingPreAction=null;
  syncTimebank();
 }
 renderProfile();
