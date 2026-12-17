@@ -3,7 +3,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler
 
-from engine import decide, verify_openspiel, ENGINE_VERSION
+from api.engine import decide, verify_openspiel, ENGINE_VERSION
 
 
 class handler(BaseHTTPRequestHandler):
