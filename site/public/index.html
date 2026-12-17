@@ -1674,7 +1674,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
       overflow: hidden;
       text-overflow: ellipsis;
       padding: 0 2px;
-    }#gameOld .flag-icon{
+    }#gameOld .player-name.action-label{font-size:9px;font-weight:800;letter-spacing:.25px;padding:0 3px;color:#fff;text-transform:uppercase;text-overflow:clip;}#gameOld .player-name.action-label.fold{color:#bfdbfe;}#gameOld .player-name.action-label.check{color:#86efac;}#gameOld .player-name.action-label.call{color:#fecaca;}#gameOld .player-name.action-label.bet{color:#fde68a;}#gameOld .player-name.action-label.blind{color:#fed7aa;}#gameOld .flag-icon{
       font-size: 10px;
     }#gameOld .action-overlay{
       position: absolute;
@@ -2466,7 +2466,7 @@ body.iu-modal-open{overflow:hidden!important}
             <div class="player-plate">
               <div class="plate-top">
                 <span class="vpip-badge ${vpipClass}">${p.vpip ?? 0}</span>
-                <span class="player-name">${isSitout ? "Sitting Out" : p.name}</span>
+                <span class="player-name" id="player-name-${p.id}">${isSitout ? "Sitting Out" : p.name}</span>
                 <span class="flag-icon">${p.flag || ""}</span>
                 <div class="action-overlay" id="act-${p.id}"></div>
               </div>
@@ -2578,12 +2578,14 @@ body.iu-modal-open{overflow:hidden!important}
       }
 
       function showPlayerAction(seatId, text, type = "call", betAmount = 0, autoHideMs = 1800) {
-        const actEl = document.getElementById(`act-${seatId}`);
-        if (!actEl) return;
+        // A ação ocupa o mesmo campo do nome do jogador, sem faixa sobreposta.
+        const nameEl = document.getElementById(`player-name-${seatId}`);
+        const overlayEl = document.getElementById(`act-${seatId}`);
+        if (!nameEl) return;
+        if (overlayEl) overlayEl.style.display = "none";
 
-        actEl.textContent = text;
-        actEl.className = `action-overlay ${type}`;
-        actEl.style.display = "flex";
+        nameEl.textContent = text;
+        nameEl.className = `player-name action-label ${type}`;
 
         if (betAmount > 0) {
           const betEl = document.getElementById(`bet-${seatId}`);
@@ -2596,12 +2598,6 @@ body.iu-modal-open{overflow:hidden!important}
 
         if (type === "fold") {
           setPlayerCards(seatId, [], false);
-        }
-
-        if (autoHideMs > 0 && type !== "fold" && type !== "sitout") {
-          setTimeout(() => {
-            actEl.style.display = "none";
-          }, autoHideMs);
         }
       }
 
