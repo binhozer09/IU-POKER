@@ -3749,10 +3749,13 @@ function opts(){
  return{b,list:targets.map(([l,t])=>{const to=Math.min(b.maxTo,Math.max(b.minTo,Math.round(Number(t))));return{l,to,all:to>=b.maxTo}})};
 }
 function go(t,i){
- if(S.turn!=0||S.over)return;
- const call=S.cur-S.bet[0];
- if(t=='f')act(0,call>0?'f':'c');else if(t=='c')act(0,'c');
- else{const o=opts();if(o.b.can)act(0,'r',o.list[i].to)}
+ if(!S||S.turn!==0||S.over)return;
+ // Fold é sempre desistir; nunca deve virar check só porque não há aposta a pagar.
+ if(t==='f'){act(0,'f');return}
+ if(t==='c'){act(0,'c');return}
+ const o=opts();
+ const choice=Number.isInteger(Number(i))?o.list[Number(i)]:null;
+ if(choice&&o.b.can)act(0,'r',choice.to);
 }
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
 const fmtc=n=>n.toLocaleString('de-DE');
@@ -3832,7 +3835,7 @@ function renderOld(){
  raiseBtn.disabled=S.over||!(my&&o.b.can);
  foldBtn.onclick=()=>my?go('f'):iuPokerQueuePreAction('fold');
  callBtn.onclick=()=>my?go('c'):iuPokerQueuePreAction('check');
- raiseBtn.onclick=()=>go('r',5);
+ raiseBtn.onclick=()=>goR();
  [foldBtn,callBtn,raiseBtn].forEach(b=>b.classList.remove('preselected'));
  if(waitingForOther&&iuPokerPendingPreAction==='fold')foldBtn.classList.add('preselected');
  if(waitingForOther&&iuPokerPendingPreAction==='check')callBtn.classList.add('preselected');
