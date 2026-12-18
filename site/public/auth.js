@@ -6,6 +6,12 @@
   const $ = (id) => document.getElementById(id);
   let session = null;
   let busy = false;
+  let depositMonitorTimer = null;
+  let depositMonitorChannel = null;
+  let depositMonitorClient = null;
+  let activeDeposit = null;
+  let depositPaymentTab = null;
+
   let cpfSaved = false;
   let profileCpfValue = '';
   let profileCpfVisible = false;
@@ -414,7 +420,7 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível preparar o pagamento.');
-      const result = $('iu-pix-result');
+      depositPaymentTab = paymentTab && !paymentTab.closed ? paymentTab : null;\n      startDepositMonitor({ depositId: data.depositId, amount }, user.id);\n      const result = $('iu-pix-result');
       const qrImage = $('iu-pix-qr');
       const payload = $('iu-pix-payload');
       if (data.encodedImage && qrImage) {
@@ -445,6 +451,101 @@
     } finally {
       setBusy(false);
     }
+  }
+
+  function showDepositConfirmedToast(amount, depositId) {
+    const key = 'iuPokerDepositNotice:' + String(depositId || '');
+    try {
+      if (!depositId || localStorage.getItem(key) === 'shown') return;
+      localStorage.setItem(key, 'shown');
+    } catch (_) {
+      if (window.__iuPokerDepositNotices?.has(depositId)) return;
+      window.__iuPokerDepositNotices = window.__iuPokerDepositNotices || new Set();
+      window.__iuPokerDepositNotices.add(depositId);
+    }
+    let toast = document.getElementById('iu-deposit-confirmed-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'iu-deposit-confirmed-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      Object.assign(toast.style, {
+        position: 'fixed', left: '50%', bottom: '28px', transform: 'translate(-50%, 16px)',
+        zIndex: '999999', padding: '14px 20px', borderRadius: '14px',
+        background: 'linear-gradient(135deg,#123d2c,#176b48)', color: '#fff',
+        border: '1px solid rgba(115,235,170,.55)', boxShadow: '0 12px 36px rgba(0,0,0,.38)',
+        font: '600 14px/1.35 system-ui,sans-serif', textAlign: 'center',
+        opacity: '0', transition: 'opacity .22s ease, transform .22s ease',
+        maxWidth: 'calc(100vw - 32px)', pointerEvents: 'none'
+      });
+      document.body.appendChild(toast);
+    }
+    toast.textContent = '✓ Depósito de ' + Number(amount).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' confirmado!';
+    toast.style.opacity = '1';
+    toast.style.transform = 'translate(-50%, 0)';
+    if (toast.__hideTimer) clearTimeout(toast.__hideTimer);
+    toast.__hideTimer = setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translate(-50%, 16px)';
+    }, 4200);
+  }
+  function stopDepositMonitor() {
+    if (depositMonitorTimer) clearInterval(depositMonitorTimer);
+    depositMonitorTimer = null;
+    if (depositMonitorChannel && depositMonitorClient) depositMonitorClient.removeChannel(depositMonitorChannel);
+    depositMonitorChannel = null;
+  }
+  async function checkDepositConfirmation() {
+    const target = activeDeposit;
+    const token = session?.access_token;
+    if (!target?.id || !target?.userId || !token) return;
+    try {
+      const rows = await api('/rest/v1/iu_wallet_deposits?select=id,user_id,amount,status,paid_at&id=eq.' +
+        encodeURIComponent(target.id) + '&user_id=eq.' + encodeURIComponent(target.userId) + '&limit=1',
+        { method: 'GET', headers: { 'Cache-Control': 'no-cache' } }, token);
+      if (session?.access_token !== token || activeDeposit?.id !== target.id) return;
+      const deposit = Array.isArray(rows) ? rows[0] : null;
+      if (!deposit || String(deposit.status).toUpperCase() !== 'CONFIRMED') return;
+      stopDepositMonitor();
+      activeDeposit = null;
+      if (depositPaymentTab && !depositPaymentTab.closed) {
+        try { depositPaymentTab.close(); } catch (_) {}
+      }
+      depositPaymentTab = null;
+      const modal = $('profile-modal');
+      if (modal) {
+        modal.classList.remove('show-deposit', 'active');
+      }
+      const panel = $('iu-deposit-panel');
+      if (panel) panel.hidden = true;
+      const result = $('iu-pix-result');
+      if (result) result.hidden = true;
+      if ($('iu-pix-payload')) $('iu-pix-payload').value = '';
+      if ($('iu-deposit-amount')) $('iu-deposit-amount').value = '';
+      const user = await currentUser();
+      if (user?.id === target.userId) await refreshWallet(user, false);
+      showDepositConfirmedToast(Number(deposit.amount || target.amount), deposit.id);
+    } catch (error) {
+      console.warn('[IU POKER] Aguardando confirmação do depósito:', error?.message || error);
+    }
+  }
+  function startDepositMonitor(deposit, userId) {
+    stopDepositMonitor();
+    activeDeposit = { id: String(deposit.depositId), userId: String(userId), amount: Number(deposit.amount) };
+    const client = withdrawalHistoryClientForSession();
+    if (client) {
+      depositMonitorClient = client;
+      depositMonitorChannel = client.channel('iu-deposit-confirm-' + activeDeposit.id)
+        .on('postgres_changes', {
+          event: 'UPDATE', schema: 'public', table: 'iu_wallet_deposits',
+          filter: 'id=eq.' + activeDeposit.id
+        }, () => checkDepositConfirmation())
+        .subscribe();
+    }
+    checkDepositConfirmation();
+    depositMonitorTimer = setInterval(() => {
+      if (!document.hidden) checkDepositConfirmation();
+    }, 3000);
   }
   function openDepositForm() {
     if (!session?.access_token) {
