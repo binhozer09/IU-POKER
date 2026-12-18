@@ -2250,6 +2250,33 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 }
 </style>
 
+
+<style id="iu-real-extra-table-polish">
+/* Acabamento visual adicional do APRENDER aplicado somente à mesa REAL. */
+#gameOld.iu-real-server-mode .pot-badge{
+  border-color:rgba(233,196,106,.32)!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)!important;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+#gameOld.iu-real-server-mode .pot-badge .amount{
+  text-shadow:0 1px 5px rgba(233,196,106,.28);
+}
+#gameOld.iu-real-server-mode .dealer-btn{
+  box-shadow:0 0 0 1px rgba(255,255,255,.35),0 2px 6px rgba(0,0,0,.8),0 0 9px rgba(242,201,107,.3)!important;
+  transition:transform .25s ease,box-shadow .25s ease,left .35s ease,top .35s ease!important;
+}
+#gameOld.iu-real-server-mode .player-action-line{
+  text-shadow:0 1px 2px #000;
+  animation:iuRealActionReveal .18s ease-out both;
+}
+@keyframes iuRealActionReveal{
+  from{opacity:0;transform:translateY(3px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #gameOld.iu-real-server-mode .player-action-line{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div id="iu-withdraw-history-modal" class="iu-withdraw-history-modal" role="dialog" aria-modal="true" aria-labelledby="iu-withdraw-history-title" hidden>
