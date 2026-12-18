@@ -3293,7 +3293,6 @@ function updatePrizeDisplay(){
 }
 function iuPokerApplyServerState(state){
  if(!state)return;
- const realScreen=$('gameOld');if(realScreen)realScreen.classList.remove('iu-real-server-mode');
  const validStack=v=>Math.max(0,Math.floor(Number(v)||0));
  if(state.G?.st)state.G.st=state.G.st.map(validStack);
  if(state.S?.st)state.S.st=state.S.st.map(validStack);
