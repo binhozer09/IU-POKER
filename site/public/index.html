@@ -3354,7 +3354,8 @@ async function iuPokerShowRealWheel(state){
  await new Promise(resolve=>setTimeout(resolve,5100));
  $('wr').textContent=T[L].prz+' '+fmt$(prize);
  await new Promise(resolve=>setTimeout(resolve,900));
- iuPokerApplyServerState(state);
+ // REAL usa a mesma mesa e o mesmo motor local do APRENDER; o servidor não controla as jogadas.
+ startTour();
 }
 async function iuPokerStartRealMatch(){
  if(iuPokerServerBusy||iuPokerModeSwitchBusy)return;
@@ -3611,9 +3612,11 @@ const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
 function startTour(){
  const prizeFromWheel=Number(prize);
  if(!Number.isFinite(prizeFromWheel)||prizeFromWheel<=0){alert('A roleta ainda não confirmou o prêmio. Gire novamente antes de iniciar a mesa.');return}
- iuPokerDemoMatchId='demo-'+Date.now();iuPokerLastHandResult=null;try{localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
+ const isReal=accountMode==='real'&&!!iuPokerRealMatchId;
+ iuPokerDemoMatchId=isReal?null:'demo-'+Date.now();iuPokerLastHandResult=null;
+ try{if(isReal){localStorage.removeItem('iuPokerActiveDemoMatchId')}else localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
  G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};
- iuPokerActiveTableConfig={match_id:iuPokerDemoMatchId,table_size:N,prize_amount:prizeFromWheel,buy_in:Number(buy)||1,account_mode:accountMode};
+ iuPokerActiveTableConfig={match_id:isReal?iuPokerRealMatchId:iuPokerDemoMatchId,table_size:N,prize_amount:prizeFromWheel,buy_in:Number(buy)||1,account_mode:accountMode};
  show('game');newHand();
  iuPokerSendTableConfig();
 }
@@ -3641,7 +3644,7 @@ function newHand(){
 }
 function post(i,a){a=Math.min(a,S.st[i]);S.st[i]-=a;S.bet[i]+=a;S.tot[i]+=a}
 function bounds(i){const maxTo=S.st[i]+S.bet[i],minimum=Math.max(10,S.cur?Math.max(S.cur*2,S.cur+S.bb):S.bb);return{maxTo,minTo:Math.min(minimum,maxTo),can:maxTo>S.cur}}
-function act(i,t,to){const fmtActionAmount=value=>Number(value||0).toLocaleString('pt-BR');if(accountMode==='real'){if(i!==0)return;iuPokerSendMove(t==='f'?'fold':t==='c'?'check_call':'raise',to);return}if(i==0)S.rt=null;
+function act(i,t,to){const fmtActionAmount=value=>Number(value||0).toLocaleString('pt-BR');if(i==0)S.rt=null;
  if(t=='f'){S.fold[i]=true;S.lastAction[i]={text:'DESISTIU',type:'fold'};}
  else if(t=='c'){const owed=Math.max(0,S.cur-S.bet[i]);post(i,owed);S.lastAction[i]=owed>0?{text:'PAGOU '+fmtActionAmount(owed),type:'call'}:{text:'PASSOU',type:'check'};}
  else{const b=bounds(i);to=Math.max(b.minTo,Math.min(to,b.maxTo));const amount=Math.max(0,to-S.bet[i]);const actionText=S.cur>0?'AUMENTOU':'APOSTOU';post(i,amount);S.lastAction[i]={text:actionText+' '+fmtActionAmount(amount),type:'bet'};if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}}
@@ -3689,15 +3692,19 @@ function showdown(){
  setTimeout(newHand,busted.length?5200:3200);
 }
 function finish(w){
- // A mesa APRENDER pode estar visualmente flutuante enquanto a tela principal fica em REAL.
- // Só bloquear o resultado quando houver uma partida REAL identificada.
  let realMatchId=iuPokerRealMatchId||'';
  try{realMatchId=realMatchId||localStorage.getItem(IU_POKER_MATCH_KEY)||''}catch(e){}
- if(realMatchId)return;
+ const amount=w?Number(prize)||0:0;
+ if(realMatchId){
+  const finishPlace=w?1:(N===6?6:3);
+  iuPokerPendingRealResult={matchId:realMatchId,won:!!w,secondPlace:false,prize:amount,buy:Number(buy)||0,finishPlace};
+  const end=document.querySelector('#gameOld #end')||$('end'),label=end?.querySelector('#endt')||$('endt'),actions=end?.querySelector('.end-actions');
+  if(label)label.innerHTML=w?'VOCÊ VENCEU!<br>Prêmio: '+fmt$(amount)+' 🏆<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>':'VOCÊ PERDEU.<br><small>Suas fichas acabaram. A partida foi encerrada.</small>';
+  if(actions)actions.style.display=w?'none':'flex';if(end)end.style.display='flex';
+  iuPokerPersistNativeSession();return;
+ }
  if(!iuPokerDemoMatchId&&G&&S)iuPokerDemoMatchId='demo-'+Date.now();
  accountMode='demo';
- const amount=w?Number(prize)||0:0;
- iuPokerPendingDemoResult={matchId:iuPokerDemoMatchId,won:!!w,amount,confirmed:!w};
  iuPokerPersistNativeSession();
  const end=document.querySelector('#gameOld #end')||$('end');
  const label=end?.querySelector('#endt')||$('endt');
