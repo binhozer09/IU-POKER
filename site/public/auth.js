@@ -420,7 +420,8 @@
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.error || 'Não foi possível preparar o pagamento.');
-      depositPaymentTab = paymentTab && !paymentTab.closed ? paymentTab : null;\n      startDepositMonitor({ depositId: data.depositId, amount }, user.id);\n      const result = $('iu-pix-result');
+      depositPaymentTab = paymentTab && !paymentTab.closed ? paymentTab : null;
+      startDepositMonitor({ depositId: data.depositId, amount }, user.id);\n      const result = $('iu-pix-result');
       const qrImage = $('iu-pix-qr');
       const payload = $('iu-pix-payload');
       if (data.encodedImage && qrImage) {
