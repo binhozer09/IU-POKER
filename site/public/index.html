@@ -4248,3 +4248,42 @@ if ("serviceWorker" in navigator) {
 
 
 
+
+
+<style id="iu-real-remaining-visual-effects">
+/* Recursos visuais restantes do APRENDER aplicados somente à mesa REAL.
+   Não altera regras, ações, apostas, saldos ou estado recebido do servidor. */
+#gameOld.iu-real-server-mode .seat.winner .avatar-ring{
+  border-color:#f6d365!important;
+  box-shadow:0 0 0 2px #f6d36555,0 0 16px 5px #f5bd3b99!important;
+  animation:iuRealWinnerGlow .75s ease-in-out infinite alternate!important;
+}
+#gameOld.iu-real-server-mode .seat.winner .avatar-img{
+  filter:drop-shadow(0 0 7px #ffe08a)!important;
+}
+#gameOld.iu-real-server-mode .seat.winner .player-plate{
+  border-color:#e9c46a!important;
+  box-shadow:0 0 12px #d6a93c66,inset 0 0 10px #d6a93c22!important;
+}
+#gameOld.iu-real-server-mode .seat-bet[style*="display: flex"],
+#gameOld.iu-real-server-mode .seat-bet[style*="display:flex"]{
+  animation:iuRealChipPop .22s cubic-bezier(.2,.8,.2,1) both;
+  border-color:#e9c46a!important;
+  background:linear-gradient(180deg,#342b18,#11100c)!important;
+}
+#gameOld.iu-real-server-mode .timer-bar-fill{
+  background:linear-gradient(90deg,#36b96b 0%,#d5bd38 58%,#df5145 100%)!important;
+}
+@keyframes iuRealWinnerGlow{
+  from{box-shadow:0 0 0 1px #f6d36544,0 0 8px 2px #f5bd3b66}
+  to{box-shadow:0 0 0 3px #f6d36588,0 0 21px 7px #f5bd3bcc}
+}
+@keyframes iuRealChipPop{
+  from{opacity:.55;transform:translateY(5px) scale(.82)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  #gameOld.iu-real-server-mode .seat.winner .avatar-ring,
+  #gameOld.iu-real-server-mode .seat-bet{animation:none!important}
+}
+</style>
