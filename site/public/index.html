@@ -3128,13 +3128,22 @@ function iuPokerCloseTable(){
  const modal=document.getElementById('iu-close-match-modal');
  if(modal){modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('iu-modal-open');}
 }
-// No Picture-in-Picture, o X sempre abre a confirmação visual do IU POKER.
+// O X fecha a visualização da mesa sem apagar a partida nem mexer no resultado.
+function iuPokerForceCloseTableView(){
+ iuPokerTableMinimized=false;
+ try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
+ const modal=document.getElementById('iu-close-match-modal');
+ if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}
+ document.body.classList.remove('iu-modal-open');
+ updateAccountHeader();
+ show('lobby');
+}
 document.addEventListener('click',function(event){
- const closeButton=event.target.closest('#gameOld.iu-table-mini .btn-close-table, #gameOld.iu-table-mini .top-bar .btn-close-table');
+ const closeButton=event.target.closest('#gameOld .btn-close-table');
  if(!closeButton)return;
  event.preventDefault();
  event.stopImmediatePropagation();
- iuPokerCloseTable();
+ iuPokerForceCloseTableView();
 },true);
 function iuPokerCancelCloseTable(){
  const modal=document.getElementById('iu-close-match-modal');
