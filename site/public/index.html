@@ -3612,7 +3612,7 @@ function newHand(){
  S.turn=nxt(b,canAct);render();next();
 }
 function post(i,a){a=Math.min(a,S.st[i]);S.st[i]-=a;S.bet[i]+=a;S.tot[i]+=a}
-function bounds(i){const maxTo=S.st[i]+S.bet[i];return{maxTo,minTo:Math.min(S.cur?Math.max(S.cur*2,S.cur+S.bb):S.bb,maxTo),can:maxTo>S.cur}}
+function bounds(i){const maxTo=S.st[i]+S.bet[i],minimum=Math.max(10,S.cur?Math.max(S.cur*2,S.cur+S.bb):S.bb);return{maxTo,minTo:Math.min(minimum,maxTo),can:maxTo>S.cur}}
 function act(i,t,to){const fmtActionAmount=value=>Number(value||0).toLocaleString('pt-BR');if(accountMode==='real'){if(i!==0)return;iuPokerSendMove(t==='f'?'fold':t==='c'?'check_call':'raise',to);return}if(i==0)S.rt=null;
  if(t=='f'){S.fold[i]=true;S.lastAction[i]={text:'DESISTIU',type:'fold'};}
  else if(t=='c'){const owed=Math.max(0,S.cur-S.bet[i]);post(i,owed);S.lastAction[i]=owed>0?{text:'PAGOU '+fmtActionAmount(owed),type:'call'}:{text:'PASSOU',type:'check'};}
