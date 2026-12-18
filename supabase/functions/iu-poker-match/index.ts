@@ -62,7 +62,8 @@ const settleHand=(s:any)=>{
 const beginHand=(s:any)=>{
  const G=s.G,N=s.N,alive=G.st.map((x:number,i:number)=>x>0?i:-1).filter((i:number)=>i>=0);
  if(G.st[0]<=0||alive.length<=1){s.completed=true;s.user_finish_place=G.st[0]>0?1:alive.length+1;s.winner_user_id=G.st[0]>0?s.user_id:null;return}
- const [sb,bb]=[[1,2],[2,4],[3,6],[5,10],[10,20],[15,30],[25,50],[40,80],[60,120],[100,200]][Math.min(Math.floor((G.hands||0)/5),9)];
+ const handNumber=(Number(G.hands)||0)+1;G.hands=handNumber;
+ const [sb,bb]=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]][Math.min(Math.floor((handNumber-1)/5),7)];
  G.btn=next(s,G.btn,(i:number)=>G.st[i]>0);
  const d=makeDeck(),S:any={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map((x:number)=>x<=0),acted:Array(N).fill(false),h:G.st.map((x:number)=>x>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1,btn:G.btn,hands:G.hands||0};
  // Igual ao APRENDER: ante de 20 fichas por participante antes dos blinds.
