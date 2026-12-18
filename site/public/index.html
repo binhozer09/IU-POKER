@@ -4323,3 +4323,28 @@ if ("serviceWorker" in navigator) {
   #gameOld.iu-real-server-mode .seat-bet{animation:none!important}
 }
 </style>
+
+
+<style id="iu-real-aprender-card-deal">
+/* Animação de distribuição de cartas do APRENDER, limitada à mesa REAL.
+   Somente apresentação: não altera estado, ações ou comunicação com o servidor. */
+#gameOld.iu-real-server-mode .card{
+  animation:iuRealDealCard .28s cubic-bezier(.175,.885,.32,1.275) both;
+}
+#gameOld.iu-real-server-mode .win-banner{
+  animation:iuRealWinBanner .42s cubic-bezier(.175,.885,.32,1.275) both;
+}
+@keyframes iuRealDealCard{
+  from{opacity:0;transform:translateY(-18px) scale(.72)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes iuRealWinBanner{
+  0%{opacity:0;transform:scale(.35)}
+  72%{opacity:1;transform:scale(1.12)}
+  100%{opacity:1;transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  #gameOld.iu-real-server-mode .card,
+  #gameOld.iu-real-server-mode .win-banner{animation:none!important}
+}
+</style>
