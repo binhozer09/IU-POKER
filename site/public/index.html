@@ -3283,8 +3283,13 @@ async function iuPokerReplaceActiveTable(nextMode){
    let oldMatch=iuPokerRealMatchId||'';
    try{oldMatch=oldMatch||localStorage.getItem(IU_POKER_MATCH_KEY)||''}catch(e){}
    if(oldMatch){
-    const ended=await iuPokerServerRequest('forfeit',{match_id:oldMatch});
-    if(!ended?.state?.completed)throw new Error('Não foi possível encerrar a mesa REAL atual.');
+    // O identificador pode permanecer salvo depois que o servidor já concluiu
+    // a partida. Nesse caso, não tente aplicar forfeit novamente (gera MATCH_NOT_ACTIVE).
+    const current=await iuPokerServerRequest('state',{match_id:oldMatch});
+    if(!current?.state?.completed){
+     const ended=await iuPokerServerRequest('forfeit',{match_id:oldMatch});
+     if(!ended?.state?.completed)throw new Error('Não foi possível encerrar a mesa REAL atual.');
+    }
    }
    iuPokerRealMatchId=null;
    try{localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){}
