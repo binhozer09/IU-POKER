@@ -38,7 +38,7 @@ const normalizeStacks=(s:any)=>{
  s.G.st=s.G.st.map((v:number)=>Math.max(0,Math.floor(Number(v)||0)));
  if(s.S?.st)s.S.st=s.S.st.map((v:number)=>Math.max(0,Math.floor(Number(v)||0)));
 };
-const bounds=(s:any,i:number)=>{const max=s.S.st[i]+s.S.bet[i];return{maxTo:max,minTo:Math.min(s.S.cur?Math.max(s.S.cur*2,s.S.cur+s.S.bb):s.S.bb,max),can:max>s.S.cur}};
+const bounds=(s:any,i:number)=>{const max=s.S.st[i]+s.S.bet[i],minimum=Math.max(10,s.S.cur?Math.max(s.S.cur*2,s.S.cur+s.S.bb):s.S.bb);return{maxTo:max,minTo:Math.min(minimum,max),can:max>s.S.cur}};
 const deal=(s:any)=>{const n=s.S.stage===1?3:1;for(let i=0;i<n;i++)s.S.board.push(s.S.d.pop())};
 const equity=(s:any)=>{const ids=s.S.fold.map((f:boolean,i:number)=>f?-1:i).filter((i:number)=>i>=0);if(ids.length<2){s.S.eq=null;return}const w=ids.map(()=>0),n=120,need=5-s.S.board.length;for(let z=0;z<n;z++){const d=shuffle([...s.S.d]),bd=[...s.S.board,...d.slice(0,need)],scores=ids.map((i:number)=>best([...s.S.h[i],...bd])),mx=Math.max(...scores),count=scores.filter((x:number)=>x===mx).length;scores.forEach((x:number,k:number)=>{if(x===mx)w[k]+=1/count})}s.S.eq={};ids.forEach((id:number,k:number)=>s.S.eq[id]=(w[k]/n*100).toFixed(2))};
 const settleHand=(s:any)=>{
@@ -65,8 +65,10 @@ const beginHand=(s:any)=>{
  const [sb,bb]=[[1,2],[2,4],[3,6],[5,10],[10,20],[15,30],[25,50],[40,80],[60,120],[100,200]][Math.min(Math.floor((G.hands||0)/5),9)];
  G.btn=next(s,G.btn,(i:number)=>G.st[i]>0);
  const d=makeDeck(),S:any={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map((x:number)=>x<=0),acted:Array(N).fill(false),h:G.st.map((x:number)=>x>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1,btn:G.btn,hands:G.hands||0};
+ // Igual ao APRENDER: ante de 20 fichas por participante antes dos blinds.
+ G.st.forEach((stack:number,i:number)=>{if(stack<=0)return;post({S},i,Math.min(20,stack))});
  const small=alive.length===2?G.btn:next(s,G.btn,(i:number)=>G.st[i]>0),big=next(s,small,(i:number)=>G.st[i]>0);
- post({S},small,sb);post({S},big,bb);S.cur=Math.max(S.bet[small],S.bet[big]);S.turn=next(s,big,(i:number)=>canAct({S},i));s.S=S;
+ post({S},small,sb);post({S},big,bb);S.cur=Math.max(S.bet[small],S.bet[big]);G.st=[...S.st];S.turn=next(s,big,(i:number)=>canAct({S},i));s.S=S;
 };
 const applyAction=(s:any,i:number,kind:string,to?:number)=>{
  const S=s.S;if(!S||S.over||S.turn!==i)throw new Error("NOT_YOUR_TURN");
