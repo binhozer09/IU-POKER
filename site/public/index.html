@@ -3613,12 +3613,19 @@ function startTour(){
  const prizeFromWheel=Number(prize);
  if(!Number.isFinite(prizeFromWheel)||prizeFromWheel<=0){alert('A roleta ainda não confirmou o prêmio. Gire novamente antes de iniciar a mesa.');return}
  const isReal=accountMode==='real'&&!!iuPokerRealMatchId;
+ // Reaplica os parâmetros da partida antes de iniciar o motor compartilhado.
+ N=Number(iuPokerActiveTableConfig?.table_size)||Number(N)||3;
+ mode=N;buy=Number(iuPokerActiveTableConfig?.buy_in)||Number(buy)||1;prize=prizeFromWheel;
  iuPokerDemoMatchId=isReal?null:'demo-'+Date.now();iuPokerLastHandResult=null;
  try{if(isReal){localStorage.removeItem('iuPokerActiveDemoMatchId')}else localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
  G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};
  iuPokerActiveTableConfig={match_id:isReal?iuPokerRealMatchId:iuPokerDemoMatchId,table_size:N,prize_amount:prizeFromWheel,buy_in:Number(buy)||1,account_mode:accountMode};
- show('game');newHand();
+ // Usa exatamente o mesmo render e o mesmo fluxo de mão do APRENDER.
+ show('gameOld');newHand();
  iuPokerSendTableConfig();
+ // Primeiro render pode ocorrer no mesmo frame em que a tela da roleta é ocultada.
+ // Reconfirma a pintura da mesa após ela estar visível, sem reiniciar a mão.
+ requestAnimationFrame(()=>{if(cur==='gameOld'&&G&&S){try{renderOld()}catch(error){console.error('[IU POKER] Falha ao desenhar mesa unificada:',error);const toast=$('game-toast');if(toast)toast.textContent='Falha ao carregar a mesa. Feche e tente novamente.'}}});
 }
 function newHand(){
  iuPokerPendingPreAction=null;
