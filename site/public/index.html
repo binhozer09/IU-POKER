@@ -2196,6 +2196,60 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  #gameOld #seatsContainer>.seat-4,#gameOld #seatsContainer>.seat-5{left:9%!important}
 }
 </style>
+
+<style id="iu-real-demo-visual-transfer">
+/* Reaproveita no REAL o acabamento visual de cartas, fichas e turnos do APRENDER.
+   Não altera estado, ações, apostas, carteira ou comunicação com o servidor. */
+#gameOld.iu-real-server-mode .card{
+  animation:iuDemoCardDeal .28s cubic-bezier(.175,.885,.32,1.275) both;
+  backface-visibility:hidden;
+}
+#gameOld.iu-real-server-mode .card.hearts,
+#gameOld.iu-real-server-mode .card.diamonds{color:#d92323!important}
+#gameOld.iu-real-server-mode .card.spades,
+#gameOld.iu-real-server-mode .card.clubs{color:#181818!important}
+#gameOld.iu-real-server-mode .mini-back{
+  background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 5px),
+    radial-gradient(circle at 35% 30%,#9b2226,#5c1114)!important;
+  border:1.5px solid #e5e7eb!important;
+  box-shadow:0 2px 5px rgba(0,0,0,.7)!important;
+  animation:iuDemoCardDeal .25s ease-out both;
+}
+#gameOld.iu-real-server-mode .hole-cards-open{
+  gap:2px;
+  align-items:center;
+  justify-content:center;
+}
+#gameOld.iu-real-server-mode .hole-cards-open .card{
+  width:42px;
+  height:58px;
+  flex:0 0 42px;
+  border-radius:5px;
+  box-shadow:0 3px 7px rgba(0,0,0,.75),inset 0 0 0 1px #fff;
+}
+#gameOld.iu-real-server-mode #seatsContainer>.seat-0 .hole-cards-open .card{
+  width:50px;
+  height:70px;
+  flex-basis:50px;
+}
+#gameOld.iu-real-server-mode .seat-bet{
+  box-shadow:0 2px 7px rgba(0,0,0,.75);
+  border:1px solid rgba(255,255,255,.16);
+}
+#gameOld.iu-real-server-mode .timer-bar-fill{
+  transition:width .12s linear,background-color .2s ease;
+}
+@keyframes iuDemoCardDeal{
+  0%{opacity:0;transform:translateY(-22px) scale(.65)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  #gameOld.iu-real-server-mode .card,
+  #gameOld.iu-real-server-mode .mini-back{animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <div id="iu-withdraw-history-modal" class="iu-withdraw-history-modal" role="dialog" aria-modal="true" aria-labelledby="iu-withdraw-history-title" hidden>
