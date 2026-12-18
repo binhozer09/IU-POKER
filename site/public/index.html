@@ -2953,8 +2953,11 @@ let iuPokerPendingDemoResult=null,iuPokerPendingRealResult=null,iuPokerRestoreBu
 function iuPokerHasPendingPayout(){return !!((iuPokerPendingDemoResult&&iuPokerPendingDemoResult.won&&!iuPokerPendingDemoResult.confirmed)||iuPokerPendingRealResult)}
 function iuPokerPersistNativeSession(){
  try{
-  if(accountMode==='demo'&&G&&S&&iuPokerDemoMatchId){
-   const snapshot={version:2,accountMode:'demo',matchId:iuPokerDemoMatchId,N,mode,buy,prize,config:iuPokerActiveTableConfig,G,S,cur,tableMinimized:iuPokerTableMinimized,pendingDemoResult:iuPokerPendingDemoResult,savedAt:Date.now()};
+  // Uma única sessão nativa guarda a mesma mesa, independentemente do modo.
+  if(G&&S&&(accountMode==='demo'||(accountMode==='real'&&iuPokerRealMatchId))){
+   const isReal=accountMode==='real';
+   const matchId=isReal?iuPokerRealMatchId:iuPokerDemoMatchId;
+   const snapshot={version:3,accountMode,matchId,N,mode,buy,prize,config:iuPokerActiveTableConfig,G,S,cur,tableMinimized:iuPokerTableMinimized,pendingDemoResult:iuPokerPendingDemoResult,pendingRealResult:iuPokerPendingRealResult,savedAt:Date.now()};
    localStorage.setItem(IU_POKER_NATIVE_SESSION_KEY,JSON.stringify(snapshot));
   }
   if(accountMode==='real'&&iuPokerRealMatchId)localStorage.setItem(IU_POKER_MATCH_KEY,iuPokerRealMatchId);
@@ -2984,22 +2987,27 @@ async function iuPokerRestoreNativeSession(){
    return;
   }
   let demo=null;try{demo=JSON.parse(localStorage.getItem(IU_POKER_NATIVE_SESSION_KEY)||'null')}catch(e){}
-  if(demo?.version===2&&demo.accountMode==='demo'&&demo.G&&demo.S&&demo.matchId){
-   accountMode='demo';
-   N=Number(demo.N)||3;mode=N;buy=Number(demo.buy)||500;prize=Number(demo.prize)||0;
-   G=demo.G;S=demo.S;iuPokerDemoMatchId=String(demo.matchId);
-   iuPokerActiveTableConfig=demo.config||{match_id:iuPokerDemoMatchId,table_size:N,prize_amount:prize,buy_in:buy,account_mode:'demo'};
+  if((demo?.version===2||demo?.version===3)&&['demo','real'].includes(demo.accountMode)&&demo.G&&demo.S&&demo.matchId){
+   accountMode=demo.accountMode;
+   N=Number(demo.N)||3;mode=N;buy=Number(demo.buy)||(accountMode==='demo'?500:1);prize=Number(demo.prize)||0;
+   G=demo.G;S=demo.S;
+   if(accountMode==='demo')iuPokerDemoMatchId=String(demo.matchId);
+   else{iuPokerRealMatchId=String(demo.matchId);try{localStorage.setItem(IU_POKER_MATCH_KEY,iuPokerRealMatchId)}catch(e){}}
+   iuPokerActiveTableConfig=demo.config||{match_id:String(demo.matchId),table_size:N,prize_amount:prize,buy_in:buy,account_mode:accountMode};
    iuPokerPendingDemoResult=demo.pendingDemoResult||null;
+   iuPokerPendingRealResult=demo.pendingRealResult||null;
    iuPokerTableMinimized=true;
    updatePrizeDisplay();renderOld();
+   // O lobby permanece em REAL; a mesa flutuante conserva o modo original da partida.
    accountMode='real';try{localStorage.setItem('iuPokerAccountMode','real')}catch(e){}
    lobby();updateAccountHeader();show('lobby');
-   $('end').style.display=iuPokerPendingDemoResult?'flex':'none';
-   if(iuPokerPendingDemoResult){
-    const pending=iuPokerPendingDemoResult,label=$('endt'),actions=$('end')?.querySelector('.end-actions');
+   const pending=demo.accountMode==='real'?iuPokerPendingRealResult:iuPokerPendingDemoResult;
+   $('end').style.display=pending?'flex':'none';
+   if(pending){
+    const label=$('endt'),actions=$('end')?.querySelector('.end-actions');
     if(pending.won&&!pending.confirmed){
      if(actions)actions.style.display='none';
-     if(label)label.innerHTML='VOCÊ VENCEU!<br>Prêmio: '+fmtChips(pending.amount)+' 🏆<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>';
+     if(label)label.innerHTML=(demo.accountMode==='real'?'VOCÊ VENCEU!<br>Prêmio: '+fmt$(pending.prize)+' 🏆':'VOCÊ VENCEU!<br>Prêmio: '+fmtChips(pending.amount)+' 🏆')+'<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>';
     }else{
      if(actions)actions.style.display='flex';
      if(label)label.textContent='VOCÊ PERDEU. Fim da partida.';
@@ -3011,22 +3019,20 @@ async function iuPokerRestoreNativeSession(){
    try{iuPokerRealMatchId=localStorage.getItem(IU_POKER_MATCH_KEY)||null}catch(e){}
   }
   if(accountMode==='real'&&iuPokerRealMatchId&&window.IUPokerAuth?.getAccessToken){
+   // Migração de partidas antigas: reaproveita somente a configuração financeira;
+   // o tabuleiro, cartas, bots e ações são iniciados pelo motor nativo do APRENDER.
    const result=await iuPokerServerRequest('state',{match_id:iuPokerRealMatchId});
    if(result?.state){
-    iuPokerApplyServerState(result.state);
-    iuPokerTableMinimized=true;try{localStorage.setItem('iuPokerTableShouldFloat','1')}catch(e){}
-    lobby();show('lobby');
-    if(result.state.completed){
-     const label=$('endt'),actions=$('end')?.querySelector('.end-actions');
-     $('end').style.display='flex';if(actions)actions.style.display='none';
-     const pending=iuPokerPendingRealResult;
-     if(pending){
-      if(actions)actions.style.display='none';
-      if(label)label.innerHTML=(pending.won?'VOCÊ VENCEU!<br>Prêmio: '+fmt$(pending.prize)+' 🏆': 'VOCÊ FICOU EM 2º LUGAR!<br>Cashback: '+fmt$(pending.buy)+' 🥈')+'<br><button type="button" class="end-confirm-prize" onclick="iuPokerConfirmResult()">CONFIRMAR PARA RECEBER</button>';
-     }else{
-      if(actions)actions.style.display='flex';
-      if(label)label.textContent='VOCÊ PERDEU. Partida encerrada.';
-     }
+    const state=result.state;
+    if(state.completed){
+     iuPokerApplyServerState(state);
+     iuPokerTableMinimized=true;try{localStorage.setItem('iuPokerTableShouldFloat','1')}catch(e){}
+     lobby();show('lobby');
+    }else{
+     N=Number(state.table_size)||3;mode=N;buy=Number(state.buy_in)||1;prize=Number(state.prize_amount)||buy;
+     iuPokerActiveTableConfig={match_id:iuPokerRealMatchId,table_size:N,prize_amount:prize,buy_in:buy,account_mode:'real'};
+     await iuPokerShowRealWheel({...state,prize_amount:prize,buy_in:buy,table_size:N});
+     iuPokerTableMinimized=true;iuPokerPersistNativeSession();lobby();show('lobby');
     }
    }
   }
@@ -3339,15 +3345,18 @@ function iuPokerApplyServerState(state){
 async function iuPokerShowRealWheel(state){
  const amount=Number(state?.prize_amount),entry=Number(state?.buy_in||selectedBuy);
  const mult=amount===entry*10000?0:amount/entry;
- if(!Number.isFinite(mult)||amount<=0){iuPokerApplyServerState(state);return}
- buy=Number(state.buy_in);N=Number(state.table_size);mode=N;prize=amount;
+ buy=Number(state?.buy_in)||entry;N=Number(state?.table_size)||selectedMode;mode=N;prize=Number.isFinite(amount)&&amount>0?amount:entry;
  show('wheel');buildWheel();
  $('wt').textContent=T[L].wait;$('wr').textContent='';$('go').style.display='none';
  const w=$('wh');w.style.transition='none';w.style.transform='rotate(0deg)';
  await new Promise(resolve=>setTimeout(resolve,500));
  $('wt').textContent=T[L].spin;
  const values=realWheelValues(N),sector=values.findIndex(v=>v===mult);
- if(sector<0){iuPokerApplyServerState(state);return}
+ if(sector<0){
+  $('wr').textContent=T[L].prz+' '+fmt$(prize);
+  await new Promise(resolve=>setTimeout(resolve,600));
+  startTour();return;
+ }
  void w.getBoundingClientRect();
  w.style.transition='transform 4.8s cubic-bezier(.15,.7,.1,1)';
  w.style.transform=`rotate(${360*6-sector*(360/values.length)}deg)`;
@@ -3924,6 +3933,7 @@ function renderOld(){
  const gameToast=old$('game-toast');
  if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?(iuPokerPendingPreAction==='fold'?'Desistir pré-selecionado — aguardando sua vez':iuPokerPendingPreAction==='check'?'Passar pré-selecionado — aguardando sua vez':'Aguardando ação dos jogadores'):'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
  syncTimebank();
+ iuPokerPersistNativeSession();
 }
 // Acionamento delegado na mesa real (#gameOld): inclui botões recriados a cada render.
 document.addEventListener('click',event=>{
