@@ -2222,7 +2222,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   <div class="sub" id="wr" style="font-size:24px;font-weight:800;color:var(--gold);min-height:30px"></div>
   <div class="sub" style="margin-top:10px">FICHAS DEMO · <b class="bl"></b></div><div style="text-align:center;margin-top:14px"><button class="big" id="go" style="display:none" onclick="startTour()" data-i="play"></button></div>
  </div>
- <div class='scr' id='game'><div id='stage'><div class='rim'></div><div class='felt'></div><div class='gb' style='left:15px;top:12px;width:70px;height:70px' onclick='lobby()'><b>☰</b></div><div class='gb ib' id='mesa' style='left:95px;top:14px;width:190px;height:66px'></div><div class='gb ib' id='prz' style='left:300px;top:22px;width:170px;height:52px'></div><div class='gb ib' id='balp' style='left:840px;top:22px;width:160px;height:52px;font-size:22px;font-weight:800;color:#ffcf3a'></div><div class='gb ib' style='left:1015px;top:22px;width:170px;height:52px;color:#3ddc5a;font-size:22px;font-weight:800'>📶 32ms</div><div class='gb' style='left:1199px;top:12px;width:66px;height:66px' onclick='setLang()'><b style='font-size:30px'>⚙</b><small class='lg' style='font-size:11px;color:#ffc21a'></small></div><div class='pot2'><span id='potl'></span> <b id='pot'></b></div><div id='chips'></div><div id='board'></div><div class='mg' id='msg'></div><div id='seats'></div><div id='bets'></div><div class='chest' id='chest'></div><div class='gb' style='left:15px;top:608px;width:96px;height:100px' onclick='say()'><b>💬</b><span>Chat</span></div><div class='gb' style='left:128px;top:608px;width:96px;height:100px' onclick='react()'><b>😊</b><span data-i='rea'></span></div><button class='ab rd' id='bf' style='left:320px' onclick='goF()'></button><button class='ab bu' id='bc' style='left:541px' onclick='goC()'></button><button class='ab gr' id='br' style='left:760px' onclick='goR()'></button><div id='pre'></div><div class='gb' style='left:1164px;top:608px;width:96px;height:100px' onclick='lista()'><b>👥</b><span data-i='lst'></span></div><div id='lst'></div><div id='end'><div id='endt'></div><button class='big' onclick='lobby()' data-i='lobby'></button></div></div></div>
+ 
   <div class="scr" id="gameOld">
   <div class="app-viewport">
    <div class="top-bar">
@@ -2909,13 +2909,14 @@ function iuPokerSendTableConfig(){
 }
 
 function show(id) {
+ if(id==='game')id='gameOld';
  cur = id;
- if(id==='game'||id==='wheel')iuPokerTableMinimized=false;
+ if(id==='gameOld'||id==='wheel')iuPokerTableMinimized=false;
  const keepMini=iuPokerTableMinimized&&id==='lobby';
- ['lobby','wheel','game','gameOld'].forEach(x => {
+ ['lobby','wheel','gameOld'].forEach(x => {
   const el = $(x);
   if(!el)return;
-  const visible=x===(id==='game'?'gameOld':id)||(x==='gameOld'&&keepMini);
+  const visible=x===id||(x==='gameOld'&&keepMini);
   el.style.display=visible?'flex':'none';
   el.classList.toggle('iu-table-mini',x==='gameOld'&&keepMini);
  });
@@ -3848,7 +3849,7 @@ function renderOld(){
  if(S?.st)S.st=S.st.map(validStack);
  const t=T[L],P=N==3?P3:P6,my=Number(S.turn)===0&&!S.over,call=S.cur-S.bet[0],o=opts();
  if(my&&iuPokerPendingPreAction){const pending=iuPokerPendingPreAction;iuPokerPendingPreAction=null;act(0,pending==='fold'?'f':'c');return;}
- document.querySelectorAll('#game [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
+ document.querySelectorAll('#gameOld [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
  const suit=['♠','♥','♦','♣'];
  const rank=c=>({11:'J',12:'Q',13:'K',14:'A'}[c.r]||c.r);
