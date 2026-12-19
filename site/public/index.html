@@ -4133,7 +4133,12 @@ function renderOld(){
    if(action?.text)PokerTableUI.showPlayerAction(i,String(action.text),action.type||'call',0,0);
   }
   if(S.turn===i&&!S.over)seat.classList.add('active-turn');
-  if(won)PokerTableUI.showWin(i,S.st[i]);
+  // WIN é um estado exclusivo da mão atual: limpa sempre antes de aplicar o resultado.
+  // Assim, o vencedor anterior nunca permanece marcado durante a mão seguinte.
+  const winBanner=old$('win-'+i);
+  seat.classList.toggle('winner',won);
+  if(winBanner)winBanner.style.display=won?'block':'none';
+  if(won)PokerTableUI.updateStack(i,S.st[i]);
   PokerTableUI.updateStack(i,S.st[i]);
   const bet=old$('bet-'+i),betValue=old$('betval-'+i);
   if(betValue)betValue.textContent=fmt(S.bet[i]);
