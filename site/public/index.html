@@ -3558,7 +3558,7 @@ function iuPokerApplyServerState(state){
    : secondPlace
     ? 'Você ficou em 2º lugar! Cashback: '+fmt$(buy)+' 🥈<br><small style="font-size:16px">Devolução da entrada · Confirmando crédito...</small>'
     : 'Você ficou em '+(finishPlace||'')+'º lugar.<br><small style="font-size:16px">Partida encerrada.</small>';
-  if(end)end.style.display='flex';
+  if(end){end.style.display='none';clearTimeout(window.iuPokerFinalResultTimer);window.iuPokerFinalResultTimer=setTimeout(()=>{if(end.isConnected)end.style.display='flex'},4500)}
   const endActions=end?.querySelector('.end-actions');
   if(needsConfirmation){
    if(endActions)endActions.style.display='none';
@@ -3649,7 +3649,7 @@ async function iuPokerPlayBotSteps(botStates,finalState){
   decision++;
   const handFinished=!!current.S?.over;
   if(toast)toast.textContent=handFinished?'WIN · próxima mão em instantes...':current.S?.turn===-1?'Revelando próxima carta...':'Jogador '+(current.S?.turn??decision)+' pensando...';
-  await new Promise(resolve=>setTimeout(resolve,handFinished?2500:2100));
+  await new Promise(resolve=>setTimeout(resolve,handFinished?4500:2100));
   const next=await iuPokerServerRequest('advance',{match_id:iuPokerRealMatchId});
   if(!next?.state)throw new Error('O servidor não retornou a próxima jogada dos bots.');
   current=next.state;
@@ -4079,9 +4079,9 @@ function showdown(){
   if(missing.length)iuPokerDiagnostic('win_banner_missing','critical',{error_name:'WinnerBannerNotVisible',error_message:'Vencedor calculado, mas o aviso WIN não ficou visível.',context:{expected_winners:ws,expected_count:ws.length,visible_count:ws.length-missing.length,source_area:'showdown_render'}});
  },180);
  if(busted.length)chest(mine?buy:0);
- if(G.st[0]<=0){finish(false);return}
- if(alive<=1){finish(true);return}
- setTimeout(newHand,2500);
+ if(G.st[0]<=0){setTimeout(()=>finish(false),4500);return}
+ if(alive<=1){setTimeout(()=>finish(true),4500);return}
+ setTimeout(newHand,4500);
 }
 function finish(w){
  let realMatchId=iuPokerRealMatchId||'';
