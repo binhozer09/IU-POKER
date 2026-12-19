@@ -74,6 +74,9 @@ const beginHand=(s:any)=>{
 };
 const applyAction=(s:any,i:number,kind:string,to?:number)=>{
  const S=s.S;if(!S||S.over||S.turn!==i)throw new Error("NOT_YOUR_TURN");
+ // Reconcile the current wager against every seat before computing a call.
+ // This prevents a stale S.cur from hiding or undercharging a bot raise.
+ S.cur=Math.max(Number(S.cur)||0,...(Array.isArray(S.bet)?S.bet.map((v:number)=>Number(v)||0):[]));
  s.last_hand_result=null;
  S.lastAction??=Array(s.N).fill(null);
  if(kind==="fold"){S.fold[i]=true;S.lastAction[i]={text:"DESISTIU",type:"fold"};}
