@@ -3496,18 +3496,20 @@ async function iuPokerStartRealMatch(){
 async function iuPokerPlayBotSteps(botStates,finalState){
  const steps=Array.isArray(botStates)?botStates:[];
  const toast=document.querySelector('#gameOld #game-toast');
- // A primeira atualização já confirma visualmente a jogada do usuário;
- // os bots seguintes continuam com o intervalo deliberado de 2,1 s.
- if(steps.length){
-  if(toast)toast.textContent='Jogador 1 pensando...';
-  iuPokerApplyServerState(steps[0]);
-  for(let i=1;i<steps.length;i++){
-   if(toast)toast.textContent='Jogador '+(i+1)+' pensando...';
-   await new Promise(resolve=>setTimeout(resolve,2100));
-   iuPokerApplyServerState(steps[i]);
-  }
+ let current=steps.length?steps[0]:finalState;
+ let decision=0;
+ if(current)iuPokerApplyServerState(current);
+ // Cada bot (e cada street do runout) avança em uma chamada validada pelo servidor.
+ // Assim nenhuma sequência inteira de decisões é calculada antecipadamente.
+ while(current&&!current.completed&&(!current.S||current.S.turn>0||current.S.turn===-1)){
+  decision++;
+  if(toast)toast.textContent=current.S?.turn===-1?'Revelando próxima carta...':'Jogador '+(current.S?.turn??decision)+' pensando...';
+  await new Promise(resolve=>setTimeout(resolve,2100));
+  const next=await iuPokerServerRequest('advance',{match_id:iuPokerRealMatchId});
+  if(!next?.state)throw new Error('O servidor não retornou a próxima jogada dos bots.');
+  current=next.state;
+  iuPokerApplyServerState(current);
  }
- if(finalState)iuPokerApplyServerState(finalState);
  if(toast)toast.textContent='';
 }
 async function iuPokerSendMove(kind,to){
