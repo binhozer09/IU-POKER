@@ -2267,10 +2267,10 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div class="hero-actions" id="heroActions">
      <div class="bet-presets" id="betPresets">
       <button type="button" class="preset-btn" data-preset-index="0" onclick="go('r',0)"><span>All-in</span><b>0</b></button>
-            <button type="button" class="preset-btn" data-preset-index="2" onclick="go('r',2)"><span>75%</span><b>0</b></button>
-      <button type="button" class="preset-btn" data-preset-index="3" onclick="go('r',3)"><span>50%</span><b>0</b></button>
-      <button type="button" class="preset-btn" data-preset-index="4" onclick="go('r',4)"><span>33%</span><b>0</b></button>
-      <button type="button" class="preset-btn" data-preset-index="5" onclick="go('r',5)"><span>20%</span><b>0</b></button>
+            <button type="button" class="preset-btn" data-preset-index="1" onclick="go('r',1)"><span>75%</span><b>0</b></button>
+      <button type="button" class="preset-btn" data-preset-index="2" onclick="go('r',2)"><span>50%</span><b>0</b></button>
+      <button type="button" class="preset-btn" data-preset-index="3" onclick="go('r',3)"><span>33%</span><b>0</b></button>
+      <button type="button" class="preset-btn" data-preset-index="4" onclick="go('r',4)"><span>20%</span><b>0</b></button>
      </div>
      <div class="main-action-btns">
       <button type="button" class="act-btn fold" id="btnFold" data-iu-action="fold">Desistir</button>
@@ -4045,10 +4045,16 @@ function renderOld(){
  presetsBox.querySelectorAll('[data-preset-index]').forEach(button=>{
   const index=Number(button.dataset.presetIndex),choice=o.list[index];
   const label=button.querySelector('span'),value=button.querySelector('b');
-  if(!choice)return;
+  if(!choice){button.hidden=true;return;}
+  button.hidden=false;
   if(label)label.textContent=choice.l;
-  if(value){const chipsToAdd=Math.max(0,Math.min(S.st[0],choice.to-S.bet[0]));value.textContent=fmt(chipsToAdd);}
-  button.disabled=!my;
+  const chipsToAdd=Math.max(0,Math.min(S.st[0],choice.to-S.bet[0]));
+  if(value)value.textContent=fmt(chipsToAdd);
+  // Preset percentual só fica ativo se acrescentar fichas e atingir o aumento mínimo.
+  const percentagePreset=index>0;
+  const canUse=chipsToAdd>0&&(!percentagePreset||choice.to>=o.b.minTo)&&choice.to>S.cur;
+  button.disabled=!my||!canUse;
+  button.style.opacity=canUse?'1':'.4';
  });
  const waitingForOther=Number(S.turn)>0&&!S.over;
  const heroActions=old$('heroActions');
