@@ -41,11 +41,30 @@ const normalizeStacks=(s:any)=>{
 const bounds=(s:any,i:number)=>{const max=s.S.st[i]+s.S.bet[i],minimum=Math.max(10,s.S.cur?Math.max(s.S.cur*2,s.S.cur+s.S.bb):s.S.bb);return{maxTo:max,minTo:Math.min(minimum,max),can:max>s.S.cur}};
 const deal=(s:any)=>{const n=s.S.stage===1?3:1;for(let i=0;i<n;i++)s.S.board.push(s.S.d.pop())};
 const equity=(s:any)=>{const ids=s.S.fold.map((f:boolean,i:number)=>f?-1:i).filter((i:number)=>i>=0);if(ids.length<2){s.S.eq=null;return}const w=ids.map(()=>0),n=120,need=5-s.S.board.length;for(let z=0;z<n;z++){const d=shuffle([...s.S.d]),bd=[...s.S.board,...d.slice(0,need)],scores=ids.map((i:number)=>best([...s.S.h[i],...bd])),mx=Math.max(...scores),count=scores.filter((x:number)=>x===mx).length;scores.forEach((x:number,k:number)=>{if(x===mx)w[k]+=1/count})}s.S.eq={};ids.forEach((id:number,k:number)=>s.S.eq[id]=(w[k]/n*100).toFixed(2))};
+const distributePots=(tot:number[],fold:boolean[],scores:Record<number,number>,button:number,count:number)=>{
+ const won=tot.map(()=>0),live=fold.map((f,i)=>!f?i:-1).filter(i=>i>=0);
+ const levels=[...new Set(tot.filter(x=>x>0))].sort((a,b)=>a-b);
+ let prev=0;
+ for(const level of levels){
+  const contributors=tot.map((x,i)=>x>=level?i:-1).filter(i=>i>=0);
+  const amount=(level-prev)*contributors.length;prev=level;
+  if(amount<=0)continue;
+  let eligible=contributors.filter(i=>!fold[i]);
+  if(!eligible.length)eligible=live;
+  if(!eligible.length)continue;
+  if(eligible.length===1){won[eligible[0]]+=amount;continue;}
+  const high=Math.max(...eligible.map(i=>Number(scores[i])||0));
+  const winners=eligible.filter(i=>(Number(scores[i])||0)===high);
+  const ordered=winners.sort((a,b)=>((a-button+count)%count)-((b-button+count)%count));
+  const share=Math.floor(amount/ordered.length),odd=amount%ordered.length;
+  ordered.forEach((i,k)=>won[i]+=share+(k<odd?1:0));
+ }
+ return won;
+};
 const settleHand=(s:any)=>{
  const S=s.S,ids=S.fold.map((f:boolean,i:number)=>f?-1:i).filter((i:number)=>i>=0),scores:any={};S.over=true;S.turn=-1;S.show=ids.length>1;
  if(ids.length>1)ids.forEach((i:number)=>scores[i]=best([...S.h[i],...S.board]));
- const levels=[...new Set(S.tot.filter((x:number)=>x>0))].sort((a:number,b:number)=>a-b),won=S.tot.map(()=>0);let prev=0;
- levels.forEach((level:number)=>{let pot=0;S.tot.forEach((x:number)=>pot+=Math.min(x,level)-Math.min(x,prev));prev=level;let eligible=ids.filter((i:number)=>S.tot[i]>=level);if(!eligible.length)eligible=ids;const mx=Math.max(...eligible.map((i:number)=>scores[i]||0)),w=eligible.filter((i:number)=>(scores[i]||0)===mx),share=Math.floor(pot/w.length);w.forEach((i:number,k:number)=>won[i]+=share+(k===0?pot-share*w.length:0))});
+ const won=distributePots(S.tot,S.fold,scores,s.G.btn,s.N);
  won.forEach((x:number,i:number)=>S.st[i]=Math.max(0,Math.floor(Number(S.st[i])||0))+x);s.G.st=[...S.st];S.ws=won.map((x:number,i:number)=>x>0?i:-1).filter((i:number)=>i>=0);S.eq=null;
  S.result={winner_seats:S.ws,won,total:won.reduce((a:number,b:number)=>a+b,0),hand_rank:ids.length>1?catOf(Math.max(...ids.map((i:number)=>scores[i]||0))):-1};
  s.last_hand_result={winner_seats:[...S.ws],won:[...won],total:S.result.total,hand_rank:S.result.hand_rank};
