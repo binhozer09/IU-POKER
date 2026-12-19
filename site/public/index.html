@@ -1975,7 +1975,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld .board-cards .card .card-center{position:relative!important;right:auto!important;bottom:auto!important;
  display:block!important;align-self:center!important;margin:auto 0 1px!important;
  font-size:clamp(22px,5.6vw,28px)!important;line-height:1!important}
-#gameOld .board-cards .card.deal{animation:iuRefFlip .44s cubic-bezier(.2,.75,.25,1) both!important}
+#gameOld .board-cards .card.deal{animation:iuRefFlip .62s cubic-bezier(.2,.75,.25,1) both!important}
 /* Cartas privadas também ficam inteiras e sem serem cortadas pelo avatar/placa. */
 #gameOld .seat .hole-cards-open{
  position:absolute!important;left:50%!important;top:-72px!important;
@@ -2576,7 +2576,7 @@ body.iu-modal-open{overflow:hidden!important}
           const card = createCardElement(code);
           card.dataset.cardCode = code;
           card.classList.add("deal");
-          card.style.animationDelay = (index * 180) + "ms";
+          card.style.animationDelay = (index * 650) + "ms";
           board.appendChild(card);
         });
         board._iuBoardCodes = next.slice();
@@ -2597,14 +2597,33 @@ body.iu-modal-open{overflow:hidden!important}
         const openEl = document.getElementById(`open-${seatId}`);
         if (!backEl || !openEl) return;
 
-        openEl.innerHTML = "";
-        if (!cardsArray || cardsArray.length === 0) {
+        const next = Array.isArray(cardsArray) ? cardsArray.map(String) : [];
+        const previous = Array.isArray(openEl._iuHoleCodes) ? openEl._iuHoleCodes : [];
+        const domMatches = openEl.children.length === previous.length &&
+          Array.from(openEl.children).every((card, index) => card.dataset.cardCode === previous[index]);
+
+        // Não recria as cartas privadas a cada render da mesa. Elas só mudam
+        // quando uma nova mão é distribuída, quando o jogador desiste ou no showdown.
+        if (!next.length) {
+          if (previous.length || openEl.children.length) openEl.innerHTML = "";
+          openEl._iuHoleCodes = [];
           backEl.style.display = "none";
           openEl.style.display = "none";
           return;
         }
 
-        cardsArray.forEach((code) => openEl.appendChild(createCardElement(code)));
+        const sameCards = next.length === previous.length &&
+          next.every((code, index) => code === previous[index]);
+        if (!sameCards || !domMatches) {
+          openEl.innerHTML = "";
+          next.forEach((code) => {
+            const card = createCardElement(code);
+            card.dataset.cardCode = code;
+            openEl.appendChild(card);
+          });
+          openEl._iuHoleCodes = next.slice();
+        }
+
         backEl.style.display = reveal ? "none" : "flex";
         openEl.style.display = reveal ? "flex" : "none";
       }
