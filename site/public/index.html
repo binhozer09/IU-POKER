@@ -4277,3 +4277,49 @@ if ("serviceWorker" in navigator) {
 }
 #gameOld .seat.folded .action-overlay.fold{display:flex!important}
 </style>
+
+
+<style id="iu-realistic-card-deal-speed">
+/* Distribuição mais cadenciada e visível nos dois modos, sem alterar a lógica das mãos. */
+@keyframes iuRealisticDeal {
+  0% { opacity:0; transform:translate(-18px,22px) scale(.72) rotate(-9deg); filter:brightness(1.35); }
+  72% { opacity:1; transform:translate(2px,-2px) scale(1.035) rotate(1deg); filter:brightness(1.08); }
+  100% { opacity:1; transform:translate(0,0) scale(1) rotate(0); filter:none; }
+}
+#gameOld #seatsContainer>.seat .hole-cards-open .card,
+#gameOld #seatsContainer>.seat .hole-cards-back .mini-back {
+  animation:iuRealisticDeal .62s cubic-bezier(.2,.72,.25,1) both!important;
+}
+#gameOld #seatsContainer>.seat .hole-cards-open .card:nth-child(2),
+#gameOld #seatsContainer>.seat .hole-cards-back .mini-back:nth-child(2) {
+  animation-delay:.78s!important;
+}
+#gameOld #seatsContainer>.seat-0 .hole-cards-open .card:first-child,
+#gameOld #seatsContainer>.seat-0 .hole-cards-back .mini-back:first-child {animation-delay:0s!important}
+#gameOld #seatsContainer>.seat-1 .hole-cards-open .card:first-child,
+#gameOld #seatsContainer>.seat-1 .hole-cards-back .mini-back:first-child {animation-delay:.13s!important}
+#gameOld #seatsContainer>.seat-2 .hole-cards-open .card:first-child,
+#gameOld #seatsContainer>.seat-2 .hole-cards-back .mini-back:first-child {animation-delay:.26s!important}
+#gameOld #seatsContainer>.seat-3 .hole-cards-open .card:first-child,
+#gameOld #seatsContainer>.seat-3 .hole-cards-back .mini-back:first-child {animation-delay:.39s!important}
+#gameOld #seatsContainer>.seat-4 .hole-cards-open .card:first-child,
+#gameOld #seatsContainer>.seat-4 .hole-cards-back .mini-back:first-child {animation-delay:.52s!important}
+#gameOld #seatsContainer>.seat-5 .hole-cards-open .card:first-child,
+#gameOld #seatsContainer>.seat-5 .hole-cards-back .mini-back:first-child {animation-delay:.65s!important}
+#gameOld #seatsContainer>.seat-1 .hole-cards-open .card:nth-child(2),
+#gameOld #seatsContainer>.seat-1 .hole-cards-back .mini-back:nth-child(2) {animation-delay:.91s!important}
+#gameOld #seatsContainer>.seat-2 .hole-cards-open .card:nth-child(2),
+#gameOld #seatsContainer>.seat-2 .hole-cards-back .mini-back:nth-child(2) {animation-delay:1.04s!important}
+#gameOld #seatsContainer>.seat-3 .hole-cards-open .card:nth-child(2),
+#gameOld #seatsContainer>.seat-3 .hole-cards-back .mini-back:nth-child(2) {animation-delay:1.17s!important}
+#gameOld #seatsContainer>.seat-4 .hole-cards-open .card:nth-child(2),
+#gameOld #seatsContainer>.seat-4 .hole-cards-back .mini-back:nth-child(2) {animation-delay:1.30s!important}
+#gameOld #seatsContainer>.seat-5 .hole-cards-open .card:nth-child(2),
+#gameOld #seatsContainer>.seat-5 .hole-cards-back .mini-back:nth-child(2) {animation-delay:1.43s!important}
+#gameOld #board .card.deal,
+#gameOld .board-cards .card.deal {animation-duration:.72s!important}
+@media(prefers-reduced-motion:reduce){
+ #gameOld #seatsContainer>.seat .hole-cards-open .card,
+ #gameOld #seatsContainer>.seat .hole-cards-back .mini-back {animation:none!important}
+}
+</style>
