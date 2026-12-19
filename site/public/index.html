@@ -3016,7 +3016,7 @@ document.addEventListener('click',event=>{
  if(event.target.closest('#gameOld .app-viewport'))iuPokerRestoreTable();
 },true);
 const IU_POKER_NATIVE_SESSION_KEY='iuPokerNativeTableSessionV2';
-let iuPokerPendingDemoResult=null,iuPokerPendingRealResult=null,iuPokerRestoreBusy=false;
+let iuPokerPendingDemoResult=null,iuPokerPendingRealResult=null,iuPokerRestoreBusy=false,iuPokerWheelLaunchingTable=false;
 function iuPokerHasPendingPayout(){return !!((iuPokerPendingDemoResult&&iuPokerPendingDemoResult.won&&!iuPokerPendingDemoResult.confirmed)||iuPokerPendingRealResult)}
 function iuPokerPersistNativeSession(){
  try{
@@ -3035,7 +3035,8 @@ function iuPokerPersistNativeSession(){
 }
 function iuPokerRememberTableOnExit(){iuPokerPersistNativeSession()}
 async function iuPokerRestoreNativeSession(){
- if(iuPokerRestoreBusy)return;
+ // Não restaurar/minimizar uma sessão antiga enquanto a roleta está abrindo uma nova mesa.
+ if(iuPokerRestoreBusy||iuPokerWheelLaunchingTable)return;
  iuPokerRestoreBusy=true;
  try{
   // Encerramento único da sessão APRENDER, solicitado pelo usuário.
@@ -3432,6 +3433,7 @@ function iuPokerApplyServerState(state){
  }
 }
 async function iuPokerShowRealWheel(state,botStates=[]){
+ iuPokerWheelLaunchingTable=true;
  const amount=Number(state?.prize_amount),entry=Number(state?.buy_in||selectedBuy);
  const mult=amount===entry*10000?0:amount/entry;
  buy=Number(state?.buy_in)||entry;N=Number(state?.table_size)||selectedMode;mode=N;prize=Number.isFinite(amount)&&amount>0?amount:entry;
@@ -3454,6 +3456,10 @@ async function iuPokerShowRealWheel(state,botStates=[]){
  await new Promise(resolve=>setTimeout(resolve,900));
  // O REAL abre o mesmo componente visual, usando o estado inicial autoritativo da partida.
  await iuPokerPlayBotSteps(botStates,state);
+ iuPokerWheelLaunchingTable=false;
+ iuPokerTableMinimized=false;
+ try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
+ show('game');
 }
 async function iuPokerStartRealMatch(){
  if(iuPokerServerBusy||iuPokerModeSwitchBusy)return;
@@ -3695,7 +3701,8 @@ function buildWheel(){
   const label=demo?fmtChips(v):(fmt$(v===0?buy*10000:buy*v));
   return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*step-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="${demo?10:13}" font-weight="800" fill="${(demo&&v===10000)||(!demo&&v==0)?'#2b1a00':'#f2c96b'}">${label}</text>`}).join('')}
 function spin(b){
- if(bal<b)return;buy=b;N=mode;bal-=b;show('wheel');updBal();buildWheel();
+ if(bal<b)return;
+ iuPokerWheelLaunchingTable=true;buy=b;N=mode;bal-=b;show('wheel');updBal();buildWheel();
  $('wt').textContent=T[L].wait;$('wr').textContent='';$('go').style.display='none';
  const w=$('wh');w.style.transition='none';w.style.transform='rotate(0deg)';
  setTimeout(()=>{
@@ -3719,6 +3726,9 @@ const catOf=s=>Math.floor(s/1e10),sumTot=()=>S.tot.reduce((a,b)=>a+b,0);
 const nxt=(i,f)=>{for(let k=1;k<=N;k++){const j=(i+k)%N;if(f(j))return j}return -1};
 const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
 function startTour(){
+ iuPokerWheelLaunchingTable=false;
+ iuPokerTableMinimized=false;
+ try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
  const prizeFromWheel=Number(prize);
  if(!Number.isFinite(prizeFromWheel)||prizeFromWheel<=0){alert('A roleta ainda não confirmou o prêmio. Gire novamente antes de iniciar a mesa.');return}
  const isReal=accountMode==='real'&&!!iuPokerRealMatchId;
