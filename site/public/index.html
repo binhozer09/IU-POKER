@@ -2841,6 +2841,12 @@ let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0,tbFill=null;
 function resetTimebank(){if(tbFrame)clearInterval(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbStart=0;tbFill=null}
 function syncTimebank(){
  const seat=(!S||S.over)?-1:Number(S.turn),stage=(!S||S.over)?-1:S.stage;
+ // A barra visual pertence apenas ao jogador humano; nunca acompanha os bots.
+ document.querySelectorAll('#gameOld .timer-bar-track').forEach(track=>track.style.display='none');
+ if(seat===0){
+  const humanTimer=document.querySelector('#gameOld #timer-0');
+  if(humanTimer&&humanTimer.parentElement)humanTimer.parentElement.style.display='block';
+ }
  if(seat<0){
   if(tbFrame)clearInterval(tbFrame);tbFrame=0;
   tbSeat=-1;tbStage=stage;tbStart=0;tbFill=null;return;
