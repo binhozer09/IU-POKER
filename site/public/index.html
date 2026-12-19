@@ -3306,7 +3306,14 @@ function iuPokerApplyServerState(state){
  N=Number(state.table_size);mode=N;buy=Number(state.buy_in);prize=Number(state.prize_amount??state.prize??0);
  iuPokerActiveTableConfig={match_id:String(state.match_id||'real-'+Date.now()),table_size:N,prize_amount:Number(prize),buy_in:Number(buy)||1,second_place_amount:Number(state.second_place_amount||0),account_mode:'real'};
  updatePrizeDisplay();
- G=state.G;S=state.S;iuPokerLastHandResult=state.last_hand_result||null;bal=readRealBalance();
+ G=state.G;S=state.S;
+ // REAL e APRENDER compartilham o mesmo registro de ação por assento.
+ if(S){
+  const seats=Array.isArray(S.st)?S.st.length:N;
+  if(!Array.isArray(S.lastAction))S.lastAction=Array(seats).fill(null);
+  else S.lastAction=Array.from({length:seats},(_,i)=>S.lastAction[i]||null);
+ }
+ iuPokerLastHandResult=state.last_hand_result||null;bal=readRealBalance();
  if(S){S.rt=null;S.msg=()=>{const r=S.result;if(!r)return '';const rank=r.hand_rank>=0?' · '+(T[L].hn[r.hand_rank]||''):'';return (r.winner_seats||[]).map(i=>i===0?T[L].you:NM[i]).join(' & ')+' '+T[L].won+' '+(r.total||0)+rank;};}
  show('game');
  updatePrizeDisplay();
@@ -3893,8 +3900,13 @@ function renderOld(){
   seat.classList.remove('seat-'+i);seat.classList.add(seatPos[i]);
   const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!((S.over&&S.ws&&S.ws.includes(i))||(!S.over&&iuPokerLastHandResult?.winner_seats?.includes(i)));
   if(fd||out)seat.classList.add('folded');
+  const actionLine=old$('player-action-'+i);
+  if(actionLine){actionLine.textContent='';actionLine.className='player-action-line';actionLine.style.display='none';}
   if(fd)PokerTableUI.showPlayerAction(i,'DESISTIU','fold',0,0);
-  else if(S.lastAction&&S.lastAction[i]){const action=S.lastAction[i];PokerTableUI.showPlayerAction(i,action.text,action.type,0,0)}
+  else{
+   const action=S.lastAction?.[i];
+   if(action?.text)PokerTableUI.showPlayerAction(i,String(action.text),action.type||'call',0,0);
+  }
   if(S.turn===i&&!S.over)seat.classList.add('active-turn');
   if(won)PokerTableUI.showWin(i,S.st[i]);
   PokerTableUI.updateStack(i,S.st[i]);
