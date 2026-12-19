@@ -2233,6 +2233,14 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 .iu-demo-ranking-loading,.iu-demo-ranking-empty{padding:17px 5px;text-align:center;color:#aa9b7c;font-size:11px}
 @media(max-width:420px){.iu-demo-ranking{margin-top:0;padding:13px 12px 10px}.iu-demo-ranking-row{min-height:40px;gap:8px}.iu-demo-ranking-name,.iu-demo-ranking-balance{font-size:11px}}
 </style>
+
+<style id="iu-poker-win-visibility-fix">
+/* WIN sempre acima do avatar vencedor, com prioridade sobre estilos antigos da mesa. */
+#gameOld .seat{overflow:visible!important}
+#gameOld .seat .win-banner{position:absolute!important;left:50%!important;top:-25px!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;z-index:40!important;display:none;visibility:visible!important;opacity:1!important;pointer-events:none!important;white-space:nowrap!important;min-width:52px!important;text-align:center!important;font-size:17px!important;line-height:1.25!important;padding:3px 13px!important;border:2px solid #fff4c4!important;border-radius:7px!important;background:linear-gradient(180deg,#fff3b0 0%,#f5b700 50%,#b57c00 100%)!important;color:#2b1800!important;font-weight:1000!important;box-shadow:0 0 0 2px #8b5b12,0 0 18px #ffd45a,0 4px 12px #000!important}
+#gameOld .seat.winner .win-banner{display:block!important;visibility:visible!important;opacity:1!important;animation:popWin .45s cubic-bezier(.175,.885,.32,1.275) both!important}
+#gameOld .seat.winner .avatar-ring{border:3px solid #f5d36d!important;box-shadow:0 0 0 3px #f5d36d66,0 0 24px #f5d36d!important}
+</style>
 </head>
 <body>
 <div id="iu-withdraw-history-modal" class="iu-withdraw-history-modal" role="dialog" aria-modal="true" aria-labelledby="iu-withdraw-history-title" hidden>
@@ -3558,7 +3566,7 @@ function iuPokerApplyServerState(state){
    : secondPlace
     ? 'Você ficou em 2º lugar! Cashback: '+fmt$(buy)+' 🥈<br><small style="font-size:16px">Devolução da entrada · Confirmando crédito...</small>'
     : 'Você ficou em '+(finishPlace||'')+'º lugar.<br><small style="font-size:16px">Partida encerrada.</small>';
-  if(end){end.style.display='none';clearTimeout(window.iuPokerFinalResultTimer);window.iuPokerFinalResultTimer=setTimeout(()=>{if(end.isConnected)end.style.display='flex'},4500)}
+  if(end){end.style.display='none';clearTimeout(window.iuPokerFinalResultTimer);window.iuPokerFinalResultTimer=setTimeout(()=>{if(end.isConnected)end.style.display='flex'},6500)}
   const endActions=end?.querySelector('.end-actions');
   if(needsConfirmation){
    if(endActions)endActions.style.display='none';
@@ -3649,7 +3657,7 @@ async function iuPokerPlayBotSteps(botStates,finalState){
   decision++;
   const handFinished=!!current.S?.over;
   if(toast)toast.textContent=handFinished?'WIN · próxima mão em instantes...':current.S?.turn===-1?'Revelando próxima carta...':'Jogador '+(current.S?.turn??decision)+' pensando...';
-  await new Promise(resolve=>setTimeout(resolve,handFinished?4500:current.S?.turn===-1?2300:2100));
+  await new Promise(resolve=>setTimeout(resolve,handFinished?6500:current.S?.turn===-1?2300:2100));
   const next=await iuPokerServerRequest('advance',{match_id:iuPokerRealMatchId});
   if(!next?.state)throw new Error('O servidor não retornou a próxima jogada dos bots.');
   current=next.state;
@@ -4079,9 +4087,9 @@ function showdown(){
   if(missing.length)iuPokerDiagnostic('win_banner_missing','critical',{error_name:'WinnerBannerNotVisible',error_message:'Vencedor calculado, mas o aviso WIN não ficou visível.',context:{expected_winners:ws,expected_count:ws.length,visible_count:ws.length-missing.length,source_area:'showdown_render'}});
  },180);
  if(busted.length)chest(mine?buy:0);
- if(G.st[0]<=0){setTimeout(()=>finish(false),4500);return}
- if(alive<=1){setTimeout(()=>finish(true),4500);return}
- setTimeout(newHand,4500);
+ if(G.st[0]<=0){setTimeout(()=>finish(false),6500);return}
+ if(alive<=1){setTimeout(()=>finish(true),6500);return}
+ setTimeout(newHand,6500);
 }
 function finish(w){
  let realMatchId=iuPokerRealMatchId||'';
