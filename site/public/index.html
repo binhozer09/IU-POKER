@@ -3783,10 +3783,27 @@ const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
 function startTour(){
  iuPokerWheelLaunchingTable=false;
  iuPokerTableMinimized=false;
- try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
+ // Cada confirmação de uma roleta inicia uma partida NOVA.
+ // Invalida qualquer mão, render ou turno pendente da partida anterior.
+ if(typeof botActionTimer!=='undefined'&&botActionTimer!==null){clearTimeout(botActionTimer);botActionTimer=null}
+ if(typeof botTurnToken!=='undefined')botTurnToken++;
+ G=null;S=null;iuPokerLastHandResult=null;
+ iuPokerPendingPreAction=null;
+ try{
+  localStorage.removeItem('iuPokerTableShouldFloat');
+  localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);
+  localStorage.removeItem('iuPokerActiveDemoMatchId');
+  localStorage.removeItem('iuPokerActiveTablePrizeConfig');
+ }catch(e){}
  const prizeFromWheel=Number(prize);
  if(!Number.isFinite(prizeFromWheel)||prizeFromWheel<=0){alert('A roleta ainda não confirmou o prêmio. Gire novamente antes de iniciar a mesa.');return}
  const isReal=accountMode==='real'&&!!iuPokerRealMatchId;
+ // O APRENDER sempre recebe um identificador inédito por giro; o REAL usa
+ // somente o match recém-reservado pelo servidor para esta nova entrada.
+ if(!isReal){
+  iuPokerDemoMatchId='demo-'+Date.now()+'-'+Math.random().toString(36).slice(2,9);
+  try{localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
+ }
  // Reaplica os parâmetros da partida antes de iniciar o motor compartilhado.
  N=Number(iuPokerActiveTableConfig?.table_size)||Number(N)||3;
  mode=N;buy=Number(iuPokerActiveTableConfig?.buy_in)||Number(buy)||1;prize=prizeFromWheel;
