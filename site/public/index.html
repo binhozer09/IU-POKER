@@ -3848,7 +3848,7 @@ function newHand(){
  const al=G.st.map((s,i)=>s>0?i:-1).filter(i=>i>=0);
  if(G.st[0]<=0)return finish(false);
  if(al.length==1)return finish(true);
- $('chest').className='chest';G.hands++;const[sb,bb]=LV[Math.min((G.hands-1)/5|0,LV.length-1)],d=mkDeck();
+ const chestElement=$('chest');if(chestElement)chestElement.className='chest';G.hands++;const[sb,bb]=LV[Math.min((G.hands-1)/5|0,LV.length-1)],d=mkDeck();
  G.btn=nxt(G.btn,j=>G.st[j]>0);
  S={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map(s=>s<=0),acted:Array(N).fill(false),lastAction:Array(N).fill(null),h:G.st.map(s=>s>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1};
  // Regra da mesa anterior: ante de 20 fichas por jogador, antes dos blinds.
@@ -3890,7 +3890,7 @@ function equity(){
   const bd=[...S.board,...d.slice(0,need)],sc=live.map(k=>best([...S.h[k],...bd])),m=Math.max(...sc),c=sc.filter(x=>x==m).length;
   sc.forEach((x,i)=>{if(x==m)w[i]+=1/c})}
  S.eq={};live.forEach((k,i)=>S.eq[k]=(w[i]/n*100).toFixed(2))}
-function chest(a){const e=$('chest');e.className='chest show';e.innerHTML='<div class="bx2"></div><div class="amt"></div>';setTimeout(()=>{e.className='chest show gold';e.querySelector('.amt').textContent=a?'+'+fmt$(a)+' BOUNTY':'BOUNTY'},1500)}
+function chest(a){const e=$('chest');if(!e)return;e.className='chest show';e.innerHTML='<div class="bx2"></div><div class="amt"></div>';setTimeout(()=>{if(!e.isConnected)return;e.className='chest show gold';const amount=e.querySelector('.amt');if(amount)amount.textContent=a?'+'+fmt$(a)+' BOUNTY':'BOUNTY'},1500)}
 function showdown(){
  const live=S.fold.map((f,k)=>f?-1:k).filter(k=>k>=0),sc={};
  S.over=true;S.turn=-1;S.show=live.length>1;
