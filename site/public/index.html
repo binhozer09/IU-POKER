@@ -3425,7 +3425,7 @@ function iuPokerApplyServerState(state){
   }
  }
 }
-async function iuPokerShowRealWheel(state){
+async function iuPokerShowRealWheel(state,botStates=[]){
  const amount=Number(state?.prize_amount),entry=Number(state?.buy_in||selectedBuy);
  const mult=amount===entry*10000?0:amount/entry;
  buy=Number(state?.buy_in)||entry;N=Number(state?.table_size)||selectedMode;mode=N;prize=Number.isFinite(amount)&&amount>0?amount:entry;
@@ -3447,7 +3447,7 @@ async function iuPokerShowRealWheel(state){
  $('wr').textContent=T[L].prz+' '+fmt$(prize);
  await new Promise(resolve=>setTimeout(resolve,900));
  // O REAL abre o mesmo componente visual, usando o estado inicial autoritativo da partida.
- iuPokerApplyServerState(state);
+ await iuPokerPlayBotSteps(botStates,state);
 }
 async function iuPokerStartRealMatch(){
  if(iuPokerServerBusy||iuPokerModeSwitchBusy)return;
@@ -3465,7 +3465,7 @@ async function iuPokerStartRealMatch(){
   try{
    const started=await iuPokerServerRequest('start',{match_id:matchId});
    if(!started.state)throw new Error('O servidor não retornou o estado da partida.');
-   await iuPokerShowRealWheel(started.state);
+   await iuPokerShowRealWheel(started.state,started.bot_states||[]);
    window.IUPokerAuth?.refresh?.();
   }catch(e){
    const recovered=await iuPokerServerRequest('state',{match_id:matchId}).catch(()=>null);
@@ -3480,6 +3480,17 @@ async function iuPokerStartRealMatch(){
   else alert(code||'Não foi possível iniciar a partida.');
  }
  finally{iuPokerServerBusy=false;}
+}
+async function iuPokerPlayBotSteps(botStates,finalState){
+ const steps=Array.isArray(botStates)?botStates:[];
+ const toast=document.querySelector('#gameOld #game-toast');
+ for(let i=0;i<steps.length;i++){
+  if(toast)toast.textContent='Jogador '+(i+1)+' pensando...';
+  await new Promise(resolve=>setTimeout(resolve,2100));
+  iuPokerApplyServerState(steps[i]);
+ }
+ if(finalState)iuPokerApplyServerState(finalState);
+ if(toast)toast.textContent='';
 }
 async function iuPokerSendMove(kind,to){
  if(iuPokerServerBusy||!iuPokerRealMatchId)return;
@@ -3502,7 +3513,7 @@ async function iuPokerSendMove(kind,to){
  try{
   const result=await iuPokerServerRequest('action',{match_id:matchId,move:pending.move,to:pending.to,action_id:pending.id});
   try{localStorage.removeItem(key)}catch(e){}
-  iuPokerApplyServerState(result.state);
+  await iuPokerPlayBotSteps(result.bot_states,result.state);
  }catch(e){
   const message=String(e.message||'');
   if(message.includes('CONFLICT')){
