@@ -4030,20 +4030,16 @@ function newHand(){
  const al=G.st.map((s,i)=>s>0?i:-1).filter(i=>i>=0);
  if(G.st[0]<=0)return finish(false);
  if(al.length==1)return finish(true);
- const chestElement=$('chest');if(chestElement)chestElement.className='chest';G.hands++;const[sb,bb]=LV[Math.min((G.hands-1)/5|0,LV.length-1)],d=mkDeck();
+ const chestElement=$('chest');if(chestElement)chestElement.className='chest';G.hands++;const sb=0,bb=20,d=mkDeck();
  G.btn=nxt(G.btn,j=>G.st[j]>0);
  S={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map(s=>s<=0),acted:Array(N).fill(false),lastAction:Array(N).fill(null),h:G.st.map(s=>s>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1};
- // Ante fixo: 20 fichas de cada jogador no início de cada mão, antes dos blinds.
- // O ante é lançado uma única vez em S.tot e não é devolvido em caso de fold.
+ // Ante obrigatório: cada jogador coloca 20 fichas no início de toda mão.
+ // Não há cobrança adicional de small blind ou big blind.
  G.st.forEach((stack,i)=>{if(stack<=0)return;const ante=Math.min(20,stack);S.st[i]-=ante;S.tot[i]+=ante});
- const s=al.length==2?G.btn:nxt(G.btn,j=>G.st[j]>0),b=nxt(s,j=>G.st[j]>0);
- post(s,sb);post(b,bb);S.cur=Math.max(S.bet[s],S.bet[b]);
  G.st=[...S.st];
  const playersAbleToAct=S.st.filter(stack=>stack>0).length;
- // Se os blinds/antes deixarem todos menos um jogador sem fichas para agir,
- // não existe nova decisão possível: distribui automaticamente o restante da mesa.
  if(playersAbleToAct<=1){S.turn=-1;render();setTimeout(run,900);return}
- S.turn=nxt(b,canAct);render();next();
+ S.turn=nxt(G.btn,canAct);render();next();
 }
 function post(i,a){a=Math.min(a,S.st[i]);S.st[i]-=a;S.bet[i]+=a;S.tot[i]+=a}
 function bounds(i){const maxTo=S.st[i]+S.bet[i],minimum=Math.max(10,S.cur?Math.max(S.cur*2,S.cur+S.bb):S.bb);return{maxTo,minTo:Math.min(minimum,maxTo),can:maxTo>S.cur}}
