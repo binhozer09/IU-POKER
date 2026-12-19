@@ -765,6 +765,12 @@
   window.openWithdrawalHistory = openWithdrawalHistory;
   window.closeWithdrawalHistory = closeWithdrawalHistory;
   window.openWithdrawForm = openWithdrawForm;
+  function demoPublicName(user) {
+    const meta = user?.user_metadata || {};
+    const raw = meta.username || meta.preferred_username || meta.display_name || meta.full_name || meta.name || '';
+    const clean = String(raw).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    return clean || ('Jogador ' + String(user?.id || '').slice(0, 4).toUpperCase());
+  }
   async function getDemoBalance() {
     const user = await currentUser();
     if (!user?.id) throw new Error('Entre na sua conta para carregar suas fichas do APRENDER.');
@@ -775,37 +781,43 @@
       await api('/rest/v1/iu_poker_demo_wallets?on_conflict=user_id', {
         method: 'POST',
         headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
-        body: JSON.stringify({ user_id: user.id, balance: 10000 })
+        body: JSON.stringify({ user_id: user.id, balance: 1000, player_name: demoPublicName(user) })
       }, token);
       rows = await api(path, { method: 'GET' }, token);
     }
     const balance = Number(rows?.[0]?.balance);
-    if (!Number.isSafeInteger(balance) || balance < 0) throw new Error('Não foi possível confirmar o saldo de fichas do APRENDER.');
+    if (!Number.isFinite(balance) || !Number.isInteger(balance) || balance < 0) throw new Error('Não foi possível confirmar o saldo de fichas do APRENDER.');
     return balance;
   }
   async function saveDemoBalance(balance, expectedUserId) {
     const amount = Number(balance);
-    if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('Saldo de fichas inválido.');
+    if (!Number.isFinite(amount) || !Number.isInteger(amount) || amount < 0) throw new Error('Saldo de fichas inválido.');
     const user = await currentUser();
     if (!user?.id || String(user.id) !== String(expectedUserId || '')) throw new Error('A conta mudou; saldo de demonstração não foi salvo.');
+    const persistedName = demoPublicName(user);
     const path = '/rest/v1/iu_poker_demo_wallets?user_id=eq.' + encodeURIComponent(user.id);
     let rows = await api(path, {
       method: 'PATCH',
       headers: { Prefer: 'return=representation' },
-      body: JSON.stringify({ balance: amount, updated_at: new Date().toISOString() })
+      body: JSON.stringify({ balance: amount, player_name: persistedName, updated_at: new Date().toISOString() })
     }, session?.access_token);
     if (!Array.isArray(rows) || !rows.length) {
       await getDemoBalance();
       rows = await api(path, {
         method: 'PATCH',
         headers: { Prefer: 'return=representation' },
-        body: JSON.stringify({ balance: amount, updated_at: new Date().toISOString() })
+        body: JSON.stringify({ balance: amount, player_name: persistedName, updated_at: new Date().toISOString() })
       }, session?.access_token);
     }
     if (!Array.isArray(rows) || !rows.length || Number(rows[0].balance) !== amount) {
       throw new Error('O banco não confirmou a gravação do saldo de fichas.');
     }
     return amount;
+  }
+  async function getDemoLeaderboard() {
+    const user = await currentUser();
+    if (!user?.id) throw new Error('Entre na sua conta para consultar o ranking do APRENDER.');
+    return api('/rest/v1/iu_poker_demo_leaderboard?select=player_name,balance&order=balance.desc&limit=10', { method: 'GET' }, session?.access_token);
   }
   window.IUPokerAuth = {
     getAccessToken: async () => {
@@ -821,6 +833,7 @@
     refresh: refreshUI,
     getDemoBalance,
     saveDemoBalance,
+    getDemoLeaderboard,
     refreshBalance: async () => {
       const user = await currentUser();
       if (!user?.id) throw new Error('Entre novamente para atualizar sua carteira.');
