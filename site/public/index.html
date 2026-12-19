@@ -3965,6 +3965,7 @@ function showdown(){
   w.forEach((k,j)=>won[k]+=sh+(j==0?pot-sh*w.length:0))});
  won.forEach((x,k)=>S.st[k]=Math.max(0,Math.floor(Number(S.st[k])||0))+x);G.st=[...S.st];
  const ws=won.map((x,k)=>x>0?k:-1).filter(k=>k>=0),tt=won.reduce((a,b)=>a+b,0),hn=live.length>1?catOf(Math.max(...ws.map(k=>sc[k]||0))):-1;
+ if(!ws.length&&live.length)iuPokerDiagnostic('game_invariant_failed','critical',{error_name:'ShowdownWithoutWinner',error_message:'A mão foi encerrada com jogadores ativos, mas nenhum vencedor recebeu fichas.',context:{expected_count:live.length,source_area:'showdown_calculation'}});
  S.msg=()=>ws.map(k=>k?NM[k]:T[L].you).join(' & ')+' '+T[L].won+' '+tt+(hn>=0?' · '+T[L].hn[hn]:'');
  S.bet=S.bet.map(()=>0);S.ws=ws;S.eq=null;
  const busted=S.st.map((x,k)=>x<=0&&S.h[k].length?k:-1).filter(k=>k>=0),mine=busted.length>0&&ws.includes(0);
@@ -3978,6 +3979,7 @@ function showdown(){
   if(banner){banner.textContent='WIN';banner.style.setProperty('display','block','important');banner.style.visibility='visible';banner.style.opacity='1';}
  });
  setTimeout(()=>{
+  const gameScreen=document.getElementById('gameOld');if(gameScreen&&getComputedStyle(gameScreen).display==='none')return;
   const missing=ws.filter(k=>{const banner=document.getElementById('win-'+k);if(!banner)return true;const css=getComputedStyle(banner);return css.display==='none'||css.visibility==='hidden'||Number(css.opacity)===0||banner.getBoundingClientRect().width===0});
   if(missing.length)iuPokerDiagnostic('win_banner_missing','critical',{error_name:'WinnerBannerNotVisible',error_message:'Vencedor calculado, mas o aviso WIN não ficou visível.',context:{expected_winners:ws,expected_count:ws.length,visible_count:ws.length-missing.length,source_area:'showdown_render'}});
  },180);
