@@ -4073,15 +4073,31 @@ function equity(){
   sc.forEach((x,i)=>{if(x==m)w[i]+=1/c})}
  S.eq={};live.forEach((k,i)=>S.eq[k]=(w[i]/n*100).toFixed(2))}
 function chest(a){const e=$('chest');if(!e)return;e.className='chest show';e.innerHTML='<div class="bx2"></div><div class="amt"></div>';setTimeout(()=>{if(!e.isConnected)return;e.className='chest show gold';const amount=e.querySelector('.amt');if(amount)amount.textContent=a?'+'+fmt$(a)+' BOUNTY':'BOUNTY'},1500)}
+const distributePots=(tot:number[],fold:boolean[],scores:Record<number,number>,button:number,count:number)=>{
+ const won=tot.map(()=>0),live=fold.map((f,i)=>!f?i:-1).filter(i=>i>=0);
+ const levels=[...new Set(tot.filter(x=>x>0))].sort((a,b)=>a-b);
+ let prev=0;
+ for(const level of levels){
+  const contributors=tot.map((x,i)=>x>=level?i:-1).filter(i=>i>=0);
+  const amount=(level-prev)*contributors.length;prev=level;
+  if(amount<=0)continue;
+  let eligible=contributors.filter(i=>!fold[i]);
+  if(!eligible.length)eligible=live;
+  if(!eligible.length)continue;
+  if(eligible.length===1){won[eligible[0]]+=amount;continue;}
+  const high=Math.max(...eligible.map(i=>Number(scores[i])||0));
+  const winners=eligible.filter(i=>(Number(scores[i])||0)===high);
+  const ordered=winners.sort((a,b)=>((a-button+count)%count)-((b-button+count)%count));
+  const share=Math.floor(amount/ordered.length),odd=amount%ordered.length;
+  ordered.forEach((i,k)=>won[i]+=share+(k<odd?1:0));
+ }
+ return won;
+};
 function showdown(){
  const live=S.fold.map((f,k)=>f?-1:k).filter(k=>k>=0),sc={};
  S.over=true;S.turn=-1;S.show=live.length>1;
  if(live.length>1)live.forEach(k=>sc[k]=best([...S.h[k],...S.board]));
- const lv=[...new Set(S.tot.filter(x=>x>0))].sort((a,b)=>a-b),won=S.tot.map(()=>0);let prev=0;
- lv.forEach(l=>{let pot=0;S.tot.forEach(x=>pot+=Math.min(x,l)-Math.min(x,prev));prev=l;
-  let el=live.filter(k=>S.tot[k]>=l);if(!el.length)el=live;
-  const m=Math.max(...el.map(k=>sc[k]||0)),w=el.filter(k=>(sc[k]||0)==m),sh=Math.floor(pot/w.length);
-  w.forEach((k,j)=>won[k]+=sh+(j==0?pot-sh*w.length:0))});
+ const won=distributePots(S.tot,S.fold,sc,G.btn,N);
  won.forEach((x,k)=>S.st[k]=Math.max(0,Math.floor(Number(S.st[k])||0))+x);G.st=[...S.st];
  const ws=won.map((x,k)=>x>0?k:-1).filter(k=>k>=0),tt=won.reduce((a,b)=>a+b,0),hn=live.length>1?catOf(Math.max(...ws.map(k=>sc[k]||0))):-1;
  if(!ws.length&&live.length)iuPokerDiagnostic('game_invariant_failed','critical',{error_name:'ShowdownWithoutWinner',error_message:'A mão foi encerrada com jogadores ativos, mas nenhum vencedor recebeu fichas.',context:{expected_count:live.length,source_area:'showdown_calculation'}});
