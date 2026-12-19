@@ -4138,7 +4138,6 @@ function renderOld(){
   const winBanner=old$('win-'+i);
   seat.classList.toggle('winner',won);
   if(winBanner)winBanner.style.display=won?'block':'none';
-  if(won)PokerTableUI.updateStack(i,S.st[i]);
   PokerTableUI.updateStack(i,S.st[i]);
   const bet=old$('bet-'+i),betValue=old$('betval-'+i);
   if(betValue)betValue.textContent=fmt(S.bet[i]);
