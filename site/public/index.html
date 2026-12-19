@@ -2974,6 +2974,7 @@ async function iuPokerLoadDemoRanking(){
   const rows=await window.IUPokerAuth.getDemoLeaderboard();
   if(accountMode!=='demo'||!panel.isConnected)return;
   if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div class="iu-demo-ranking-empty">O ranking aparecerá quando os jogadores começarem a acumular fichas.</div>';return}
+setInterval(()=>{if(accountMode==='demo'&&cur==='lobby')iuPokerLoadDemoRanking()},20000);
   list.innerHTML=rows.slice(0,10).map((row,index)=>'<div class="iu-demo-ranking-row"><span class="iu-demo-ranking-place">'+String(index+1).padStart(2,'0')+'</span><span class="iu-demo-ranking-name">'+iuPokerEscapeHTML(row.player_name||'Jogador')+'</span><strong class="iu-demo-ranking-balance">'+fmtChips(Number(row.balance)||0)+'</strong></div>').join('');
  }catch(error){
   list.innerHTML='<div class="iu-demo-ranking-empty">Não foi possível carregar o ranking agora.</div>';
@@ -3838,8 +3839,9 @@ async function startDemo(tableSize){
  if(tableSize===3||tableSize===6)selectedMode=tableSize;
  mode=selectedMode;
  if(bal<=0){bal=1000;walletState.demoBalance=1000;updBal();}
- if(bal<selectedBuy){alert('Você precisa de pelo menos 500 fichas para entrar nesta mesa.');return}
- spin(selectedBuy)
+ const demoEntry=Math.min(selectedBuy,Math.max(0,Math.floor(bal)));
+ if(demoEntry<=0){alert('Não foi possível carregar suas fichas do APRENDER.');return}
+ spin(demoEntry)
 }
 function lobbyMainAction(){if(accountMode==='real'){startSelected();return}startDemo()}
 function setMode(m){mode=m;selectedMode=m;lobby()}
