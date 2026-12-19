@@ -3281,24 +3281,19 @@ async function iuPokerReplaceActiveTable(nextMode){
   iuPokerShowCloseNotice('Confirme primeiro o recebimento do prêmio antes de trocar de modo.');
   return false;
  }
- const hasActiveMatch=cur==='game'||!!iuPokerRealMatchId||!!iuPokerDemoMatchId||!!S;
+ const hasActiveMatch=cur==='game'||cur==='gameOld'||!!iuPokerRealMatchId||!!iuPokerDemoMatchId||!!S;
  if(hasActiveMatch&&!iuPokerModeSwitchConfirmed){iuPokerAskModeSwitch(nextMode);return false}
  iuPokerModeSwitchBusy=true;
  try{
-  // Encerra a partida do modo anterior antes de liberar o próximo modo.
+  // Antes de sair do REAL, encerra a partida no servidor. Uma partida já
+  // concluída não recebe um segundo forfeit.
   if(accountMode==='real'){
    let oldMatch=iuPokerRealMatchId||'';
    try{oldMatch=oldMatch||localStorage.getItem(IU_POKER_MATCH_KEY)||''}catch(e){}
    if(oldMatch){
-    // O identificador pode permanecer salvo depois que o servidor já concluiu
-    // a partida. Nesse caso, não tente aplicar forfeit novamente (gera MATCH_NOT_ACTIVE).
     let current=null,alreadyInactive=false;
-    try{
-     current=await iuPokerServerRequest('state',{match_id:oldMatch});
-    }catch(stateError){
-     // O servidor pode responder MATCH_NOT_ACTIVE quando o ID salvo no
-     // navegador já foi encerrado/invalidado. Isso significa que não há
-     // partida ativa para aplicar forfeit: limpe o ID antigo e libere APRENDER.
+    try{current=await iuPokerServerRequest('state',{match_id:oldMatch})}
+    catch(stateError){
      if(String(stateError?.message||'').includes('MATCH_NOT_ACTIVE'))alreadyInactive=true;
      else throw stateError;
     }
@@ -3308,24 +3303,31 @@ async function iuPokerReplaceActiveTable(nextMode){
       if(!ended?.state?.completed)throw new Error('Não foi possível encerrar a mesa REAL atual.');
      }catch(endError){
       if(!String(endError?.message||'').includes('MATCH_NOT_ACTIVE'))throw endError;
-      // A partida já foi encerrada no servidor entre a consulta e o forfeit.
      }
     }
    }
-   iuPokerRealMatchId=null;
-   try{localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){}
-  }else{
-   G=null;S=null;iuPokerDemoMatchId=null;iuPokerActiveTableConfig=null;
-   try{
-    localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);
-    localStorage.removeItem('iuPokerActiveDemoMatchId');
-   }catch(e){}
   }
-  // Nunca deixa a mesa anterior minimizada ou uma janela independente ativa.
-  iuPokerTableMinimized=false;
-  try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
-accountMode=nextMode;
-  try{localStorage.setItem('iuPokerAccountMode',nextMode)}catch(e){}
+  // A mesa é compartilhada visualmente, mas o estado de uma partida nunca
+  // pode atravessar a troca de modo, nem ser restaurado do armazenamento local.
+  if(typeof botActionTimer!=='undefined'&&botActionTimer!==null){clearTimeout(botActionTimer);botActionTimer=null}
+  if(typeof botTurnToken!=='undefined')botTurnToken++;
+  G=null;S=null;iuPokerDemoMatchId=null;iuPokerRealMatchId=null;
+  iuPokerPendingDemoResult=null;iuPokerPendingRealResult=null;iuPokerActiveTableConfig=null;
+  iuPokerLastHandResult=null;iuPokerTableMinimized=false;
+  const end=document.querySelector('#gameOld #end')||$('end');
+  if(end)end.style.display='none';
+  const legacyEnd=document.querySelector('#game #end');
+  if(legacyEnd)legacyEnd.style.display='none';
+  try{
+   localStorage.removeItem(IU_POKER_NATIVE_SESSION_KEY);
+   localStorage.removeItem('iuPokerActiveDemoMatchId');
+   localStorage.removeItem(IU_POKER_MATCH_KEY);
+   localStorage.removeItem('iuPokerTableShouldFloat');
+   localStorage.removeItem('iuPokerActiveTablePrizeConfig');
+   localStorage.setItem('iuPokerAccountMode',nextMode);
+  }catch(e){}
+  accountMode=nextMode;
+  iuPokerModeSwitchConfirmed=false;
   show('lobby');updateAccountHeader();lobby();
   return true;
  }catch(e){
