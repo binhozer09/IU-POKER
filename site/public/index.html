@@ -4301,7 +4301,7 @@ function renderOld(){
  const suit=['♠','♥','♦','♣'];
  const rank=c=>({11:'J',12:'Q',13:'K',14:'A'}[c.r]||c.r);
  const cardCode=c=>String(rank(c))+suit[c.s];
- const seatPos=N==3?['seat-0','seat-5','seat-1']:['seat-0','seat-5','seat-3','seat-2','seat-1'];
+ const seatPos=N==3?['seat-0','seat-5','seat-1']:['seat-0','seat-5','seat-3','seat-4','seat-1'];
  updBal();
  PokerTableUI.setBlindsText('Hold’em · '+t.blinds+' '+S.sb+'/'+S.bb+' · '+N+'-Max');
  PokerTableUI.updatePot(sumTot(),sumTot()>0&&S.board.length?sumTot():0);
