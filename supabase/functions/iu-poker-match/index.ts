@@ -46,7 +46,7 @@ const settleHand=(s:any)=>{
  if(ids.length>1)ids.forEach((i:number)=>scores[i]=best([...S.h[i],...S.board]));
  const levels=[...new Set(S.tot.filter((x:number)=>x>0))].sort((a:number,b:number)=>a-b),won=S.tot.map(()=>0);let prev=0;
  levels.forEach((level:number)=>{let pot=0;S.tot.forEach((x:number)=>pot+=Math.min(x,level)-Math.min(x,prev));prev=level;let eligible=ids.filter((i:number)=>S.tot[i]>=level);if(!eligible.length)eligible=ids;const mx=Math.max(...eligible.map((i:number)=>scores[i]||0)),w=eligible.filter((i:number)=>(scores[i]||0)===mx),share=Math.floor(pot/w.length);w.forEach((i:number,k:number)=>won[i]+=share+(k===0?pot-share*w.length:0))});
- won.forEach((x:number,i:number)=>S.st[i]=Math.max(0,Math.floor(Number(S.st[i])||0))+x);s.G.st=[...S.st];S.bet=S.bet.map(()=>0);S.ws=won.map((x:number,i:number)=>x>0?i:-1).filter((i:number)=>i>=0);S.eq=null;
+ won.forEach((x:number,i:number)=>S.st[i]=Math.max(0,Math.floor(Number(S.st[i])||0))+x);s.G.st=[...S.st];S.ws=won.map((x:number,i:number)=>x>0?i:-1).filter((i:number)=>i>=0);S.eq=null;
  S.result={winner_seats:S.ws,won,total:won.reduce((a:number,b:number)=>a+b,0),hand_rank:ids.length>1?catOf(Math.max(...ids.map((i:number)=>scores[i]||0))):-1};
  s.last_hand_result={winner_seats:[...S.ws],won:[...won],total:S.result.total,hand_rank:S.result.hand_rank};
  S.hands++;
@@ -57,7 +57,7 @@ const settleHand=(s:any)=>{
   s.winner_user_id=S.st[0]>0?s.user_id:null;
   return;
  }
- s.S=null;
+ // Preserva a mão encerrada por 2,5s para exibir pote, fichas e WIN.
 };
 const beginHand=(s:any)=>{
  const G=s.G,N=s.N,alive=G.st.map((x:number,i:number)=>x>0?i:-1).filter((i:number)=>i>=0);
@@ -135,7 +135,9 @@ const botAction=(s:any)=>{
 const advanceBots=(s:any)=>{
  let guard=0;
  while(!s.completed&&guard++<300){
-  if(!s.S||s.S.over){beginHand(s);if(s.completed)break}
+  if(s.S?.over)break;
+  if(!s.S){beginHand(s);if(s.completed)break}
+  if(s.S?.over)break;
   if(s.S.turn===0)break;
   if(s.S.turn>0){botAction(s);continue}
   if(s.S.turn===-1){runout(s);continue}
@@ -209,6 +211,15 @@ Deno.serve(async(req:Request)=>{
   if(action==="state"){
    if(!state)return json({success:false,error:"MATCH_NOT_STARTED"},409);
    normalizeStacks(state);
+   return json({success:true,state:publicState(state)});
+  }
+  if(action==="advance"){
+   if(row.status!=="STARTED"||!state||state.completed)return json({success:false,error:"MATCH_NOT_ACTIVE"},409);
+   if(state.S?.over){state.S=null;beginHand(state);}
+   advanceBots(state);
+   const save=await fetch(url+"/rest/v1/rpc/iu_poker_store_engine_state",{method:"POST",headers:admin,body:JSON.stringify({p_match_id:matchId,p_expected_updated_at:row.updated_at,p_server_state:{engine:state,winner_user_id:state.winner_user_id,prize_amount:state.prize_amount,user_finish_place:state.user_finish_place??null},p_status:state.completed?"COMPLETED":"STARTED",p_prize_multiplier:Number(row.prize_multiplier||2),p_prize_amount:Number(row.prize_amount||state.prize_amount||0)})});
+   const saved=await save.json().catch(()=>({}));
+   if(!save.ok||saved?.saved!==true)return json({success:false,error:"MATCH_STATE_CONFLICT"},409);
    return json({success:true,state:publicState(state)});
   }
   if(action==="action"){
