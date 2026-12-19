@@ -100,7 +100,7 @@ const endRound=(s:any)=>{
  if(canBet<=1){S.turn=-1;equity(s);runout(s);return}
  S.stage++;deal(s);S.turn=next(s,S.btn,(i:number)=>canAct(s,i));
 };
-const runout=(s:any)=>{const S=s.S;while(S.stage<3){S.stage++;deal(s)}settleHand(s)};
+const runout=(s:any)=>{const S=s.S;if(S.stage<3){S.stage++;deal(s)}if(S.stage===3)settleHand(s)};
 const botEquity=(s:any,i:number)=>{
  // Mesma estimativa do APRENDER: o bot conhece apenas a própria mão e as cartas públicas.
  const S=s.S,active=S.fold.map((f:boolean,k:number)=>!f&&k!==i?k:-1).filter((k:number)=>k>=0);
@@ -143,7 +143,7 @@ const advanceBots=(s:any)=>{
   if(s.S?.over)break;
   if(s.S.turn===0)break;
   if(s.S.turn>0){botAction(s);continue}
-  if(s.S.turn===-1){runout(s);continue}
+  if(s.S.turn===-1){runout(s);break}
   break;
  }
 };
