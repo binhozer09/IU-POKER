@@ -2267,8 +2267,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
     <div class="hero-actions" id="heroActions">
      <div class="bet-presets" id="betPresets">
       <button type="button" class="preset-btn" data-preset-index="0" onclick="go('r',0)"><span>All-in</span><b>0</b></button>
-      <button type="button" class="preset-btn" data-preset-index="1" onclick="go('r',1)"><span>100%</span><b>0</b></button>
-      <button type="button" class="preset-btn" data-preset-index="2" onclick="go('r',2)"><span>75%</span><b>0</b></button>
+            <button type="button" class="preset-btn" data-preset-index="2" onclick="go('r',2)"><span>75%</span><b>0</b></button>
       <button type="button" class="preset-btn" data-preset-index="3" onclick="go('r',3)"><span>50%</span><b>0</b></button>
       <button type="button" class="preset-btn" data-preset-index="4" onclick="go('r',4)"><span>33%</span><b>0</b></button>
       <button type="button" class="preset-btn" data-preset-index="5" onclick="go('r',5)"><span>20%</span><b>0</b></button>
@@ -2276,8 +2275,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
      <div class="main-action-btns">
       <button type="button" class="act-btn fold" id="btnFold" data-iu-action="fold">Desistir</button>
       <button type="button" class="act-btn call" id="btnCall" data-iu-action="call">Passar / Call</button>
-      <button type="button" class="act-btn raise" id="btnRaise" data-iu-action="raise">Apostar</button>
-     </div>
+           </div>
     </div>
     <div id="game-toast">Sua vez de jogar</div>
     <div id="end"><div id="endt"></div><div class="end-actions"><button type="button" class="end-lobby" onclick="iuPokerReturnToLobbyAfterResult()">VOLTAR PRO LOBBY</button><button type="button" class="end-again" onclick="iuPokerPlayAgain()">JOGAR NOVAMENTE</button></div></div>
@@ -3928,7 +3926,7 @@ async function bot(){
 function opts(){
  const b=bounds(0),stack=Math.max(0,Math.floor(Number(S.st[0])||0)),already=Math.max(0,Math.floor(Number(S.bet[0])||0));
  // Percentuais sobre as fichas ainda disponíveis do jogador, nunca sobre o pote.
- const targets=[['All-in',b.maxTo],['100%',already+stack],['75%',already+Math.floor(stack*.75)],['50%',already+Math.floor(stack*.50)],['33%',already+Math.floor(stack*.33)],['20%',already+Math.floor(stack*.20)]];
+ const targets=[['All-in',b.maxTo],['75%',already+Math.floor(stack*.75)],['50%',already+Math.floor(stack*.50)],['33%',already+Math.floor(stack*.33)],['20%',already+Math.floor(stack*.20)]];
  return{b,list:targets.map(([l,t])=>({l,to:Math.min(b.maxTo,Math.max(already,Math.floor(Number(t)||0))),all:l==='All-in'}))};
 }
 function go(t,i){
@@ -4055,17 +4053,15 @@ function renderOld(){
  const waitingForOther=Number(S.turn)>0&&!S.over;
  const heroActions=old$('heroActions');
  if(heroActions){heroActions.classList.toggle('visible',my||waitingForOther);heroActions.classList.toggle('pre-action-mode',waitingForOther);}
- const foldBtn=old$('btnFold'),callBtn=old$('btnCall'),raiseBtn=old$('btnRaise');
+ const foldBtn=old$('btnFold'),callBtn=old$('btnCall');
  foldBtn.textContent=t.fold;
  callBtn.textContent=call>0?t.call+' '+fmt(Math.min(call,S.st[0])):'Passar';
- raiseBtn.textContent=t.raise||'Apostar';
  foldBtn.disabled=!(my||waitingForOther);
  callBtn.disabled=my?false:!(waitingForOther&&call===0);
- raiseBtn.disabled=!my||!o.b.can;
  // Os três botões principais são acionados pelo listener delegado único abaixo.
  foldBtn.classList.toggle('preselected',!my&&iuPokerPendingPreAction==='fold');
  callBtn.classList.toggle('preselected',!my&&iuPokerPendingPreAction==='check');
- [foldBtn,callBtn,raiseBtn].forEach(b=>{b.style.opacity=my||waitingForOther?'1':'.45'});
+ [foldBtn,callBtn].forEach(b=>{b.style.opacity=my||waitingForOther?'1':'.45'});
  const gameToast=old$('game-toast');
  if(gameToast){gameToast.textContent=S.over?(S.msg?S.msg():'Mão encerrada'):my?'':waitingForOther?(iuPokerPendingPreAction==='fold'?'Desistir pré-selecionado — aguardando sua vez':iuPokerPendingPreAction==='check'?'Passar pré-selecionado — aguardando sua vez':'Aguardando ação dos jogadores'):'Aguardando próxima ação';gameToast.style.display=my?'none':'';}
  syncTimebank();
@@ -4083,7 +4079,7 @@ document.addEventListener('click',event=>{
   event.stopImmediatePropagation();
   if(preset.disabled||!S||Number(S.turn)!==0||S.over)return;
   const index=Number(preset.dataset.presetIndex);
-  if(Number.isInteger(index)&&index>=0&&index<6)go('r',index);
+  if(Number.isInteger(index)&&index>=0&&index<5)go('r',index);
   return;
  }
  const button=target.closest('#gameOld button[data-iu-action]');
@@ -4098,9 +4094,6 @@ document.addEventListener('click',event=>{
   case 'call':
    if(S&&Number(S.turn)!==0&&!S.over)iuPokerQueuePreAction('check');
    else goC();
-   break;
-  case 'raise':
-   goR();
    break;
  }
 },true);
