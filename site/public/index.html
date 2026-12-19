@@ -4007,7 +4007,7 @@ function renderOld(){
  P.forEach((p,i)=>{
   const seat=old$('seat-'+i);if(!seat)return;
   seat.classList.remove('seat-'+i);seat.classList.add(seatPos[i]);
-  const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!((S.over&&S.ws&&S.ws.includes(i))||(!S.over&&iuPokerLastHandResult?.winner_seats?.includes(i)));
+  const out=!S.h[i].length,fd=S.fold[i]&&!out,won=!!(S.over&&Array.isArray(S.ws)&&S.ws.includes(i));
   if(fd||out)seat.classList.add('folded');
   const actionLine=old$('player-action-'+i);
   if(actionLine){actionLine.textContent='';actionLine.className='player-action-line';actionLine.style.display='none';}
