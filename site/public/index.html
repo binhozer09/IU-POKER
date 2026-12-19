@@ -2974,13 +2974,13 @@ async function iuPokerLoadDemoRanking(){
   const rows=await window.IUPokerAuth.getDemoLeaderboard();
   if(accountMode!=='demo'||!panel.isConnected)return;
   if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div class="iu-demo-ranking-empty">O ranking aparecerá quando os jogadores começarem a acumular fichas.</div>';return}
-setInterval(()=>{if(accountMode==='demo'&&cur==='lobby')iuPokerLoadDemoRanking()},20000);
   list.innerHTML=rows.slice(0,10).map((row,index)=>'<div class="iu-demo-ranking-row"><span class="iu-demo-ranking-place">'+String(index+1).padStart(2,'0')+'</span><span class="iu-demo-ranking-name">'+iuPokerEscapeHTML(row.player_name||'Jogador')+'</span><strong class="iu-demo-ranking-balance">'+fmtChips(Number(row.balance)||0)+'</strong></div>').join('');
  }catch(error){
   list.innerHTML='<div class="iu-demo-ranking-empty">Não foi possível carregar o ranking agora.</div>';
   iuPokerDiagnostic('demo_leaderboard_load_failed','error',{action:'load_demo_leaderboard',error_name:error?.name||'LeaderboardLoadError',error_message:error?.message||'Falha ao carregar o ranking do APRENDER.'});
  }
 }
+setInterval(()=>{if(accountMode==='demo'&&cur==='lobby')iuPokerLoadDemoRanking()},20000);
 function updBal(){if(accountMode==='real'){const real=readRealBalance();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(real));updateAccountHeader();return}walletState.demoBalance=Math.max(0,Math.floor(Number(bal)||0));iuPokerQueueDemoWalletSave();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmtChips(walletState.demoBalance));updateAccountHeader()}
 function creditWinnings(amount){if(accountMode==='real')return;const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
 /* Tradução global PT/EN: cobre textos estáticos e também conteúdo criado
