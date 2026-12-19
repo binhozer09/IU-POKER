@@ -2220,7 +2220,7 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   <div class="top"><div class="ic" onclick="lobby()">←</div><div class="sp1" id="wt"></div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="wwrap"><div class="ptr"></div><svg viewBox="-108 -108 216 216"><circle r="106" fill="#c9a24a"/><circle r="102" fill="#1a1008"/><g id="wh"></g><circle r="24" fill="#2b1a00" stroke="#f2c96b" stroke-width="3"/><text text-anchor="middle" y="-2" font-size="8" font-weight="800" fill="#f2c96b">GOLD</text><text text-anchor="middle" y="8" font-size="8" font-weight="800" fill="#f2c96b">SPIN</text></svg></div>
   <div class="sub" id="wr" style="font-size:24px;font-weight:800;color:var(--gold);min-height:30px"></div>
-  <div class="sub" style="margin-top:10px">FICHAS DEMO · <b class="bl"></b></div><div style="text-align:center;margin-top:14px"><button class="big" id="go" style="display:none" onclick="startTour()" data-i="play"></button></div>
+  <div class="sub" style="margin-top:10px"><span id="wheel-prize-type">PRÊMIO REAL ×</span> <b class="bl"></b></div><div style="text-align:center;margin-top:14px"><button class="big" id="go" style="display:none" onclick="startTour()" data-i="play"></button></div>
  </div>
  
   <div class="scr" id="gameOld">
@@ -3613,6 +3613,7 @@ function lobbyInfo(kind,el){
  const msgs={prize:'A premiação é definida pela roleta antes de cada partida. Os multiplicadores aparecem no giro.',gold:'Desafio de Ouro Diário: esta área ainda não está conectada ao jogo.',about:'Spin & Gold: torneio rápido de poker em que o prêmio é definido por um multiplicador antes da partida.'};
  if(kind!=='game')alert(msgs[kind]||'Informações do IU POKER.');
 }
+function updateWheelPrizeType(){const el=$('wheel-prize-type');if(el)el.textContent=accountMode==='real'?'PRÊMIO REAL ×':'FICHAS DEMO ×'}
 function buildWheel(){
  const R=100,pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)];
  const demo=accountMode==='demo',values=demo?DEMO_WHEEL_VALUES:realWheelValues(mode),step=360/values.length;
