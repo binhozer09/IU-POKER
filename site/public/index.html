@@ -4418,3 +4418,17 @@ if ("serviceWorker" in navigator) {
  #gameOld #seatsContainer>.seat .hole-cards-back .mini-back {animation:none!important}
 }
 </style>
+
+<script id="iu-remove-obsolete-bet-controls">
+(()=>{
+ const clean=()=>{
+  document.querySelectorAll('#gameOld button, #game button, #gameOld [role="button"], #game [role="button"]').forEach(el=>{
+   const label=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim().toLocaleUpperCase('pt-BR');
+   if(el.id==='btnRaise'||label==='100%'||label==='AUMENTAR')el.remove();
+  });
+ };
+ clean();
+ const root=document.getElementById('gameOld')||document.body;
+ new MutationObserver(clean).observe(root,{childList:true,subtree:true});
+})();
+</script>
