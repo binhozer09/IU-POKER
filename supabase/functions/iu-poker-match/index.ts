@@ -66,8 +66,9 @@ const beginHand=(s:any)=>{
  const [sb,bb]=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]][Math.min(Math.floor((handNumber-1)/5),7)];
  G.btn=next(s,G.btn,(i:number)=>G.st[i]>0);
  const d=makeDeck(),S:any={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map((x:number)=>x<=0),acted:Array(N).fill(false),lastAction:Array(N).fill(null),h:G.st.map((x:number)=>x>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1,btn:G.btn,hands:G.hands||0};
- // Igual ao APRENDER: ante de 20 fichas por participante antes dos blinds.
- G.st.forEach((stack:number,i:number)=>{if(stack<=0)return;post({S},i,Math.min(20,stack))});
+ // Ante fixo: 10 fichas de cada jogador no início de cada mão, antes dos blinds.
+ // post() é chamado uma única vez aqui; fold não devolve o ante.
+ G.st.forEach((stack:number,i:number)=>{if(stack<=0)return;post({S},i,Math.min(10,stack))});
  const small=alive.length===2?G.btn:next(s,G.btn,(i:number)=>G.st[i]>0),big=next(s,small,(i:number)=>G.st[i]>0);
  post({S},small,sb);post({S},big,bb);S.cur=Math.max(S.bet[small],S.bet[big]);G.st=[...S.st];S.turn=next(s,big,(i:number)=>canAct({S},i));s.S=S;
 };
