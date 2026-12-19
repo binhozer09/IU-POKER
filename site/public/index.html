@@ -3836,9 +3836,15 @@ function go(t,i){
  if(!Number.isInteger(index)||index<0||index>=o.list.length)return;
  const choice=o.list[index];
  if(!choice)return;
- // Quando a pilha não cobre um aumento, o máximo disponível ainda pode
- // pagar a aposta atual em all-in. Nesse caso a ação correta é pagar,
- // não bloquear silenciosamente o botão de porcentagem.
+ // REAL envia a jogada ao servidor, que controla os bots e o turno oficial.
+ // Se o stack só cobre o call, o preset vira pagar; caso contrário, aumenta.
+ if(accountMode==='real'){
+  if(!iuPokerRealMatchId)return;
+  iuPokerPendingPreAction=null;
+  if(choice.to<=S.cur){iuPokerSendMove('check_call');return}
+  iuPokerSendMove('raise',choice.to);return;
+ }
+ // APRENDER mantém o motor local original.
  if(choice.to<=S.cur){act(0,'c');return}
  act(0,'r',choice.to);
 }
@@ -3846,12 +3852,28 @@ const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩�
 const fmtc=n=>n.toLocaleString('de-DE');
 function fit(){const w=innerWidth,h=innerHeight,p=h>w,s=Math.min((p?h:w)/1280,(p?w:h)/720),st=$('stage');st.style.transform=p?`translate(${(w+720*s)/2}px,${(h-1280*s)/2}px) rotate(90deg) scale(${s})`:`translate(${(w-1280*s)/2}px,${(h-720*s)/2}px) scale(${s})`}
 addEventListener('resize',()=>{if(cur=='game')fit()});
-function goF(){if(!S||Number(S.turn)!==0||S.over)return;iuPokerPendingPreAction=null;act(0,'f')}
-function goC(){if(!S||Number(S.turn)!==0||S.over)return;iuPokerPendingPreAction=null;act(0,'c')}
+function goF(){
+ if(!S||Number(S.turn)!==0||S.over)return;
+ iuPokerPendingPreAction=null;
+ if(accountMode==='real'){if(iuPokerRealMatchId)iuPokerSendMove('fold');return}
+ act(0,'f');
+}
+function goC(){
+ if(!S||Number(S.turn)!==0||S.over)return;
+ iuPokerPendingPreAction=null;
+ if(accountMode==='real'){if(iuPokerRealMatchId)iuPokerSendMove('check_call');return}
+ act(0,'c');
+}
 function goR(){
  if(!S||Number(S.turn)!==0||S.over)return;
  const b=bounds(0),target=Math.min(b.maxTo,Math.max(b.minTo,S.rt==null?b.minTo:S.rt));
  // Sem fichas para aumentar: se ainda há fichas, pagar o que for possível.
+ if(accountMode==='real'){
+  if(!iuPokerRealMatchId)return;
+  iuPokerPendingPreAction=null;
+  if(target<=S.cur){iuPokerSendMove('check_call');return}
+  iuPokerSendMove('raise',target);return;
+ }
  if(target<=S.cur){act(0,'c');return}
  act(0,'r',target);
 }
