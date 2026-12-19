@@ -3670,7 +3670,9 @@ async function iuPokerPlayBotSteps(botStates,finalState){
   decision++;
   const handFinished=!!current.S?.over;
   if(toast)toast.textContent=handFinished?'WIN · próxima mão em instantes...':current.S?.turn===-1?'Revelando próxima carta...':'Jogador '+(current.S?.turn??decision)+' pensando...';
-  await new Promise(resolve=>setTimeout(resolve,handFinished?6500:current.S?.turn===-1?2300:2100));
+  const thinkDelays=[1000,1800,2600];
+  const thinkDelay=thinkDelays[Math.floor(Math.random()*thinkDelays.length)];
+  await new Promise(resolve=>setTimeout(resolve,handFinished?6500:current.S?.turn===-1?2300:thinkDelay));
   const next=await iuPokerServerRequest('advance',{match_id:iuPokerRealMatchId});
   if(!next?.state)throw new Error('O servidor não retornou a próxima jogada dos bots.');
   current=next.state;
