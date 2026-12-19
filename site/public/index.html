@@ -2780,6 +2780,39 @@ body.iu-modal-open{overflow:hidden!important}
 </script>
 <script>
 const $=id=>document.getElementById(id),old$=id=>document.querySelector('#gameOld #'+id);
+const IU_POKER_DIAGNOSTICS_URL='https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/iu-poker-diagnostics';
+const iuPokerDiagRecent=new Map();
+function iuPokerDiagnostic(event,severity='error',extra={}){
+ try{
+  const message=String(extra.error_message||'').slice(0,700),key=event+'|'+message;
+  const now=Date.now(),last=iuPokerDiagRecent.get(key)||0;
+  if(now-last<30000)return;
+  iuPokerDiagRecent.set(key,now);
+  if(iuPokerDiagRecent.size>80)iuPokerDiagRecent.clear();
+  let mode='unknown',screen='unknown',stage=null,turn=null,size=null;
+  try{mode=typeof accountMode!=='undefined'?accountMode:'unknown';screen=typeof cur!=='undefined'?cur:'unknown';stage=typeof S!=='undefined'&&S?S.stage:null;turn=typeof S!=='undefined'&&S?S.turn:null;size=typeof N!=='undefined'?N:null}catch(_){}
+  Promise.resolve(window.IUPokerAuth?.getAccessToken?.()).then(token=>{
+   if(!token)return;
+   const payload={
+    event,severity,game_mode:mode,screen,game_stage:Number.isInteger(stage)?stage:null,
+    turn_seat:Number.isInteger(turn)?turn:null,table_size:[3,6].includes(size)?size:null,
+    action:String(extra.action||'').slice(0,60),
+    duration_ms:Number.isFinite(extra.duration_ms)?Math.max(0,Math.min(120000,Math.round(extra.duration_ms))):null,
+    error_name:String(extra.error_name||'').slice(0,100),error_message:message,
+    context:extra.context&&typeof extra.context==='object'?extra.context:{}
+   };
+   fetch(IU_POKER_DIAGNOSTICS_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':'sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK','Authorization':'Bearer '+token},body:JSON.stringify(payload)}).catch(()=>{});
+  }).catch(()=>{});
+ }catch(_){}
+}
+window.addEventListener('error',event=>{
+ iuPokerDiagnostic('window_error','error',{error_name:event.error?.name||'Error',error_message:event.message||'Erro JavaScript'});
+});
+window.addEventListener('unhandledrejection',event=>{
+ const reason=event.reason;
+ iuPokerDiagnostic('unhandled_rejection','error',{error_name:reason?.name||'UnhandledRejection',error_message:reason?.message||String(reason||'Promise rejeitada')});
+});
+window.addEventListener('load',()=>setTimeout(()=>iuPokerDiagnostic('diagnostic_probe','info',{context:{source_area:'page_load'}}),1200),{once:true});
 const SU=['♠','♥','♦','♣'],RN={11:'J',12:'Q',13:'K',14:'A'},rn=r=>RN[r]||r,NM=['','MarcosRJ','CarolPoker','RafaelBR','ThiagoTop','Juliana88'],AV=['😎','🐯','🐵','🦉','🦊','🐻'];
 const AVATARES_SVG = [
 `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="g0" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#65a30d"/><stop offset="100%" stop-color="#1a2e05"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g0)"/><path d="M22 95 C22 70, 78 70, 78 95 Z" fill="#854d0e"/><path d="M25 45 Q50 15 75 45 L82 82 L18 82 Z" fill="#fef08a"/><circle cx="50" cy="50" r="21" fill="#fed7aa"/><path d="M29 45 Q50 28 71 45 Q65 32 50 32 Q35 32 29 45 Z" fill="#eab308"/><circle cx="43" cy="49" r="2.5" fill="#1e293b"/><circle cx="57" cy="49" r="2.5" fill="#1e293b"/><path d="M45 59 Q50 63 55 59" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
@@ -3349,15 +3382,29 @@ function requestRealDeposit(){
  setTimeout(()=>{if(typeof openDepositForm==='function')openDepositForm()},80);
 }
 async function iuPokerServerRequest(action,payload={}){
- const token=await window.IUPokerAuth?.getAccessToken?.();
- if(!token)throw new Error('Entre na sua conta para jogar.');
- const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/iu-poker-match',{
-  method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK','Authorization':'Bearer '+token},
-  body:JSON.stringify({action,...payload})
- });
- const data=await response.json().catch(()=>({}));
- if(!response.ok||!data.success)throw new Error(data.error||'Falha na partida segura.');
- return data;
+ const started=Date.now();
+ try{
+  const token=await window.IUPokerAuth?.getAccessToken?.();
+  if(!token)throw new Error('Entre na sua conta para jogar.');
+  const response=await fetch('https://qbwsaahlkovrejwliefv.supabase.co/functions/v1/iu-poker-match',{
+   method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_IUeH0RsYhkHpsBflAPo1WQ_1VVPbsAK','Authorization':'Bearer '+token},
+   body:JSON.stringify({action,...payload})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.success){
+   iuPokerDiagnostic('server_request_failed','error',{action,duration_ms:Date.now()-started,error_name:'MatchRequestError',error_message:data.error||'Falha na partida segura.',context:{http_status:response.status,response_ok:false,source_area:'match_api'}});
+   throw new Error(data.error||'Falha na partida segura.');
+  }
+  return data;
+ }catch(error){
+  if(!String(error?.message||'').match(/^(INSUFFICIENT_FUNDS|CPF_REQUIRED|MATCH_NOT_ACTIVE|MATCH_NOT_STARTED)$/)){
+   iuPokerDiagnostic('server_request_failed','error',{action,duration_ms:Date.now()-started,error_name:error?.name||'NetworkError',error_message:error?.message||'Falha de conexão',context:{source_area:'match_api'}});
+  }
+  throw error;
+ }finally{
+  const duration=Date.now()-started;
+  if(duration>3500)iuPokerDiagnostic('server_request_slow','warning',{action,duration_ms:duration,error_message:'Requisição demorou mais que 3,5 segundos.',context:{source_area:'match_api'}});
+ }
 }
 let iuPokerRealMatchId=null,iuPokerServerBusy=false,iuPokerDemoMatchId=null,iuPokerLastHandResult=null;const iuPokerDemoPaidMatches=new Set();
 try{iuPokerDemoMatchId=localStorage.getItem('iuPokerActiveDemoMatchId')||null}catch(e){}
@@ -3930,6 +3977,10 @@ function showdown(){
   if(seat)seat.classList.add('winner');
   if(banner){banner.textContent='WIN';banner.style.setProperty('display','block','important');banner.style.visibility='visible';banner.style.opacity='1';}
  });
+ setTimeout(()=>{
+  const missing=ws.filter(k=>{const banner=document.getElementById('win-'+k);if(!banner)return true;const css=getComputedStyle(banner);return css.display==='none'||css.visibility==='hidden'||Number(css.opacity)===0||banner.getBoundingClientRect().width===0});
+  if(missing.length)iuPokerDiagnostic('win_banner_missing','critical',{error_name:'WinnerBannerNotVisible',error_message:'Vencedor calculado, mas o aviso WIN não ficou visível.',context:{expected_winners:ws,expected_count:ws.length,visible_count:ws.length-missing.length,source_area:'showdown_render'}});
+ },180);
  if(busted.length)chest(mine?buy:0);
  if(G.st[0]<=0){finish(false);return}
  if(alive<=1){finish(true);return}
