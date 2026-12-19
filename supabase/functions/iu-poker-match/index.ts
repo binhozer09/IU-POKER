@@ -187,7 +187,7 @@ Deno.serve(async(req:Request)=>{
   const body=await req.json(),action=String(body?.action||""),matchId=String(body?.match_id||"");
   if(action==="reserve"){
    const tableSize=Number(body?.table_size),buyIn=Number(body?.buy_in),key=String(req.headers.get("Idempotency-Key")||body?.idempotency_key||"");
-   if(![3,6].includes(tableSize)||![1,3,5,10,20,50,100,250,500].includes(buyIn)||key.length<12||key.length>100)return json({success:false,error:"INVALID_MATCH_PARAMETERS"},400);
+   if(![3,5].includes(tableSize)||![1,3,5,10,20,50,100,250,500].includes(buyIn)||key.length<12||key.length>100)return json({success:false,error:"INVALID_MATCH_PARAMETERS"},400);
    const rpc=await fetch(url+"/rest/v1/rpc/iu_poker_reserve_buyin",{method:"POST",headers:admin,body:JSON.stringify({p_user_id:user.id,p_table_size:tableSize,p_buy_in:buyIn,p_idempotency_key:key})});
    const result=await rpc.json().catch(()=>({}));
    if(!rpc.ok){const m=String(result?.message||result?.details||"");const error=m.includes("INSUFFICIENT_FUNDS")?"INSUFFICIENT_FUNDS":m.includes("CPF_REQUIRED")?"CPF_REQUIRED":m.includes("WALLET_NOT_FOUND")?"WALLET_NOT_FOUND":"RESERVATION_FAILED";return json({success:false,error},error==="INSUFFICIENT_FUNDS"?409:400)}
