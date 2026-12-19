@@ -18,15 +18,13 @@ const score5=(c:any[])=>{
 };
 const best=(cards:any[])=>{let high=0;for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++)high=Math.max(high,score5(cards.filter((_,k)=>k!==i&&k!==j)));return high};
 const catOf=(v:number)=>Math.floor(v/1e10);
-const pickPrize=(buy:number,table:number)=>{
- // O multiplicador-base acompanha o tamanho escolhido: 3 jogadores = 3x;
- // 6 jogadores = 6x. Os setores seguintes são 2x, 3x e 4x essa base.
- // O prêmio especial de R$ 10.000 permanece fixo e tem chance de 1 em 1 milhão.
- const base=table;
- if(rand(1000000)===0)return 10000; // jackpot: 10.000x o buy-in (R$1=R$10 mil; R$3=R$30 mil)
- if(rand(100)===0)return base*4; // setor final: aproximadamente 1 em 100
- if(rand(20)===0)return base*3;  // terceiro setor: aproximadamente 1 em 20
- return rand(2)===0?base:base*2; // setores comuns dividem as chances restantes
+const pickPrize=(_buy:number,_table:number)=>{
+ // A roleta REAL usa os mesmos multiplicadores para todas as caixas e mesas:
+ // X2, X3, X4 e Ouro X1000 (ouro equivale a 1.000 vezes o buy-in).
+ // O Ouro mantém chance de 1 em 1 milhão; X4 é raro (aprox. 1 em 100).
+ if(rand(1000000)===0)return 1000;
+ if(rand(100)===0)return 4;
+ return rand(2)===0?2:3;
 };
 const next=(s:any,i:number,p:(j:number)=>boolean)=>{for(let k=1;k<=s.N;k++){const j=(i+k)%s.N;if(p(j))return j}return -1};
 const live=(s:any)=>s.S.fold.filter((x:boolean)=>!x).length;
