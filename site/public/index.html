@@ -3167,7 +3167,16 @@ async function iuPokerConfirmCloseTable(){
    if(matchId){
     const result=await iuPokerServerRequest('forfeit',{match_id:matchId});
     if(!result?.state?.completed)throw new Error('O servidor não confirmou o encerramento da partida.');
-    iuPokerApplyServerState(result.state);
+    const botSteps=Array.isArray(result.bot_states)?result.bot_states:[];
+  if(botSteps.length){
+   const toast=document.querySelector('#gameOld #game-toast');
+   for(let i=0;i<botSteps.length;i++){
+    if(toast)toast.textContent='Jogador '+(i+1)+' pensando e fazendo sua jogada...';
+    await new Promise(resolve=>setTimeout(resolve,1450));
+    iuPokerApplyServerState(botSteps[i]);
+   }
+   if(result.state)iuPokerApplyServerState(result.state);
+  }else iuPokerApplyServerState(result.state);
     iuPokerPendingRealResult=null;
     try{localStorage.removeItem(IU_POKER_MATCH_KEY)}catch(e){}
     iuPokerRealMatchId=null;
