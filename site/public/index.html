@@ -3363,8 +3363,8 @@ async function iuPokerShowRealWheel(state){
  await new Promise(resolve=>setTimeout(resolve,5100));
  $('wr').textContent=T[L].prz+' '+fmt$(prize);
  await new Promise(resolve=>setTimeout(resolve,900));
- // REAL usa a mesma mesa e o mesmo motor local do APRENDER; o servidor não controla as jogadas.
- startTour();
+ // O REAL abre o mesmo componente visual, usando o estado inicial autoritativo da partida.
+ iuPokerApplyServerState(state);
 }
 async function iuPokerStartRealMatch(){
  if(iuPokerServerBusy||iuPokerModeSwitchBusy)return;
