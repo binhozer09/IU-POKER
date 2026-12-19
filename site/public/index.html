@@ -4025,7 +4025,7 @@ function post(i,a){a=Math.min(a,S.st[i]);S.st[i]-=a;S.bet[i]+=a;S.tot[i]+=a}
 function bounds(i){const maxTo=S.st[i]+S.bet[i],minimum=Math.max(10,S.cur?Math.max(S.cur*2,S.cur+S.bb):S.bb);return{maxTo,minTo:Math.min(minimum,maxTo),can:maxTo>S.cur}}
 function act(i,t,to){const fmtActionAmount=value=>Number(value||0).toLocaleString('pt-BR');if(i==0)S.rt=null;
  if(t=='f'){S.fold[i]=true;S.lastAction[i]={text:'DESISTIU',type:'fold'};}
- else if(t=='c'){const owed=Math.max(0,S.cur-S.bet[i]);post(i,owed);S.lastAction[i]=owed>0?{text:'PAGOU '+fmtActionAmount(owed),type:'call'}:{text:'PASSOU',type:'check'};}
+ else if(t=='c'){const currentBet=Math.max(Number(S.cur)||0,...(Array.isArray(S.bet)?S.bet.map(v=>Number(v)||0):[]));S.cur=currentBet;const owed=Math.max(0,currentBet-(Number(S.bet[i])||0));post(i,owed);S.lastAction[i]=owed>0?{text:'PAGOU '+fmtActionAmount(owed),type:'call'}:{text:'PASSOU',type:'check'};}
  else{const b=bounds(i);to=Math.max(b.minTo,Math.min(to,b.maxTo));const amount=Math.max(0,to-S.bet[i]);const actionText=S.cur>0?'AUMENTOU':'APOSTOU';post(i,amount);S.lastAction[i]={text:actionText+' '+fmtActionAmount(amount),type:'bet'};if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}}
  S.acted[i]=true;
  if(nLive()==1)return showdown();
@@ -4272,7 +4272,7 @@ function renderOld(){
  const validStack=v=>Math.max(0,Math.floor(Number(v)||0));
  if(G?.st)G.st=G.st.map(validStack);
  if(S?.st)S.st=S.st.map(validStack);
- const t=T[L],P=N==3?P3:P6,my=Number(S.turn)===0&&!S.over,call=S.cur-S.bet[0],o=opts();
+ const t=T[L],P=N==3?P3:P6,my=Number(S.turn)===0&&!S.over,currentBet=Math.max(Number(S.cur)||0,...(Array.isArray(S.bet)?S.bet.map(v=>Number(v)||0):[])),call=Math.max(0,currentBet-(Number(S.bet?.[0])||0)),o=opts();
  if(my&&iuPokerPendingPreAction){const pending=iuPokerPendingPreAction;iuPokerPendingPreAction=null;act(0,pending==='fold'?'f':'c');return;}
  document.querySelectorAll('#gameOld [data-i]').forEach(e=>e.textContent=t[e.dataset.i]);
  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
