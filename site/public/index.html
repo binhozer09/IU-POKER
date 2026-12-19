@@ -3494,10 +3494,16 @@ async function iuPokerStartRealMatch(){
 async function iuPokerPlayBotSteps(botStates,finalState){
  const steps=Array.isArray(botStates)?botStates:[];
  const toast=document.querySelector('#gameOld #game-toast');
- for(let i=0;i<steps.length;i++){
-  if(toast)toast.textContent='Jogador '+(i+1)+' pensando...';
-  await new Promise(resolve=>setTimeout(resolve,2100));
-  iuPokerApplyServerState(steps[i]);
+ // A primeira atualização já confirma visualmente a jogada do usuário;
+ // os bots seguintes continuam com o intervalo deliberado de 2,1 s.
+ if(steps.length){
+  if(toast)toast.textContent='Jogador 1 pensando...';
+  iuPokerApplyServerState(steps[0]);
+  for(let i=1;i<steps.length;i++){
+   if(toast)toast.textContent='Jogador '+(i+1)+' pensando...';
+   await new Promise(resolve=>setTimeout(resolve,2100));
+   iuPokerApplyServerState(steps[i]);
+  }
  }
  if(finalState)iuPokerApplyServerState(finalState);
  if(toast)toast.textContent='';
@@ -3520,6 +3526,10 @@ async function iuPokerSendMove(kind,to){
   try{localStorage.setItem(key,JSON.stringify(pending))}catch(e){}
  }
  iuPokerServerBusy=true;
+ const game=document.getElementById('gameOld');
+ const toast=document.querySelector('#gameOld #game-toast');
+ game?.classList.add('iu-action-pending');
+ if(toast)toast.textContent='Sua jogada foi recebida. Processando...';
  try{
   const result=await iuPokerServerRequest('action',{match_id:matchId,move:pending.move,to:pending.to,action_id:pending.id});
   try{localStorage.removeItem(key)}catch(e){}
@@ -3534,7 +3544,10 @@ async function iuPokerSendMove(kind,to){
    try{localStorage.removeItem(key)}catch(e){}
   }
   alert(message||'Não foi possível enviar sua jogada. Repita a mesma ação para tentar novamente.');
- }finally{iuPokerServerBusy=false;}
+ }finally{
+  iuPokerServerBusy=false;
+  game?.classList.remove('iu-action-pending');
+ }
 }
 function selectLevel(b,m){
  selectedBuy=b;selectedMode=m;mode=m;
