@@ -2904,7 +2904,7 @@ function selectProfileAvatar(index){
 function profileWalletNotice(type){alert('A área de '+type+' já está no perfil. Será ativada quando a carteira estiver conectada.');}
 
 const LV=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]];
-const P3=[[50,84],[17,24],[83,24]],P5=[[50,85],[12,66],[50,11],[88,32],[88,66]];
+const P3=[[50,84],[17,24],[83,24]],P5=[[50,85],[12,32],[50,11],[88,66],[88,32]];
 const WT={2:1-(1/20)-(1/120)-(1/1000000),3:1/20,4:1/120,1000:1/1000000};
 const realWheelValues=()=>[2,3,4,1000];
 const DEMO_WHEEL_VALUES=[500,1000,2000,3000,6000,10000];
@@ -4301,7 +4301,7 @@ function renderOld(){
  const suit=['♠','♥','♦','♣'];
  const rank=c=>({11:'J',12:'Q',13:'K',14:'A'}[c.r]||c.r);
  const cardCode=c=>String(rank(c))+suit[c.s];
- const seatPos=N==3?['seat-0','seat-5','seat-1']:['seat-0','seat-4','seat-3','seat-2','seat-1'];
+ const seatPos=N==3?['seat-0','seat-5','seat-1']:['seat-0','seat-5','seat-3','seat-2','seat-1'];
  updBal();
  PokerTableUI.setBlindsText('Hold’em · '+t.blinds+' '+S.sb+'/'+S.bb+' · '+N+'-Max');
  PokerTableUI.updatePot(sumTot(),sumTot()>0&&S.board.length?sumTot():0);
