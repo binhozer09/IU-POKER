@@ -3647,8 +3647,9 @@ async function iuPokerPlayBotSteps(botStates,finalState){
  // Assim nenhuma sequência inteira de decisões é calculada antecipadamente.
  while(current&&!current.completed&&(!current.S||current.S.turn>0||current.S.turn===-1)){
   decision++;
-  if(toast)toast.textContent=current.S?.turn===-1?'Revelando próxima carta...':'Jogador '+(current.S?.turn??decision)+' pensando...';
-  await new Promise(resolve=>setTimeout(resolve,2100));
+  const handFinished=!!current.S?.over;
+  if(toast)toast.textContent=handFinished?'WIN · próxima mão em instantes...':current.S?.turn===-1?'Revelando próxima carta...':'Jogador '+(current.S?.turn??decision)+' pensando...';
+  await new Promise(resolve=>setTimeout(resolve,handFinished?2500:2100));
   const next=await iuPokerServerRequest('advance',{match_id:iuPokerRealMatchId});
   if(!next?.state)throw new Error('O servidor não retornou a próxima jogada dos bots.');
   current=next.state;
@@ -4061,7 +4062,7 @@ function showdown(){
  const ws=won.map((x,k)=>x>0?k:-1).filter(k=>k>=0),tt=won.reduce((a,b)=>a+b,0),hn=live.length>1?catOf(Math.max(...ws.map(k=>sc[k]||0))):-1;
  if(!ws.length&&live.length)iuPokerDiagnostic('game_invariant_failed','critical',{error_name:'ShowdownWithoutWinner',error_message:'A mão foi encerrada com jogadores ativos, mas nenhum vencedor recebeu fichas.',context:{expected_count:live.length,source_area:'showdown_calculation'}});
  S.msg=()=>ws.map(k=>k?NM[k]:T[L].you).join(' & ')+' '+T[L].won+' '+tt+(hn>=0?' · '+T[L].hn[hn]:'');
- S.bet=S.bet.map(()=>0);S.ws=ws;S.eq=null;
+ S.ws=ws;S.eq=null;
  const busted=S.st.map((x,k)=>x<=0&&S.h[k].length?k:-1).filter(k=>k>=0),mine=busted.length>0&&ws.includes(0);
  if(mine)creditWinnings(buy);
  const alive=G.st.filter(x=>x>0).length;
@@ -4080,7 +4081,7 @@ function showdown(){
  if(busted.length)chest(mine?buy:0);
  if(G.st[0]<=0){finish(false);return}
  if(alive<=1){finish(true);return}
- setTimeout(newHand,busted.length?5200:5200);
+ setTimeout(newHand,2500);
 }
 function finish(w){
  let realMatchId=iuPokerRealMatchId||'';
