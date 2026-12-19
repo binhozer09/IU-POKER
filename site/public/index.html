@@ -3035,8 +3035,8 @@ function iuPokerPersistNativeSession(){
 }
 function iuPokerRememberTableOnExit(){iuPokerPersistNativeSession()}
 async function iuPokerRestoreNativeSession(){
- // Não restaurar/minimizar uma sessão antiga enquanto a roleta está abrindo uma nova mesa.
- if(iuPokerRestoreBusy||iuPokerWheelLaunchingTable)return;
+ // Não restaurar sessão antiga enquanto a roleta abre ou substituir uma mesa que já está ativa.
+ if(iuPokerRestoreBusy||iuPokerWheelLaunchingTable||(G&&S&&cur==='gameOld'))return;
  iuPokerRestoreBusy=true;
  try{
   // Encerramento único da sessão APRENDER, solicitado pelo usuário.
@@ -4113,7 +4113,7 @@ applyLang();
 
 iuPokerRestoreNativeSession();
 setInterval(iuPokerPersistNativeSession,1000);
-window.addEventListener('iuPokerAccountAuthenticated',()=>{if(accountMode==='real'&&iuPokerRealMatchId)iuPokerRestoreNativeSession();else if(accountMode==='demo'&&!G)iuPokerRestoreNativeSession()});
+window.addEventListener('iuPokerAccountAuthenticated',()=>{if(G&&S&&cur==='gameOld')return;if(accountMode==='real'&&iuPokerRealMatchId)iuPokerRestoreNativeSession();else if(accountMode==='demo'&&!G)iuPokerRestoreNativeSession()});
 
 </script>
 
