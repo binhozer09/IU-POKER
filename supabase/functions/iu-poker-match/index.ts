@@ -65,7 +65,7 @@ const beginHand=(s:any)=>{
  const handNumber=(Number(G.hands)||0)+1;G.hands=handNumber;
  const [sb,bb]=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]][Math.min(Math.floor((handNumber-1)/5),7)];
  G.btn=next(s,G.btn,(i:number)=>G.st[i]>0);
- const d=makeDeck(),S:any={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map((x:number)=>x<=0),acted:Array(N).fill(false),h:G.st.map((x:number)=>x>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1,btn:G.btn,hands:G.hands||0};
+ const d=makeDeck(),S:any={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map((x:number)=>x<=0),acted:Array(N).fill(false),lastAction:Array(N).fill(null),h:G.st.map((x:number)=>x>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1,btn:G.btn,hands:G.hands||0};
  // Igual ao APRENDER: ante de 20 fichas por participante antes dos blinds.
  G.st.forEach((stack:number,i:number)=>{if(stack<=0)return;post({S},i,Math.min(20,stack))});
  const small=alive.length===2?G.btn:next(s,G.btn,(i:number)=>G.st[i]>0),big=next(s,small,(i:number)=>G.st[i]>0);
@@ -74,12 +74,14 @@ const beginHand=(s:any)=>{
 const applyAction=(s:any,i:number,kind:string,to?:number)=>{
  const S=s.S;if(!S||S.over||S.turn!==i)throw new Error("NOT_YOUR_TURN");
  s.last_hand_result=null;
- if(kind==="fold")S.fold[i]=true;
- else if(kind==="check_call"){const call=S.cur-S.bet[i];if(call>0)post(s,i,call)}
+ S.lastAction??=Array(s.N).fill(null);
+ if(kind==="fold"){S.fold[i]=true;S.lastAction[i]={text:"DESISTIU",type:"fold"};}
+ else if(kind==="check_call"){const call=S.cur-S.bet[i];if(call>0)post(s,i,call);S.lastAction[i]=call>0?{text:"PAGOU "+call,type:"call"}:{text:"PASSOU",type:"check"};}
  else if(kind==="raise"){
   const b=bounds(s,i);if(!b.can)throw new Error("RAISE_NOT_ALLOWED");
   const target=Math.max(b.minTo,Math.min(Number(to),b.maxTo));if(!Number.isFinite(target)||target<=S.cur)throw new Error("INVALID_RAISE");
-  post(s,i,target-S.bet[i]);if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}
+  const amount=Math.max(0,target-S.bet[i]);post(s,i,amount);S.lastAction[i]={text:(S.cur>0?"AUMENTOU ":"APOSTOU ")+amount,type:"bet"};
+  if(S.bet[i]>S.cur){S.cur=S.bet[i];S.acted=S.acted.map(()=>false)}
  }else throw new Error("INVALID_ACTION");
  S.acted[i]=true;
  if(live(s)===1){settleHand(s);return}
@@ -96,9 +98,13 @@ const endRound=(s:any)=>{
 };
 const runout=(s:any)=>{const S=s.S;while(S.stage<3){S.stage++;deal(s)}settleHand(s)};
 const botEquity=(s:any,i:number)=>{
- const S=s.S,active=S.fold.map((f:boolean,k:number)=>!f&&k!==i&&S.h[k]?.length===2?k:-1).filter((k:number)=>k>=0);
- if(!active.length)return 1;
- const pool=[...S.d,...active.flatMap((k:number)=>S.h[k])],samples=240;let share=0;
+ // Mesma estimativa do APRENDER: o bot conhece apenas a própria mão e as cartas públicas.
+ const S=s.S,active=S.fold.map((f:boolean,k:number)=>!f&&k!==i?k:-1).filter((k:number)=>k>=0);
+ if(!S.h[i]||S.h[i].length!==2)return 0;
+ const known=new Set([...S.h[i],...S.board].map((c:any)=>c.r+":"+c.s));
+ const pool=makeDeck().filter((c:any)=>!known.has(c.r+":"+c.s));
+ const needed=active.length*2+(5-S.board.length);if(needed>pool.length)return 0;
+ const samples=120;let share=0;
  for(let z=0;z<samples;z++){
   const d=shuffle([...pool]);let p=0;
   const opp=active.map(()=>[d[p++],d[p++]]);
@@ -137,7 +143,9 @@ const advanceBots=(s:any)=>{
 };
 const publicState=(s:any)=>{
  const S=s.S?structuredClone(s.S):null;
- if(S&& !S.show)S.h=S.h.map((h:any[],i:number)=>i===0?h:[]);
+ // Mantém a presença das duas cartas dos bots para a mesa renderizar os versos,
+ // mas substitui os valores reais até o showdown para não revelar as mãos.
+ if(S&&!S.show)S.h=S.h.map((h:any[],i:number)=>i===0?h:(h?.length===2?[{r:2,s:0},{r:2,s:0}]:[]));
  return {match_id:s.match_id,table_size:s.N,buy_in:s.buy_in,prize:s.prize_amount,G:s.G,S,last_hand_result:s.last_hand_result||null,completed:!!s.completed,winner_user_id:s.winner_user_id||null,prize_amount:s.prize_amount||0,user_finish_place:s.user_finish_place??null,second_place_amount:s.N===6?s.buy_in:0};
 };
 Deno.serve(async(req:Request)=>{
