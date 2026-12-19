@@ -2211,6 +2211,19 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 #gameOld #seatsContainer>.seat-0 .hole-cards-back .mini-back{
   animation:none!important;
 }
+/* Mesa de 6 lugares: assento oposto encostado mais à ponta superior e herói mais abaixo. */
+#gameOld #seatsContainer>.seat-3{
+  top:3%!important;
+  bottom:auto!important;
+  left:50%!important;
+  transform:translate(-50%,-50%)!important;
+}
+#gameOld #seatsContainer>.seat-0{
+  top:94%!important;
+  bottom:auto!important;
+  left:50%!important;
+  transform:translate(-50%,-50%)!important;
+}
 </style>
 <style id="iu-demo-ranking-style">
 #iu-demo-ranking[hidden]{display:none!important}
