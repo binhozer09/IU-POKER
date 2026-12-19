@@ -2197,10 +2197,15 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 }
 /* Herói na ponta inferior da mesa; cartas privadas fixas, sem animação de distribuição. */
 #gameOld #seatsContainer>.seat-0{
-  top:88%!important;
+  top:90%!important;
   bottom:auto!important;
   left:50%!important;
   transform:translate(-50%,-50%)!important;
+}
+/* Cartas do usuário um pouco acima do avatar, próximas sem cobri-lo. */
+#gameOld #seatsContainer>.seat-0 .hole-cards-open,
+#gameOld #seatsContainer>.seat-0 .hole-cards-back{
+  top:-54px!important;
 }
 #gameOld #seatsContainer>.seat-0 .hole-cards-open .card,
 #gameOld #seatsContainer>.seat-0 .hole-cards-back .mini-back{
