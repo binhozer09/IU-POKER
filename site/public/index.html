@@ -2284,9 +2284,6 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
 <div class="scr" id="wheel">
   <div class="top"><div class="ic" onclick="lobby()">←</div><div class="sp1" id="wt"></div><div class="ic lg" onclick="setLang()">PT</div></div>
   <div class="wwrap"><div class="ptr"></div><svg viewBox="-108 -108 216 216"><circle r="106" fill="#c9a24a"/><circle r="102" fill="#1a1008"/><g id="wh"></g><circle r="24" fill="#2b1a00" stroke="#f2c96b" stroke-width="3"/><text text-anchor="middle" y="-2" font-size="8" font-weight="800" fill="#f2c96b">GOLD</text><text text-anchor="middle" y="8" font-size="8" font-weight="800" fill="#f2c96b">SPIN</text></svg></div>
-  <div id="iu-real-wheel-odds" class="iu-real-wheel-odds" aria-label="Probabilidades da roleta REAL">
-   <div><b>X2</b><span>94,0666%</span></div><div><b>X3</b><span>1 em 20</span></div><div><b>X4</b><span>1 em 120</span></div><div><b>X5</b><span>1 em 1.000</span></div><div class="gold"><b>OURO</b><span>1 em 1.000.000</span></div>
-  </div>
   <div class="sub" id="wr" style="font-size:24px;font-weight:800;color:var(--gold);min-height:30px"></div>
   <div style="text-align:center;margin-top:14px"><button class="big" id="go" style="display:none" onclick="startTour()" data-i="play"></button></div>
  </div>
@@ -4745,13 +4742,3 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 
-<style id="iu-real-wheel-odds-style">
-.iu-real-wheel-odds{width:min(94%,420px);margin:0 auto 8px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:stretch}
-.iu-real-wheel-odds[hidden]{display:none!important}
-.iu-real-wheel-odds>div{min-width:0;box-sizing:border-box;padding:6px 2px;border:1px solid #8c713e;border-radius:7px;background:linear-gradient(180deg,#30271b,#17120d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
-.iu-real-wheel-odds b{font-size:11px;line-height:1.1;color:#f4d58d;letter-spacing:.3px}
-.iu-real-wheel-odds span{font-size:8px;line-height:1.15;color:#e8dfcc;white-space:nowrap}
-.iu-real-wheel-odds .gold{border-color:#e6bd54;background:linear-gradient(180deg,#73551c,#34250b)}
-.iu-real-wheel-odds .gold b{color:#ffe28b}
-@media(max-width:360px){.iu-real-wheel-odds{gap:2px;width:96%}.iu-real-wheel-odds>div{padding:5px 1px}.iu-real-wheel-odds b{font-size:10px}.iu-real-wheel-odds span{font-size:7px}}
-</style>
