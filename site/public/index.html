@@ -3757,7 +3757,11 @@ function buildWheel(){
   return `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${f}" stroke="#c9a24a" stroke-width="1"/><text transform="rotate(${i*step-90}) translate(64 0)" text-anchor="middle" dominant-baseline="middle" font-size="${demo?10:13}" font-weight="800" fill="${(demo&&v===10000)||(!demo&&v==0)?'#2b1a00':'#f2c96b'}">${label}</text>`}).join('')}
 function spin(b){
  if(bal<b)return;
- iuPokerWheelLaunchingTable=true;buy=b;N=mode;bal-=b;show('wheel');updBal();buildWheel();
+ iuPokerWheelLaunchingTable=true;buy=b;N=mode;bal-=b;
+ // Guarda a configuração da mesa antes do giro; o callback não depende
+ // de variáveis antigas do lobby para montar o APRENDER.
+ const spinAccountMode=accountMode,spinTableSize=Number(mode)||3;
+ show('wheel');updBal();buildWheel();
  $('wt').textContent=T[L].wait;$('wr').textContent='';$('go').style.display='none';
  const w=$('wh');w.style.transition='none';w.style.transform='rotate(0deg)';
  setTimeout(()=>{
@@ -3766,7 +3770,7 @@ function spin(b){
   prize=DEMO_WHEEL_VALUES[si];
   void w.getBoundingClientRect();
   w.style.transition='transform 5s cubic-bezier(.15,.7,.1,1)';w.style.transform=`rotate(${360*6-si*(360/DEMO_WHEEL_VALUES.length)}deg)`;
-  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmtChips(prize);updatePrizeDisplay();$('go').style.display='none';iuPokerActiveTableConfig={match_id:'',table_size:N,prize_amount:Number(prize),buy_in:Number(buy)||1,account_mode:accountMode};setTimeout(()=>{if(cur==='wheel')startTour()},1200)},5300)
+  setTimeout(()=>{$('wr').textContent=T[L].prz+' '+fmtChips(prize);updatePrizeDisplay();$('go').style.display='none';iuPokerActiveTableConfig={match_id:'',table_size:spinTableSize,prize_amount:Number(prize),buy_in:Number(buy)||1,account_mode:spinAccountMode};setTimeout(()=>{if(iuPokerWheelLaunchingTable&&accountMode===spinAccountMode){try{startTour()}catch(error){console.error('[IU POKER] Erro ao iniciar mesa após roleta:',error);show('gameOld');const toast=$('game-toast');if(toast){toast.textContent='Erro ao abrir a mesa: '+(error?.message||'falha ao iniciar');toast.style.display='block'}}}},1200)},5300)
  },1800)}
 /* ---------- POKER ENGINE ---------- */
 function mkDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<15;r++)d.push({r,s});for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
@@ -3781,6 +3785,11 @@ const catOf=s=>Math.floor(s/1e10),sumTot=()=>S.tot.reduce((a,b)=>a+b,0);
 const nxt=(i,f)=>{for(let k=1;k<=N;k++){const j=(i+k)%N;if(f(j))return j}return -1};
 const canAct=i=>!S.fold[i]&&S.st[i]>0,nLive=()=>S.fold.filter(f=>!f).length;
 function startTour(){
+ // Usa a configuração capturada pelo giro atual, mesmo se o lobby tiver
+ // sido atualizado enquanto a animação da roleta estava em andamento.
+ const wheelConfig=iuPokerActiveTableConfig;
+ if(wheelConfig?.account_mode==='demo')accountMode='demo';
+ if(wheelConfig?.account_mode==='real'&&iuPokerRealMatchId)accountMode='real';
  iuPokerWheelLaunchingTable=false;
  iuPokerTableMinimized=false;
  // Cada confirmação de uma roleta inicia uma partida NOVA.
@@ -3805,18 +3814,32 @@ function startTour(){
   try{localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
  }
  // Reaplica os parâmetros da partida antes de iniciar o motor compartilhado.
- N=Number(iuPokerActiveTableConfig?.table_size)||Number(N)||3;
- mode=N;buy=Number(iuPokerActiveTableConfig?.buy_in)||Number(buy)||1;prize=prizeFromWheel;
+ N=Number(wheelConfig?.table_size)||Number(N)||3;
+ mode=N;buy=Number(wheelConfig?.buy_in)||Number(buy)||1;prize=prizeFromWheel;
  iuPokerDemoMatchId=isReal?null:'demo-'+Date.now();iuPokerLastHandResult=null;
  try{if(isReal){localStorage.removeItem('iuPokerActiveDemoMatchId')}else localStorage.setItem('iuPokerActiveDemoMatchId',iuPokerDemoMatchId)}catch(e){}
  G={st:Array(N).fill(500),btn:Math.random()*N|0,hands:0,tn:2000+(Math.random()*900|0)};
  iuPokerActiveTableConfig={match_id:isReal?iuPokerRealMatchId:iuPokerDemoMatchId,table_size:N,prize_amount:prizeFromWheel,buy_in:Number(buy)||1,account_mode:accountMode};
  // Usa exatamente o mesmo render e o mesmo fluxo de mão do APRENDER.
- show('gameOld');newHand();
- iuPokerSendTableConfig();
- // Primeiro render pode ocorrer no mesmo frame em que a tela da roleta é ocultada.
- // Reconfirma a pintura da mesa após ela estar visível, sem reiniciar a mão.
- requestAnimationFrame(()=>{if(cur==='gameOld'&&G&&S){try{renderOld()}catch(error){console.error('[IU POKER] Falha ao desenhar mesa unificada:',error);const toast=$('game-toast');if(toast)toast.textContent='Falha ao carregar a mesa. Feche e tente novamente.'}}});
+ show('gameOld');
+ try{
+  newHand();
+  iuPokerSendTableConfig();
+ }catch(error){
+  console.error('[IU POKER] Falha ao criar a partida APRENDER/REAL:',error);
+  const toast=$('game-toast');
+  if(toast){toast.textContent='Falha ao montar a mesa: '+(error?.message||'erro inesperado');toast.style.display='block'}
+ }
+ // Reforça a visibilidade e o desenho após a roleta sair da tela.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(cur!=='gameOld'||!G||!S)return;
+  const screen=$('gameOld');if(screen)screen.style.display='flex';
+  try{renderOld()}catch(error){
+   console.error('[IU POKER] Falha ao desenhar mesa unificada:',error);
+   const toast=$('game-toast');
+   if(toast){toast.textContent='Falha ao desenhar a mesa: '+(error?.message||'erro inesperado');toast.style.display='block'}
+  }
+ }));
 }
 function newHand(){
  iuPokerPendingPreAction=null;
