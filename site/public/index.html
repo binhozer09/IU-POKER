@@ -3923,10 +3923,17 @@ function showdown(){
  const busted=S.st.map((x,k)=>x<=0&&S.h[k].length?k:-1).filter(k=>k>=0),mine=busted.length>0&&ws.includes(0);
  if(mine)creditWinnings(buy);
  const alive=G.st.filter(x=>x>0).length;
- render();if(busted.length)chest(mine?buy:0);
+ render();
+ // Reforça o WIN diretamente no DOM ao concluir o cálculo do pote.
+ ws.forEach(k=>{
+  const seat=document.getElementById('seat-'+k),banner=document.getElementById('win-'+k);
+  if(seat)seat.classList.add('winner');
+  if(banner){banner.textContent='WIN';banner.style.setProperty('display','block','important');banner.style.visibility='visible';banner.style.opacity='1';}
+ });
+ if(busted.length)chest(mine?buy:0);
  if(G.st[0]<=0){finish(false);return}
  if(alive<=1){finish(true);return}
- setTimeout(newHand,busted.length?5200:3200);
+ setTimeout(newHand,busted.length?5200:5200);
 }
 function finish(w){
  let realMatchId=iuPokerRealMatchId||'';
