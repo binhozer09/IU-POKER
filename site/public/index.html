@@ -3608,9 +3608,17 @@ async function iuPokerConfirmResult(){
     }catch(e){iuPokerSettlementStarted.delete(pending.matchId);throw e}
    }
   }
+  // Depois que o crédito/resultado foi confirmado, encerra a mesa e retorna
+  // diretamente ao lobby correspondente. Não oferece "Jogar novamente" nem
+  // "Voltar pro lobby" como etapas intermediárias.
   if(confirm)confirm.remove();
-  if(actions)actions.style.display='flex';
-  iuPokerPersistNativeSession();
+  if(actions)actions.style.display='none';
+  if(accountMode==='demo'){
+   iuPokerResetDemoTableAfterResult();
+  }else{
+   iuPokerReturnToLobbyAfterResult();
+  }
+  return;
  }catch(e){
   if(confirm){confirm.disabled=false;confirm.textContent='TENTAR NOVAMENTE'}
   if(label&&!label.textContent.includes('pendente'))label.innerHTML+=' <br><small>Crédito pendente: '+String(e.message||'Tente novamente.')+'</small>';
