@@ -4205,9 +4205,13 @@ async function bot(){
  else act(i,'c');
 }
 function opts(){
- const b=bounds(0),stack=Math.max(0,Math.floor(Number(S.st[0])||0)),already=Math.max(0,Math.floor(Number(S.bet[0])||0));
- // Percentuais sobre as fichas ainda disponíveis do jogador, nunca sobre o pote.
- const targets=[['All-in',b.maxTo],['75%',already+Math.floor(stack*.75)],['50%',already+Math.floor(stack*.50)],['33%',already+Math.floor(stack*.33)],['20%',already+Math.floor(stack*.20)]];
+ const b=bounds(0),already=Math.max(0,Math.floor(Number(S.bet[0])||0));
+ const currentBet=Math.max(0,Math.floor(Number(S.cur)||0));
+ const call=Math.max(0,currentBet-already);
+ const pot=Math.max(0,Math.floor(S.tot.reduce((total,value)=>total+(Number(value)||0),0)));
+ // Percentuais sobre o pote disponível, incluindo o call pendente; o stack apenas limita o máximo.
+ const potBase=pot+call;
+ const targets=[['All-in',b.maxTo],['75%',currentBet+Math.floor(potBase*.75)],['50%',currentBet+Math.floor(potBase*.50)],['33%',currentBet+Math.floor(potBase*.33)],['20%',currentBet+Math.floor(potBase*.20)]];
  return{b,list:targets.map(([l,t])=>({l,to:Math.min(b.maxTo,Math.max(already,Math.floor(Number(t)||0))),all:l==='All-in'}))};
 }
 function go(t,i){
