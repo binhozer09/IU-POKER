@@ -19,12 +19,14 @@ const score5=(c:any[])=>{
 const best=(cards:any[])=>{let high=0;for(let i=0;i<cards.length;i++)for(let j=i+1;j<cards.length;j++)high=Math.max(high,score5(cards.filter((_,k)=>k!==i&&k!==j)));return high};
 const catOf=(v:number)=>Math.floor(v/1e10);
 const pickPrize=(_buy:number,_table:number)=>{
- // A roleta REAL usa os mesmos multiplicadores para todas as caixas e mesas:
- // X2, X3, X4 e Ouro X1000 (ouro equivale a 1.000 vezes o buy-in).
- // O Ouro mantém chance de 1 em 1 milhão; X4 é raro (aprox. 1 em 100).
- if(rand(1000000)===0)return 1000;
- if(rand(100)===0)return 4;
- return rand(2)===0?2:3;
+  // Probabilidades exatas por giro: X3 = 1/20, X4 = 1/120 e Ouro = 1/1.000.000.
+  // X2 recebe todos os resultados restantes. O sorteio único usa 3.000.000
+  // resultados equiprováveis para representar exatamente os três denominadores.
+  const roll=rand(3000000);
+  if(roll<3)return 1000;       // 3 / 3.000.000 = 1 em 1.000.000
+  if(roll<25003)return 4;      // 25.000 / 3.000.000 = 1 em 120
+  if(roll<175003)return 3;     // 150.000 / 3.000.000 = 1 em 20
+  return 2;                    // restante: X2
 };
 const next=(s:any,i:number,p:(j:number)=>boolean)=>{for(let k=1;k<=s.N;k++){const j=(i+k)%s.N;if(p(j))return j}return -1};
 const live=(s:any)=>s.S.fold.filter((x:boolean)=>!x).length;
