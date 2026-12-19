@@ -3392,13 +3392,13 @@ async function iuPokerServerRequest(action,payload={}){
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok||!data.success){
-   iuPokerDiagnostic('server_request_failed','error',{action,duration_ms:Date.now()-started,error_name:'MatchRequestError',error_message:data.error||'Falha na partida segura.',context:{http_status:response.status,response_ok:false,source_area:'match_api'}});
+   iuPokerDiagnostic(action==='advance'?'bot_step_failed':'server_request_failed','error',{action,duration_ms:Date.now()-started,error_name:'MatchRequestError',error_message:data.error||'Falha na partida segura.',context:{http_status:response.status,response_ok:false,source_area:'match_api'}});
    throw new Error(data.error||'Falha na partida segura.');
   }
   return data;
  }catch(error){
   if(!String(error?.message||'').match(/^(INSUFFICIENT_FUNDS|CPF_REQUIRED|MATCH_NOT_ACTIVE|MATCH_NOT_STARTED)$/)){
-   iuPokerDiagnostic('server_request_failed','error',{action,duration_ms:Date.now()-started,error_name:error?.name||'NetworkError',error_message:error?.message||'Falha de conexão',context:{source_area:'match_api'}});
+   iuPokerDiagnostic(action==='advance'?'bot_step_failed':'server_request_failed','error',{action,duration_ms:Date.now()-started,error_name:error?.name||'NetworkError',error_message:error?.message||'Falha de conexão',context:{source_area:'match_api'}});
   }
   throw error;
  }finally{
