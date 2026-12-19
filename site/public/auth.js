@@ -625,6 +625,7 @@
     if ($('iu-withdraw-panel')) $('iu-withdraw-panel').hidden = true;
     if ($('iu-identity-panel')) $('iu-identity-panel').hidden = true;
     cpfSaved = false;
+    document.dispatchEvent(new Event('iuPokerAccountSignedOut'));
   }
   function showSignedIn(user) {
     window.iuPokerAuthUserId = String(user.id);
@@ -764,6 +765,48 @@
   window.openWithdrawalHistory = openWithdrawalHistory;
   window.closeWithdrawalHistory = closeWithdrawalHistory;
   window.openWithdrawForm = openWithdrawForm;
+  async function getDemoBalance() {
+    const user = await currentUser();
+    if (!user?.id) throw new Error('Entre na sua conta para carregar suas fichas do APRENDER.');
+    const token = session?.access_token;
+    const path = '/rest/v1/iu_poker_demo_wallets?select=balance&user_id=eq.' + encodeURIComponent(user.id) + '&limit=1';
+    let rows = await api(path, { method: 'GET' }, token);
+    if (!Array.isArray(rows) || !rows.length) {
+      await api('/rest/v1/iu_poker_demo_wallets?on_conflict=user_id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+        body: JSON.stringify({ user_id: user.id, balance: 10000 })
+      }, token);
+      rows = await api(path, { method: 'GET' }, token);
+    }
+    const balance = Number(rows?.[0]?.balance);
+    if (!Number.isSafeInteger(balance) || balance < 0) throw new Error('Não foi possível confirmar o saldo de fichas do APRENDER.');
+    return balance;
+  }
+  async function saveDemoBalance(balance, expectedUserId) {
+    const amount = Number(balance);
+    if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('Saldo de fichas inválido.');
+    const user = await currentUser();
+    if (!user?.id || String(user.id) !== String(expectedUserId || '')) throw new Error('A conta mudou; saldo de demonstração não foi salvo.');
+    const path = '/rest/v1/iu_poker_demo_wallets?user_id=eq.' + encodeURIComponent(user.id);
+    let rows = await api(path, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ balance: amount, updated_at: new Date().toISOString() })
+    }, session?.access_token);
+    if (!Array.isArray(rows) || !rows.length) {
+      await getDemoBalance();
+      rows = await api(path, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ balance: amount, updated_at: new Date().toISOString() })
+      }, session?.access_token);
+    }
+    if (!Array.isArray(rows) || !rows.length || Number(rows[0].balance) !== amount) {
+      throw new Error('O banco não confirmou a gravação do saldo de fichas.');
+    }
+    return amount;
+  }
   window.IUPokerAuth = {
     getAccessToken: async () => {
       // Atualiza a sessão antes de entregar o token para APIs protegidas.
@@ -776,6 +819,8 @@
     login: signIn,
     signup: signUp,
     refresh: refreshUI,
+    getDemoBalance,
+    saveDemoBalance,
     refreshBalance: async () => {
       const user = await currentUser();
       if (!user?.id) throw new Error('Entre novamente para atualizar sua carteira.');
