@@ -3099,7 +3099,13 @@ async function iuPokerRestoreNativeSession(){
      N=Number(state.table_size)||3;mode=N;buy=Number(state.buy_in)||1;prize=Number(state.prize_amount)||buy;
      iuPokerActiveTableConfig={match_id:iuPokerRealMatchId,table_size:N,prize_amount:prize,buy_in:buy,account_mode:'real'};
      await iuPokerShowRealWheel({...state,prize_amount:prize,buy_in:buy,table_size:N});
-     iuPokerTableMinimized=true;iuPokerPersistNativeSession();lobby();show('lobby');
+     // A restauração da partida REAL não deve minimizar a mesa após a roleta.
+     // O Picture-in-Picture fica reservado ao botão Minimizar ou à restauração
+     // de uma sessão salva após o fechamento do navegador.
+     iuPokerTableMinimized=false;
+     try{localStorage.removeItem('iuPokerTableShouldFloat')}catch(e){}
+     iuPokerPersistNativeSession();
+     show('game');
     }
    }
   }
