@@ -82,14 +82,13 @@ const beginHand=(s:any)=>{
  const G=s.G,N=s.N,alive=G.st.map((x:number,i:number)=>x>0?i:-1).filter((i:number)=>i>=0);
  if(G.st[0]<=0||alive.length<=1){s.completed=true;s.user_finish_place=G.st[0]>0?1:alive.length+1;s.winner_user_id=G.st[0]>0?s.user_id:null;return}
  const handNumber=(Number(G.hands)||0)+1;G.hands=handNumber;
- const [sb,bb]=[[10,20],[15,30],[25,50],[50,100],[75,150],[100,200],[150,300],[200,400]][Math.min(Math.floor((handNumber-1)/5),7)];
+ const sb=0,bb=20;
  G.btn=next(s,G.btn,(i:number)=>G.st[i]>0);
  const d=makeDeck(),S:any={d,st:[...G.st],bet:Array(N).fill(0),tot:Array(N).fill(0),fold:G.st.map((x:number)=>x<=0),acted:Array(N).fill(false),lastAction:Array(N).fill(null),h:G.st.map((x:number)=>x>0?[d.pop(),d.pop()]:[]),dealt:false,board:[],stage:0,over:false,show:false,msg:null,sb,bb,cur:0,turn:-1,btn:G.btn,hands:G.hands||0};
- // Ante fixo: 20 fichas de cada jogador no início de cada mão, antes dos blinds.
- // post() é chamado uma única vez aqui; fold não devolve o ante.
+ // Ante obrigatório: cada jogador coloca 20 fichas no início de toda mão.
+ // Não há cobrança adicional de small blind ou big blind.
  G.st.forEach((stack:number,i:number)=>{if(stack<=0)return;post({S},i,Math.min(20,stack))});
- const small=alive.length===2?G.btn:next(s,G.btn,(i:number)=>G.st[i]>0),big=next(s,small,(i:number)=>G.st[i]>0);
- post({S},small,sb);post({S},big,bb);S.cur=Math.max(S.bet[small],S.bet[big]);G.st=[...S.st];S.turn=next(s,big,(i:number)=>canAct({S},i));s.S=S;
+ G.st=[...S.st];S.turn=next(s,G.btn,(i:number)=>canAct({S},i));s.S=S;
 };
 const applyAction=(s:any,i:number,kind:string,to?:number)=>{
  const S=s.S;if(!S||S.over||S.turn!==i)throw new Error("NOT_YOUR_TURN");
