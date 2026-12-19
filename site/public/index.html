@@ -2467,6 +2467,33 @@ body.iu-modal-open{overflow:hidden!important}
       function renderPlayers(playersList) {
         playersList = (Array.isArray(playersList) ? playersList : []).map(p => ({...p, stack: Math.max(0, Math.floor(Number(p.stack) || 0))}));
         const container = document.getElementById("seatsContainer");
+
+        // Atualizações normais da rodada não podem reconstruir os assentos:
+        // isso recriava as cartas particulares e fazia elas piscarem/redistribuírem.
+        if (container.children.length) {
+          playersList.forEach((p) => {
+            const seat = document.getElementById(`seat-${p.id}`);
+            if (!seat) return;
+            const nameEl = document.getElementById(`player-name-${p.id}`);
+            const stackEl = document.getElementById(`stack-${p.id}`);
+            const avatarEl = document.getElementById(`avatar-${p.id}`);
+            const vpipEl = seat.querySelector(".vpip-badge");
+            if (nameEl) nameEl.textContent = p.status === "sitout" ? "Sit Out" : p.name;
+            if (stackEl) stackEl.textContent = formatNumber(p.stack);
+            if (avatarEl && p.avatar) avatarEl.innerHTML = p.avatar;
+            if (vpipEl) {
+              vpipEl.textContent = p.vpip ?? 0;
+              vpipEl.className = "vpip-badge " + (p.vpip >= 60 ? "hot" : p.vpip >= 30 ? "warm" : "");
+            }
+            // Só troca as cartas quando chegam duas cartas válidas diferentes.
+            // Arrays vazios em renders intermediários são ignorados.
+            if (Array.isArray(p.cards) && p.cards.length === 2) {
+              setPlayerCards(p.id, p.cards, Boolean(p.showCards));
+            }
+          });
+          return;
+        }
+
         container.innerHTML = "";
 
         playersList.forEach((p) => {
@@ -2518,7 +2545,12 @@ body.iu-modal-open{overflow:hidden!important}
 
           if (hasCards) {
             const openContainer = document.getElementById(`open-${p.id}`);
-            p.cards.forEach((code) => openContainer.appendChild(createCardElement(code)));
+            p.cards.forEach((code) => {
+              const card = createCardElement(code);
+              card.dataset.cardCode = String(code);
+              openContainer.appendChild(card);
+            });
+            openContainer._iuHoleCodes = p.cards.map(String);
           }
         });
       }
