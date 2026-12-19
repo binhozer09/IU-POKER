@@ -2212,6 +2212,26 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   animation:none!important;
 }
 </style>
+<style id="iu-demo-ranking-style">
+#iu-demo-ranking[hidden]{display:none!important}
+.iu-demo-ranking{display:none;width:min(100% - 24px,620px);margin:2px auto 18px;padding:16px 16px 12px;border:1px solid #a8874566;border-radius:17px;background:linear-gradient(145deg,#1c1b17,#101113 72%);box-shadow:0 12px 28px #0007;color:#f4e6c2}
+.iu-demo-ranking.is-visible{display:block}
+.iu-demo-ranking-heading{display:flex;align-items:center;gap:11px;padding:0 2px 12px;border-bottom:1px solid #c9a24a33}
+.iu-demo-ranking-crown{display:grid;place-items:center;width:39px;height:39px;border:1px solid #c9a24a88;border-radius:12px;background:#c9a24a18;color:#f2cf78;font-size:25px}
+.iu-demo-ranking-heading strong{display:block;font-size:16px;font-weight:1000;letter-spacing:2px;color:#f5d887}
+.iu-demo-ranking-heading small{display:block;margin-top:3px;font-size:9px;font-weight:800;letter-spacing:1.2px;color:#b8a47a}
+.iu-demo-ranking-list{display:flex;flex-direction:column}
+.iu-demo-ranking-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:43px;padding:5px 2px;border-bottom:1px solid #ffffff0c}
+.iu-demo-ranking-row:last-child{border-bottom:0}
+.iu-demo-ranking-place{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#ffffff0c;color:#c9b98e;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums}
+.iu-demo-ranking-row:nth-child(1) .iu-demo-ranking-place{background:#c9a24a24;color:#f5d36f}
+.iu-demo-ranking-row:nth-child(2) .iu-demo-ranking-place{background:#b8c1cb1f;color:#d8e0e8}
+.iu-demo-ranking-row:nth-child(3) .iu-demo-ranking-place{background:#a96d3d24;color:#d9a477}
+.iu-demo-ranking-name{overflow:hidden;color:#f0eadc;font-size:12px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+.iu-demo-ranking-balance{color:#f4d37f;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.iu-demo-ranking-loading,.iu-demo-ranking-empty{padding:17px 5px;text-align:center;color:#aa9b7c;font-size:11px}
+@media(max-width:420px){.iu-demo-ranking{margin-top:0;padding:13px 12px 10px}.iu-demo-ranking-row{min-height:40px;gap:8px}.iu-demo-ranking-name,.iu-demo-ranking-balance{font-size:11px}}
+</style>
 </head>
 <body>
 <div id="iu-withdraw-history-modal" class="iu-withdraw-history-modal" role="dialog" aria-modal="true" aria-labelledby="iu-withdraw-history-title" hidden>
@@ -2230,6 +2250,10 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
   <!-- Navegação textual removida: manter somente as caixas de entrada. -->
   <h2 class="lobby-title">SPIN &amp; GOLD</h2>
   <div class="lobby-grid" id="cards"></div>
+  <section id="iu-demo-ranking" class="iu-demo-ranking" hidden aria-label="Ranking do modo aprender">
+   <div class="iu-demo-ranking-heading"><span class="iu-demo-ranking-crown">♛</span><div><strong>RANKING</strong><small>TOP 10 · MAIOR SALDO DE FICHAS</small></div></div>
+   <div id="iu-demo-ranking-list" class="iu-demo-ranking-list"><div class="iu-demo-ranking-loading">Carregando ranking...</div></div>
+  </section>
   <div class="lobby-bottom"><div class="lobby-help"><span onclick="lobbyInfo('about')">O que é o Spin &amp; Gold? ↗</span><span onclick="lobbyInfo('insurance')">Informações do jogo ⓘ</span></div></div>
  </div>
 <div class="scr" id="wheel">
@@ -2419,7 +2443,7 @@ body.iu-modal-open{overflow:hidden!important}
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./auth.js?v=20261219-demo-wallet-1"></script>
+<script src="./auth.js?v=20261219-demo-ranking-1"></script>
 <script>
 
     /**
@@ -2868,7 +2892,7 @@ pt:{pot:'Pote Total',first:'1º lugar',rea:'Reações',lst:'Lista',chk:'Passar',
 en:{pot:'Total Pot',first:'1st place',rea:'Reactions',lst:'Players',chk:'Check',cf:'Check / Fold',fold:'Fold',call:'Call',raise:'Raise',bet:'Bet',all:'All-in',pt:'Pot',won:'won',you:'You',pick:'Choose your table',buyin:'Buy-in',upto:'Win up to',wait:'Waiting for players...',spin:'Spinning the wheel...',prz:'Prize',play:'Play',lobby:'Lobby',left:'Left',blinds:'Blinds',elim:'You were eliminated!',champ:'You won! Prize',hn:['High Card','Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush']},
 es:{pot:'Bote Total',first:'1.er lugar',rea:'Reacciones',lst:'Lista',chk:'Pasar',cf:'Pasar / Retirarse',fold:'Retirarse',call:'Igualar',raise:'Subir',bet:'Apostar',all:'Todo dentro',pt:'Bote',won:'ganó',you:'Tú',pick:'Elige tu mesa',buyin:'Buy-in',upto:'Gana hasta',wait:'Esperando jugadores...',spin:'Girando la ruleta...',prz:'Premio',play:'Jugar',lobby:'Lobby',left:'Quedan',blinds:'Ciegas',elim:'¡Quedaste eliminado!',champ:'¡Ganaste! Premio',hn:['Carta Alta','Pareja','Doble Pareja','Trío','Escalera','Color','Full House','Póker','Escalera de Color']}
 };
-const walletState={realBalance:0,demoBalance:10000};
+const walletState={realBalance:0,demoBalance:1000};
 let L='pt',bal=walletState.demoBalance,mode=3,buy=1,N=3,G,S,prize=0,cur='lobby';
 let tbSeat=-2,tbStage=-2,tbStart=0,tbFrame=0,tbFill=null;
 function resetTimebank(){if(tbFrame)clearInterval(tbFrame);tbFrame=0;tbSeat=-2;tbStage=-2;tbStart=0;tbFill=null}
@@ -2935,9 +2959,26 @@ function iuPokerQueueDemoWalletSave(){
  const amount=Math.max(0,Math.floor(Number(walletState.demoBalance)||0));
  iuPokerDemoSaveQueue=iuPokerDemoSaveQueue.then(async()=>{
   if(!iuPokerDemoWalletReady||String(window.iuPokerAuthUserId||'')!==userId||userId!==iuPokerDemoWalletUserId)return;
-  try{await window.IUPokerAuth.saveDemoBalance(amount,userId)}
-  catch(error){iuPokerDiagnostic('demo_wallet_save_failed','error',{action:'save_demo_balance',error_name:error?.name||'DemoWalletSaveError',error_message:error?.message||'Falha ao salvar fichas do APRENDER.'})}
+  try{
+   await window.IUPokerAuth.saveDemoBalance(amount,userId);
+   if(accountMode==='demo'&&cur==='lobby')iuPokerLoadDemoRanking();
+  }catch(error){iuPokerDiagnostic('demo_wallet_save_failed','error',{action:'save_demo_balance',error_name:error?.name||'DemoWalletSaveError',error_message:error?.message||'Falha ao salvar fichas do APRENDER.'})}
  });
+}
+function iuPokerEscapeHTML(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+async function iuPokerLoadDemoRanking(){
+ const panel=$('iu-demo-ranking'),list=$('iu-demo-ranking-list');
+ if(!panel||!list||accountMode!=='demo'||!window.IUPokerAuth?.getDemoLeaderboard)return;
+ panel.hidden=false;panel.classList.add('is-visible');list.innerHTML='<div class="iu-demo-ranking-loading">Carregando ranking...</div>';
+ try{
+  const rows=await window.IUPokerAuth.getDemoLeaderboard();
+  if(accountMode!=='demo'||!panel.isConnected)return;
+  if(!Array.isArray(rows)||!rows.length){list.innerHTML='<div class="iu-demo-ranking-empty">O ranking aparecerá quando os jogadores começarem a acumular fichas.</div>';return}
+  list.innerHTML=rows.slice(0,10).map((row,index)=>'<div class="iu-demo-ranking-row"><span class="iu-demo-ranking-place">'+String(index+1).padStart(2,'0')+'</span><span class="iu-demo-ranking-name">'+iuPokerEscapeHTML(row.player_name||'Jogador')+'</span><strong class="iu-demo-ranking-balance">'+fmtChips(Number(row.balance)||0)+'</strong></div>').join('');
+ }catch(error){
+  list.innerHTML='<div class="iu-demo-ranking-empty">Não foi possível carregar o ranking agora.</div>';
+  iuPokerDiagnostic('demo_leaderboard_load_failed','error',{action:'load_demo_leaderboard',error_name:error?.name||'LeaderboardLoadError',error_message:error?.message||'Falha ao carregar o ranking do APRENDER.'});
+ }
 }
 function updBal(){if(accountMode==='real'){const real=readRealBalance();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmt$(real));updateAccountHeader();return}walletState.demoBalance=Math.max(0,Math.floor(Number(bal)||0));iuPokerQueueDemoWalletSave();document.querySelectorAll('.bl').forEach(e=>e.textContent=fmtChips(walletState.demoBalance));updateAccountHeader()}
 function creditWinnings(amount){if(accountMode==='real')return;const value=Number(amount);if(!Number.isFinite(value)||value<=0)return;walletState.demoBalance+=value;bal=walletState.demoBalance;updBal()}
@@ -3269,6 +3310,8 @@ async function iuPokerConfirmCloseTable(){
 let selectedBuy=1,selectedMode=3;
 function lobby(){
  show('lobby');$('end').style.display='none';updBal();updateAccountHeader();
+ const rank=$('iu-demo-ranking');if(rank){rank.hidden=accountMode!=='demo';rank.classList.toggle('is-visible',accountMode==='demo')}
+ if(accountMode==='demo')iuPokerLoadDemoRanking();
  const cards=$('cards');
  if(accountMode==='demo'){
   selectedBuy=500;selectedMode=3;mode=3;
@@ -3298,7 +3341,7 @@ document.addEventListener('iuPokerAccountAuthenticated',()=>{
  iuPokerLoadDemoWallet().catch(error=>iuPokerDiagnostic('demo_wallet_load_failed','error',{action:'load_demo_balance',error_name:error?.name||'DemoWalletLoadError',error_message:error?.message||'Falha ao carregar fichas do APRENDER.'}));
  if(localStorage.getItem(IU_POKER_NATIVE_SESSION_KEY)||localStorage.getItem(IU_POKER_MATCH_KEY))iuPokerRestoreNativeSession();
 });
-document.addEventListener('iuPokerAccountSignedOut',()=>{iuPokerDemoWalletReady=false;iuPokerDemoWalletUserId=null;walletState.demoBalance=10000;bal=10000;updateAccountHeader()});
+document.addEventListener('iuPokerAccountSignedOut',()=>{iuPokerDemoWalletReady=false;iuPokerDemoWalletUserId=null;walletState.demoBalance=1000;bal=1000;updateAccountHeader()});
 function readRealBalance(){
  const userId=window.iuPokerAuthUserId;
  if(!userId||window.iuPokerWalletUserId!==userId)return 0;
@@ -3794,7 +3837,8 @@ async function startDemo(tableSize){
  }catch(e){}
  if(tableSize===3||tableSize===6)selectedMode=tableSize;
  mode=selectedMode;
- if(bal<selectedBuy){bal=10000;walletState.demoBalance=bal;updBal();alert('Seu saldo demo foi recarregado com 10.000 fichas.')}
+ if(bal<=0){bal=1000;walletState.demoBalance=1000;updBal();}
+ if(bal<selectedBuy){alert('Você precisa de pelo menos 500 fichas para entrar nesta mesa.');return}
  spin(selectedBuy)
 }
 function lobbyMainAction(){if(accountMode==='real'){startSelected();return}startDemo()}
@@ -4028,6 +4072,7 @@ function finish(w){
  }
  if(!iuPokerDemoMatchId&&G&&S)iuPokerDemoMatchId='demo-'+Date.now();
  accountMode='demo';
+ if(!w&&Number(walletState.demoBalance)<=0){bal=1000;walletState.demoBalance=1000;updBal();}
  if(w&&!iuPokerPendingDemoResult){
   iuPokerPendingDemoResult={matchId:iuPokerDemoMatchId||('demo-'+Date.now()),won:true,amount,confirmed:false};
   iuPokerDemoMatchId=iuPokerPendingDemoResult.matchId;
