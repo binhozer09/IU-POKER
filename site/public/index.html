@@ -2195,6 +2195,17 @@ button.on{opacity:1}button.on:active{background:var(--btn2)}
  #gameOld #seatsContainer>.seat-1,#gameOld #seatsContainer>.seat-2{left:91%!important}
  #gameOld #seatsContainer>.seat-4,#gameOld #seatsContainer>.seat-5{left:9%!important}
 }
+/* Herói na ponta inferior da mesa; cartas privadas fixas, sem animação de distribuição. */
+#gameOld #seatsContainer>.seat-0{
+  top:88%!important;
+  bottom:auto!important;
+  left:50%!important;
+  transform:translate(-50%,-50%)!important;
+}
+#gameOld #seatsContainer>.seat-0 .hole-cards-open .card,
+#gameOld #seatsContainer>.seat-0 .hole-cards-back .mini-back{
+  animation:none!important;
+}
 </style>
 </head>
 <body>
