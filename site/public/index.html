@@ -3926,10 +3926,10 @@ async function bot(){
  else act(i,'c');
 }
 function opts(){
- const b=bounds(0),call=Math.min(Math.max(S.cur-S.bet[0],0),S.st[0]),pot=sumTot();
- const potAfterCall=pot+call,apostaAtual=S.cur;
- const targets=[['All-in',b.maxTo],['100%',apostaAtual+potAfterCall],['75%',apostaAtual+Math.round(potAfterCall*.75)],['50%',apostaAtual+Math.round(potAfterCall*.5)],['33%',apostaAtual+Math.round(potAfterCall*.33)],['20%',apostaAtual+Math.round(potAfterCall*.20)]];
- return{b,list:targets.map(([l,t])=>{const to=Math.min(b.maxTo,Math.max(b.minTo,Math.round(Number(t))));return{l,to,all:to>=b.maxTo}})};
+ const b=bounds(0),stack=Math.max(0,Math.floor(Number(S.st[0])||0)),already=Math.max(0,Math.floor(Number(S.bet[0])||0));
+ // Percentuais sobre as fichas ainda disponíveis do jogador, nunca sobre o pote.
+ const targets=[['All-in',b.maxTo],['100%',already+stack],['75%',already+Math.floor(stack*.75)],['50%',already+Math.floor(stack*.50)],['33%',already+Math.floor(stack*.33)],['20%',already+Math.floor(stack*.20)]];
+ return{b,list:targets.map(([l,t])=>({l,to:Math.min(b.maxTo,Math.max(already,Math.floor(Number(t)||0))),all:l==='All-in'}))};
 }
 function go(t,i){
  if(!S||Number(S.turn)!==0||S.over)return;
@@ -3939,16 +3939,15 @@ function go(t,i){
  if(!Number.isInteger(index)||index<0||index>=o.list.length)return;
  const choice=o.list[index];
  if(!choice)return;
- // REAL envia a jogada ao servidor, que controla os bots e o turno oficial.
- // Se o stack só cobre o call, o preset vira pagar; caso contrário, aumenta.
+ // Se o percentual não alcança o mínimo legal de aumento, faz apenas o call.
+ const mustCall=choice.to<=S.cur||choice.to<o.b.minTo;
  if(accountMode==='real'){
   if(!iuPokerRealMatchId)return;
   iuPokerPendingPreAction=null;
-  if(choice.to<=S.cur){iuPokerSendMove('check_call');return}
+  if(mustCall){iuPokerSendMove('check_call');return}
   iuPokerSendMove('raise',choice.to);return;
  }
- // APRENDER mantém o motor local original.
- if(choice.to<=S.cur){act(0,'c');return}
+ if(mustCall){act(0,'c');return}
  act(0,'r',choice.to);
 }
 const AV2=['😎','🧑‍🦱','👩🏽','🧔🏽','👨🏻‍🦰','👩🏻‍🦰'];
