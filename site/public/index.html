@@ -4050,7 +4050,7 @@ function renderOld(){
   const label=button.querySelector('span'),value=button.querySelector('b');
   if(!choice)return;
   if(label)label.textContent=choice.l;
-  if(value)value.textContent=fmt(choice.l==='All-in'?S.st[0]:choice.to);
+  if(value){const chipsToAdd=Math.max(0,Math.min(S.st[0],choice.to-S.bet[0]));value.textContent=fmt(chipsToAdd);}
   button.disabled=!my;
  });
  const waitingForOther=Number(S.turn)>0&&!S.over;
