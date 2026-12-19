@@ -4073,7 +4073,7 @@ function equity(){
   sc.forEach((x,i)=>{if(x==m)w[i]+=1/c})}
  S.eq={};live.forEach((k,i)=>S.eq[k]=(w[i]/n*100).toFixed(2))}
 function chest(a){const e=$('chest');if(!e)return;e.className='chest show';e.innerHTML='<div class="bx2"></div><div class="amt"></div>';setTimeout(()=>{if(!e.isConnected)return;e.className='chest show gold';const amount=e.querySelector('.amt');if(amount)amount.textContent=a?'+'+fmt$(a)+' BOUNTY':'BOUNTY'},1500)}
-const distributePots=(tot:number[],fold:boolean[],scores:Record<number,number>,button:number,count:number)=>{
+const distributePots=(tot,fold,scores,button,count)=>{
  const won=tot.map(()=>0),live=fold.map((f,i)=>!f?i:-1).filter(i=>i>=0);
  const levels=[...new Set(tot.filter(x=>x>0))].sort((a,b)=>a-b);
  let prev=0;
